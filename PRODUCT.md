@@ -1,0 +1,245 @@
+# PRODUCT.md — mini-erp Product Context
+
+This file contains the business context, product vision, domain rules, and known edge cases.
+Read this alongside CLAUDE.md before planning or implementing any feature.
+
+---
+
+## The Business
+
+The owner runs an Indonesian e-commerce business sourcing products from international
+suppliers (China, USA, Europe) and selling on Shopee and TikTok Shop. The core problem:
+everything is fragmented — stock, orders, financials, and supplier purchases all live in
+separate places with no single source of truth.
+
+**mini-erp is the central nervous system that connects all of it.**
+
+---
+
+## Product Modules & Vision
+
+### 1. Purchase Order (PO) Management
+
+**What it must do:**
+- Create POs for suppliers (local and international, multi-currency)
+- Track PO status: `DRAFT → ORDERED → SHIPPED → DELIVERED → COMPLETED`
+- Support partial receiving — goods can arrive in multiple shipments against one PO
+- Each PO line item records the exact unit cost (landed cost in original currency)
+- On delivery, PO automatically pushes received stock into the warehouse
+- Every PO receipt creates a FIFO "batch" — cost price is locked at that batch level
+- Store exchange rate at time of receipt for multi-currency POs (USD, CNY, EUR → IDR)
+
+**Key rules:**
+- A PO can be partially received multiple times (split shipments)
+- FIFO batch is created per receipt, not per PO
+- Exchange rate is stored at the moment of receipt, never recalculated retroactively
+
+---
+
+### 2. Inventory & Stock Management
+
+**What it must do:**
+- Multi-warehouse stock tracking
+- Every stock movement has: reason, timestamp, reference, optional note
+- Movement reasons: `PO_RECEIPT | SALE | ADJUSTMENT | RETURN | TRANSFER`
+- FIFO cost tracking — stock consumed in the order it was received
+- Each FIFO batch stores: SKU, quantity, unit cost, PO reference, date received
+- Stock adjustments are allowed but must be logged with reason
+- Refunds/returns: returned stock re-enters as a new FIFO batch at original cost
+- Low stock alerts and reorder point tracking per SKU per warehouse
+
+**Key formula:**
+```
+available_qty = max(0, physical_qty - checkout_qty)
+```
+
+**Marketplace visibility:**
+- Only warehouses with `is_marketplace_visible=True` count for Shopee/TikTok sync
+
+---
+
+### 3. Omnichannel Order Management
+
+**What it must do:**
+- Ingest orders from Shopee and TikTok Shop via API/webhook
+- Manual order entry for POS / offline sales
+- Unified order list across all channels with status tracking
+- Order fulfillment triggers stock deduction (FIFO)
+- Refund workflow: reverse stock deduction, re-enter batch at original cost,
+  flag for financial reversal
+
+**Sales order status machine:**
+```
+PENDING → CONFIRMED → SHIPPING → DELIVERED → COMPLETED → RETURNED
+```
+
+- `CONFIRMED` → deducts stock, consumes FIFO COGS, creates outbound StockMovement
+- `COMPLETED` → creates AccountsReceivable
+- `CANCELLED` → restores stock, reverses COGS
+- `RETURNED` → partial FIFO reversal (LIFO order), restores stock, updates AR
+
+---
+
+### 4. Marketplace Sync (Shopee & TikTok Shop)
+
+**What it must do:**
+- After PO completion → push updated stock levels to Shopee and TikTok
+- After each sale → decrement stock → sync remaining stock to both platforms
+- After stock adjustment → sync to marketplaces
+- Track sync status per SKU per platform: `SYNCED | PENDING | FAILED`
+
+**Non-negotiable rules:**
+- Sync failures must NEVER block internal transactions
+- Use fire-and-forget pattern wrapped in try/except
+- Queue and retry failed syncs
+- ERP is always the source of truth — marketplace is eventual consistency
+
+---
+
+### 5. Chat Integration
+
+**What it must do:**
+- Unified inbox: Shopee chat + TikTok Shop chat in one place
+- Respond to buyer messages without switching seller centers
+- Link conversations to orders for context
+
+---
+
+### 6. Financial Management & Reporting
+
+**Journal entries (auto-generated on every stock movement):**
+
+| Event | Debit | Credit |
+|---|---|---|
+| PO Receipt | Inventory | Accounts Payable |
+| Sale | COGS (FIFO cost) | Inventory |
+| Sale | Accounts Receivable | Revenue |
+| Stock Adjustment (positive) | Inventory | Inventory Adjustment |
+| Stock Adjustment (negative) | Inventory Adjustment | Inventory |
+| Refund/Return | Reverse sale entries | — |
+
+**Reports (follow owner-provided templates exactly):**
+- **Income Statement**: Revenue → COGS → Gross Profit → Operating Expenses → Net Profit
+- **Balance Sheet**: Assets → Liabilities → Equity
+- **Stock Movement Report**: SKU, date, type, qty in/out, running balance, reference, notes
+
+**Report filters:** date range, warehouse, channel, SKU
+
+**FIFO COGS rule:** calculated at moment of sale (real-time), never end-of-period.
+
+**Payment status machine:**
+```
+UNPAID → PARTIAL → PAID
+```
+- Over-payment guard: `record_payment()` must reject payments exceeding outstanding balance
+
+---
+
+## Known Edge Cases — Handle These Explicitly
+
+Every feature touching these areas must explicitly handle them:
+
+| Edge Case | Rule |
+|---|---|
+| Partial PO receiving | Stock and FIFO batches update on each partial receipt, not only on completion |
+| Split shipments | Multiple receipts against one PO — each receipt = one FIFO batch |
+| Stock goes negative (oversell) | Flag immediately, prevent if possible, force-log with reason if unavoidable |
+| Refund after FIFO batch fully consumed | Use weighted average cost as fallback COGS |
+| Marketplace sync lag | Internal state is always authoritative; marketplace is eventual |
+| Multi-currency POs | Store in original currency (USD/CNY/EUR), convert to IDR at receipt using stored exchange rate |
+| Manual stock adjustment vs pending orders | Warn user before applying if there are pending orders for the same SKU |
+| Duplicate marketplace orders | Idempotency key per order ID per platform — never create duplicate SOs |
+| Token expiry (Shopee/TikTok) | Auto-refresh 10 minutes before expiry; queue sync if refresh fails |
+
+---
+
+## Current Build Status
+
+### Backend — `mini-erp-backend/`
+| Module | Status | Notes |
+|---|---|---|
+| `core` | ✅ Done | DefaultModel, Company, RBAC, MarketplaceConnection |
+| `apps/inventory` | ✅ Done | FIFO, StockMovement, multi-warehouse |
+| `apps/purchasing` | ✅ Done | PO status machine, AP creation |
+| `apps/sales` | ✅ Done | SO status machine, FIFO consumption, returns |
+| `apps/finance` | ✅ Done | AP/AR, payment recording |
+| `apps/omnichannel` | ✅ Done | Shopee Phases 1–9 complete, 107 tests passing. TikTok not started. |
+
+### Shopee Integration
+| Phase | Status | Notes |
+|---|---|---|
+| Phase 1 — ShopeeClient + Auth | ✅ Done | HMAC-SHA256, auto token refresh |
+| Phase 2 — ShopeeStockSyncLog model | ✅ Done | |
+| Phase 3 — ShopeeStockSyncService + inventory post-hook | ✅ Done | |
+| Phase 4 — Management command + PO DELIVERED sync | ✅ Done | |
+| Phase 5A — Pull & match shopee_item_id / shopee_model_id | ✅ Done | |
+| Phase 5B — Push product ERP → Shopee | ✅ Done | |
+| Phase 6 — Product update sync | ✅ Done | |
+| Phase 7 — Pricing sync (ERP → Shopee) | ✅ Done | |
+| Phase 8 — Order webhook + company isolation | ✅ Done | |
+| Phase 9 — Manage order (shipping label + source_platform) | ✅ Done | 107 tests passing |
+
+### TikTok Integration
+| Phase | Status |
+|---|---|
+| All phases | ⬜ Not started |
+
+### Frontend — `mini-erp-frontend/`
+| Module | Status |
+|---|---|
+| All modules | ⬜ Not started |
+
+---
+
+## Frontend Stack & Rules
+
+**Stack:** React 19 · Vite 6.x · TypeScript 5.x · Tailwind CSS v4
+**State:** TanStack Query v5 (server state) · Zustand (local UI state)
+**Components:** Shadcn UI · Lucide React
+**Forms:** React Hook Form + Zod
+**Testing:** Vitest · React Testing Library · MSW (Mock Service Worker)
+**Package manager:** npm
+
+**Architecture rules (never violate):**
+- API calls live in `src/hooks/api/use<Domain>.ts` only — components never call fetch directly
+- Server state → TanStack Query | Local UI state → useState or Zustand
+- Never mirror server data into local state
+- Directory structure:
+  ```
+  src/components/ui/        → Shadcn primitives
+  src/components/shared/    → reusable layout/shared components
+  src/features/<domain>/    → module-specific components and logic
+  ```
+- Presentation components are pure — behavior lives in hooks
+- `any` type is completely banned
+- All API shapes have explicit TypeScript interfaces matching DRF serializers
+- All forms use React Hook Form + Zod mirroring backend validation
+- Use `import.meta.env.VITE_API_URL` — never `process.env`
+- Code must pass `tsc` and ESLint clean before any commit
+
+**Frontend validation gate (must all pass):**
+```bash
+npm run test          # Vitest
+npm run type-check    # tsc
+npm run lint          # ESLint
+```
+
+---
+
+## Architectural Decisions (ADRs)
+
+These decisions are final. Do not revisit without explicit owner approval.
+
+| Decision | Rationale |
+|---|---|
+| FIFO COGS calculated at sale time | Accurate real-time cost of goods, no end-of-period batch job needed |
+| ULID for all PKs | Sortable, URL-safe, no UUID collision risk |
+| ERP is always stock source of truth | Marketplaces are eventual — prevents oversell from sync lag |
+| Sync failures never block transactions | Stock integrity > marketplace consistency |
+| Inline imports for circular dependency | Cleaner than restructuring entire module graph |
+| Multi-currency stored at receipt FX rate | Prevents retroactive cost distortion from currency fluctuation |
+| Backend tests written by Backend agent | Tests are part of the task, not a separate phase |
+| Frontend tests: Vitest + RTL + MSW | Native Vite tooling, no E2E overhead while backend is still being built |
+| Reviewer uses Claude (not DeepSeek) | Different model = genuine second opinion, catches what the implementer misses |
+| No separate Tester agent | Backend/Frontend agents own their tests; Reviewer validates quality |
+| No separate Planner agent | Orchestrator IS the planner — splitting adds handoff with no benefit |
