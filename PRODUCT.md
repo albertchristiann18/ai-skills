@@ -185,9 +185,14 @@ Every feature touching these areas must explicitly handle them:
 | All phases | ⬜ Not started |
 
 ### Frontend — `mini-erp-frontend/`
-| Module | Status |
-|---|---|
-| All modules | ⬜ Not started |
+| Module | Status | Notes |
+|---|---|---|
+| D1 — PO Dashboard | ✅ Done | PO list, detail page, status advance, file attachments |
+| D2 — Sales Dashboard | ✅ Done | Sales list, SKU-level AVG, charts |
+| D3 — PO Planning / Replenishment | ✅ Done | Full planner, DOI, suggestion qty, Create Draft PO |
+| D4 — Stock Closing Report | ✅ Done | Monthly stock card per SKU |
+| D5 — Finance / Cash Flow | ✅ Done | Cash ledger, P&L summary |
+| PO Form — stock intel strip | ✅ Done | SOH + Incoming + AVG + DOI per line item in PO creation modal (7d/30d toggle) |
 
 ---
 
