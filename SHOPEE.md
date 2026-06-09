@@ -1,6 +1,6 @@
 # SHOPEE.md — Shopee Integration: Current State & Task Tracker
 
-Last updated: 2026-05-24  
+Last updated: 2026-06-09  
 Branch: `dev/shopee-stock-sync`  
 Baseline: 107 tests passing (Phase 9 complete — all Shopee phases done)
 
