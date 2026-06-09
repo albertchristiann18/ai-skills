@@ -213,6 +213,9 @@ The executor does not think — the spec must be complete enough to implement bl
 BACKEND TASK: <one-line summary>
 (or FRONTEND TASK: ...)
 
+GOAL:
+<one sentence — what the user gets from this change, in product/business terms>
+
 FILES TO READ FIRST:
 - <exact file path>
 - <exact file path>
