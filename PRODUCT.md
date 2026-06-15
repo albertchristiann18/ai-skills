@@ -184,6 +184,19 @@ Every feature touching these areas must explicitly handle them:
 |---|---|
 | All phases | ⬜ Not started |
 
+### Quick Create + PO Phases (QCP)
+| Phase | Status | Notes |
+|---|---|---|
+| QCP1 — Backend: variant photo upload, auto-Default variant, inline ProductSupplier | ✅ Done | |
+| QCP2 — Frontend: QuickCreateProductModal two-step, VariantSearchSelect, multi-variant append | ✅ Done | |
+| QCP3 — Frontend: variant photo column, per-variant upload on PO detail | ✅ Done | |
+| QCP4 — Frontend: dimension-based variant creation in QuickCreate, PDF base64 pre-fetch | ✅ Done | |
+| QCP5 — Backend: product_photo_url reads ProductPhoto gallery (not legacy FileField) | ✅ Done | |
+| QCP6 — Backend: photo-proxy endpoint; Frontend: PDF uses proxy to bypass R2 CORS | ✅ Done | |
+| QCP7 — Backend: variant last price tracking, variant_values on PO detail, supplier_link fix | ✅ Done | |
+| QCP8 — Frontend: PDF remove product name, drag-drop dimension reorder, DOI recommendation | ⬜ Not started | |
+| QCP9 — Frontend: bulk add variants, auto-fill price, dynamic PO detail grouping | ⬜ Not started | |
+
 ### Frontend — `mini-erp-frontend/`
 | Module | Status | Notes |
 |---|---|---|
