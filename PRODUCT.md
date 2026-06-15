@@ -195,7 +195,7 @@ Every feature touching these areas must explicitly handle them:
 | QCP6 — Backend: photo-proxy endpoint; Frontend: PDF uses proxy to bypass R2 CORS | ✅ Done | |
 | QCP7 — Backend: variant last price tracking, variant_values on PO detail, supplier_link fix | ✅ Done | |
 | QCP8 — Frontend: PDF remove product name, drag-drop dimension reorder, DOI recommendation | ✅ Done | |
-| QCP9 — Frontend: bulk add variants, auto-fill price, dynamic PO detail grouping | ⬜ Not started | |
+| QCP9 — Frontend: bulk add variants, auto-fill price, dynamic PO detail grouping | ✅ Done | |
 
 ### Frontend — `mini-erp-frontend/`
 | Module | Status | Notes |
