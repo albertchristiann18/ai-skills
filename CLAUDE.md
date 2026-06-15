@@ -31,7 +31,8 @@ This project uses a strict Coordinator / Executor separation.
 │  NO Edit. NO Write. Cannot touch source files.          │
 │  Talks to user. Plans. Delegates. Reviews.              │
 └─────────────────────────────────────────────────────────┘
-         │ spawns via opencode
+         │ spec reviewed by QA Skeptic — SPEC READY required
+         │ then spawns via opencode
          ▼
 ┌─────────────────────────────────────────────────────────┐
 │  EXECUTOR — backend-developer / frontend-developer      │
@@ -45,6 +46,15 @@ This project uses a strict Coordinator / Executor separation.
 │  REVIEWER — Claude Code subagent Task (Claude model)    │
 │  Tools: Read only                                       │
 │  Reads changed files. Returns APPROVED or issue list.   │
+└─────────────────────────────────────────────────────────┘
+         │ after APPROVED, reviewed by
+         ▼
+┌─────────────────────────────────────────────────────────┐
+│  QA SKEPTIC — Claude Code subagent (Claude model)       │
+│  Tools: Read only                                       │
+│  Doubts the spec before build AND the feature after.    │
+│  Returns: gap table + spec verdict + next ideas.        │
+│  Hard gate pre-build. Advisory post-build.              │
 └─────────────────────────────────────────────────────────┘
 ```
 
@@ -150,6 +160,58 @@ Returns one of:
 
 ---
 
+### QA Skeptic — Claude Code subagent (Claude model)
+**Read-only. Mandatory for every new feature. Two roles: spec gatekeeper before build, insight generator after.**
+
+**Role 1 — Pre-build spec review (hard gate):**
+Spawned by Orchestrator after the spec is written, before running the executor.
+Reads the spec + the relevant source files and returns one of:
+- `SPEC READY` — Orchestrator proceeds to executor
+- Numbered gap list — Orchestrator fixes the spec, re-runs QA Skeptic until SPEC READY
+
+Checks:
+- Is the happy path fully specified with no gaps an executor would have to guess?
+- Are input edge cases called out (zero qty, empty string, duplicate, max value)?
+- Are error/failure states specified (what happens when the API call fails mid-flow)?
+- Are downstream effects mentioned (e.g. does creating this record trigger a sync, a financial entry, a stock movement)?
+- Are business logic invariants that could be violated identified?
+- Would a developer reading this spec blind produce the right behavior?
+
+**Role 2 — Post-build feature review (advisory):**
+Spawned by Orchestrator after Reviewer returns APPROVED.
+Reads the changed files + PRODUCT.md and returns a structured gap report.
+The user decides what to act on — this is not a hard gate.
+
+Checks and output format:
+
+| # | Category | Scenario | Risk (H/M/L) | Suggested Action |
+|---|---|---|---|---|
+| 1 | Input | User submits with qty = 0 | H | Add min=1 validation |
+| 2 | Flow | User closes modal halfway through creation | M | Verify partial state is cleaned up |
+| 3 | UX | No loading state shown during API call | L | Add spinner to submit button |
+| 4 | Next | Logical follow-on feature to build | — | Brief description |
+
+Categories to always check:
+- **Input** — empty, zero, max values, duplicates, special characters, decimal precision
+- **Flow** — double-submit, close halfway, browser back, page refresh, concurrent tabs
+- **State** — API partial failure, deleted FK references, concurrent mutations
+- **Business logic** — downstream effects not in spec, financial/stock invariants
+- **UX** — missing loading/error/empty states, non-actionable error messages, mobile layout
+- **Next** — what logical feature should be built after this one
+
+**Invocation prompt template:**
+```
+You are a QA Skeptic. Read-only. You doubt everything.
+
+[PRE-BUILD] Read the spec below + the source files listed. Return SPEC READY or a numbered gap list.
+[POST-BUILD] Read the changed files + PRODUCT.md. Return a gap table with H/M/L risk ratings and a "Next" row for follow-on ideas.
+
+Spec / changed files:
+<paste content or file paths>
+```
+
+---
+
 ## Orchestration Loop
 
 ```
@@ -162,16 +224,20 @@ User → Orchestrator
         a. Present product-level goal to user (1 sentence: what the business gets)
            Wait for explicit go-ahead before proceeding.
         b. Write spec to phase<N>_spec.md in mini-erp-backend/
-        c. Use Bash tool (macOS) or PowerShell tool (Windows):
+        c. Spawn QA Skeptic subagent [PRE-BUILD] — gate: must return SPEC READY
+           If gap list returned → fix the spec → re-run QA Skeptic until SPEC READY
+        d. Use Bash tool (macOS) or PowerShell tool (Windows):
            opencode run "Implement the spec in phase<N>_spec.md in the current directory."
                --format json --model opencode/deepseek-v4-flash-free
            Validation is the executor's job — do NOT re-run validation after.
-        d. Executor completes → delete phase<N>_spec.md immediately
-        e. Spawn Reviewer subagent (read-only, Claude model) — gate: must return APPROVED
+        e. Executor completes → delete phase<N>_spec.md immediately
+        f. Spawn Reviewer subagent (read-only, Claude model) — gate: must return APPROVED
            If issues returned → write fix spec → re-run executor → re-review
-        f. Update SHOPEE.md to mark phase done
-        g. Commit: code changes + SHOPEE.md update together (one commit per phase)
-        h. Report to user: what was built + next logical step
+        g. Spawn QA Skeptic subagent [POST-BUILD] — advisory, returns gap table + next ideas
+           Present the gap table to user. User decides what to act on.
+        h. Update SHOPEE.md to mark phase done
+        i. Commit: code changes + SHOPEE.md update together (one commit per phase)
+        j. Report to user: what was built + QA Skeptic's top findings + next logical step
 ```
 
 **Phase gate — before every phase:**
@@ -192,9 +258,19 @@ Choose inline vs file based on spec length:
   ```
   Delete the spec file immediately after the executor completes — before review and commit.
 
+**QA Skeptic rule (pre-build):**
+After writing the spec and before running the executor, spawn the QA Skeptic [PRE-BUILD].
+It reads the spec and relevant source files and returns SPEC READY or a numbered gap list.
+This is a hard gate — the executor does not run until SPEC READY.
+
 **Reviewer rule:**
 After every executor run, spawn a read-only Reviewer subagent. It reads the changed files and returns
 APPROVED or a numbered issue list. This is a hard gate — nothing commits without APPROVED.
+
+**QA Skeptic rule (post-build):**
+After Reviewer returns APPROVED, spawn the QA Skeptic [POST-BUILD].
+It reads the changed files + PRODUCT.md and returns a gap table with risk ratings and next-feature ideas.
+This is advisory — present the table to the user and let them decide what to action.
 
 **Commit rule:**
 Every completed phase gets exactly one commit containing: all code changes + SHOPEE.md tracker update.
