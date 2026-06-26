@@ -11,7 +11,7 @@ Read this before writing any spec for these items.
 |---|---|---|---|
 | 1 — Duplicate variant prevention | ✅ Done | `feat/purchase-orer-new-prouct-enh` | `c1603fb` |
 | 2 — Detail page price auto-fill | ✅ Done | `feat/purchase-orer-new-prouct-enh` | `42e439e` |
-| 3 — Freight allocation visibility + guard | ⬜ Not started | — | — |
+| 3 — Freight allocation visibility + guard | ✅ Done | `feat/purchase-orer-new-prouct-enh` | `151d763` |
 
 ---
 
