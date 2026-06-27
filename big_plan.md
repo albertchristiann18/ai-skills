@@ -123,6 +123,6 @@ GET  /api/purchasing/sourcing-pool/item/<id>/image/
 |---|---|
 | 1 — Backend: SourcingPool models + Excel API | ✅ Done |
 | 2 — Backend: Async image download → R2 | ✅ Done |
-| 3 — Backend: Draft PO line + finalize service | ⬜ Not started |
-| 4 — Frontend: Import modal + pool browser in PO create | ⬜ Not started |
+| 3 — Backend: Draft PO line + finalize service | ✅ Done |
+| 4 — Frontend: Import modal + pool browser in PO create | ✅ Done |
 | 5 — Frontend: Draft lines in PO detail + finalize flow | ⬜ Not started |
