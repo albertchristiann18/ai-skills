@@ -21,7 +21,7 @@
 | Phase | Status | Commit |
 |---|---|---|
 | A — Backend dimension model + serializer | ✅ Done | feat: Phase A variant mgmt — ProductDimensionImage model + dim fields + PO serializer |
-| D — New SKU import (empty product_name, group by supplier_link, finalize with dims) | ⬜ Pending | — |
+| D — New SKU import (empty product_name, group by supplier_link, finalize with dims) | ✅ Backend done (frontend pending) | feat: Phase D — sourcing pool accepts empty product_name |
 | B — Product edit variant UI | ⬜ Pending | — |
 | C — PDF image + default grouping fix | ⬜ Pending | — |
 
