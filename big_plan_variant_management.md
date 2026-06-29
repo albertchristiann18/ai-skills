@@ -23,7 +23,7 @@
 | A — Backend dimension model + serializer | ✅ Done | feat: Phase A variant mgmt — ProductDimensionImage model + dim fields + PO serializer |
 | D — New SKU import (empty product_name, group by supplier_link, finalize with dims) | ✅ Done | feat(purchasing): Phase D frontend — unnamed pool items + finalize dim inputs |
 | B — Product edit variant UI | ⬜ Pending | — |
-| C — PDF image + default grouping fix | ⬜ Pending | — |
+| C — PDF image + default grouping fix | ✅ Done | feat(purchasing): Phase C — PDF defaults Group By to dim1_key; per-subgroup dimension images |
 
 ## Key Files
 
