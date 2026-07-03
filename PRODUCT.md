@@ -166,7 +166,7 @@ Every feature touching these areas must explicitly handle them:
 | 6 | Cash Ledger frontend | ✅ Done | Already existed — /finance/cash-ledger page |
 | 7 | Cash transaction import | ✅ Done | 278 records, INFLOW 909M IDR, OUTFLOW 856M IDR, net +53M IDR |
 | 8 | PO file attachments from opex docs zip | ✅ Done | 12 PDFs uploaded to R2 and attached to HIST POs; HIST-2025-002 + HIST-2026-007 have no PDF |
-| 9 | End-to-end reconciliation | ⬜ Pending | |
+| 9 | End-to-end reconciliation | ✅ Done | All 10 checks PASS: 14 HIST POs, 491 details, 491 FIFO, 4,713 SOs, 278 cash txns, 12 PDF attachments, net +53M IDR |
 
 ### Backend — `mini-erp-backend/`
 | Module | Status | Notes |
