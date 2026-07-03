@@ -155,6 +155,19 @@ Every feature touching these areas must explicitly handle them:
 
 ## Current Build Status
 
+### Data Migration (Google Sheets → mini-erp)
+| Phase | Goal | Status | Notes |
+|---|---|---|---|
+| 1 | DB audit & reset | ✅ Done | All tables cleaned for fresh import |
+| 2 | Master data import | ✅ Done | Products + variants from FinOps Master SKU sheets |
+| 3 | Purchase order import | ✅ Done | 14 POs, 491 details, FIFO batches, StockMovements, 7,675 stock units |
+| 4 | Sales order import | ✅ Done | 4,713 SalesOrders, 5,498 items, FIFO consumed; 41 variants with negative stock (data gap, known) |
+| 5 | CashTransaction backend | ✅ Done | Already existed — model, viewset, migration |
+| 6 | Cash Ledger frontend | ✅ Done | Already existed — /finance/cash-ledger page |
+| 7 | Cash transaction import | ✅ Done | 278 records, INFLOW 909M IDR, OUTFLOW 856M IDR, net +53M IDR |
+| 8 | PO file attachments from opex docs zip | ⬜ Pending | |
+| 9 | End-to-end reconciliation | ⬜ Pending | |
+
 ### Backend — `mini-erp-backend/`
 | Module | Status | Notes |
 |---|---|---|
