@@ -10,10 +10,12 @@ Subagent roles and checklists live in `.claude/agents/` — not here.
 ## NON-NEGOTIABLE RULES — read first, apply always
 
 **1. Never edit source files directly.**
-`mini-erp-backend/` → `backend-developer` executor only.
-`mini-erp-frontend/` → `frontend-developer` executor only.
-If you are about to use Edit or Write on any file in those directories: STOP. Write a spec and delegate.
-Only `PRODUCT.md`, `big_plan*.md`, and spec files (deleted after executor completes) may be edited directly.
+All code changes must go through the designated executor agent — spawn it with the Agent tool:
+- `mini-erp-backend/` → spawn the **`backend-developer`** agent (defined in `.claude/agents/backend-developer.md`). It writes a spec and runs opencode → DeepSeek to implement.
+- `mini-erp-frontend/` → spawn the **`frontend-developer`** agent (defined in `.claude/agents/frontend-developer.md`). Same pattern.
+
+If you are about to use Edit or Write on any file in those directories: STOP. Write a spec and delegate to the correct agent.
+Only `PRODUCT.md`, `big_plan*.md`, and spec files (deleted after executor completes) may be edited directly by the Orchestrator.
 
 **2. No Co-Authored-By trailer in commits.**
 All commits are sole-authored by Albert Christian. Never append `Co-Authored-By: Claude` or any Claude attribution line to any commit message.
