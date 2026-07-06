@@ -192,6 +192,13 @@ Every feature touching these areas must explicitly handle them:
 | Phase 8 — Order webhook + company isolation | ✅ Done | |
 | Phase 9 — Manage order (shipping label + source_platform) | ✅ Done | 107 tests passing |
 
+### Sourcing Import Auto-Finalize + SKU Generation
+| Phase | Scope | Status | Notes |
+|---|---|---|---|
+| Phase 1 — Draft removal, dim fields, ColorAbbreviation, template redesign, parse/import update | Backend | ✅ Done | 285 tests passing; draft lines removed; SourcingPoolItem gains dim+lifecycle fields; new template with dim columns; parse returns soft detections |
+| Phase 2 — CompanyProductSequence, add-pool-items endpoint, SKU generation | Backend | ⬜ Not started | |
+| Phase 3 — Unified upload flow, Browse Pool modal, remove draft UI | Frontend | ⬜ Not started | |
+
 ### TikTok Integration
 | Phase | Status |
 |---|---|
