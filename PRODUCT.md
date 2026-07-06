@@ -197,7 +197,7 @@ Every feature touching these areas must explicitly handle them:
 |---|---|---|---|
 | Phase 1 — Draft removal, dim fields, ColorAbbreviation, template redesign, parse/import update | Backend | ✅ Done | 285 tests passing; draft lines removed; SourcingPoolItem gains dim+lifecycle fields; new template with dim columns; parse returns soft detections |
 | Phase 2 — CompanyProductSequence, add-pool-items endpoint, SKU generation | Backend | ✅ Done | 34 tests passing; conditional product SKU trigger (migration 0024); SourcingProductService with Track A/B; add-pool-items + resolve-sku-conflicts endpoints |
-| Phase 3 — Unified upload flow, Browse Pool modal, remove draft UI | Frontend | ⬜ Not started | |
+| Phase 3 — Unified upload flow, Browse Pool modal, remove draft UI | Frontend | ✅ Done | SourcingImportWizard + BrowsePoolModal + ColorAbbreviationsPage; 352 tests passing |
 
 ### TikTok Integration
 | Phase | Status |
