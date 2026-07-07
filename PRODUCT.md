@@ -199,6 +199,14 @@ Every feature touching these areas must explicitly handle them:
 | Phase 2 — CompanyProductSequence, add-pool-items endpoint, SKU generation | Backend | ✅ Done | 34 tests passing; conditional product SKU trigger (migration 0024); SourcingProductService with Track A/B; add-pool-items + resolve-sku-conflicts endpoints |
 | Phase 3 — Unified upload flow, Browse Pool modal, remove draft UI | Frontend | ✅ Done | SourcingImportWizard + BrowsePoolModal + ColorAbbreviationsPage; 352 tests passing |
 
+### Stateless Sourcing Refactor
+| Phase | Scope | Status | Notes |
+|---|---|---|---|
+| Phase 1 — Remove SourcingPool/SourcingPoolItem DB relay, add import-and-add + resolve-sourcing-conflicts endpoints | Backend | ✅ Done | 580 tests passing; SourcingRow dataclass replaces DB model; Track A/B SKU logic preserved; supplier/PO company-scoping returns 404 |
+| Phase 2 — Wizard calls stateless endpoints directly, remove Browse Pool UI entirely | Frontend | ✅ Done | SourcingImportWizard uses single useImportAndAdd call; BrowsePoolModal + useSourcingPoolItems deleted; 339/340 tests passing (1 pre-existing unrelated failure) |
+
+Note: supersedes the Browse Pool modal added in "Sourcing Import Auto-Finalize" Phase 3 above — that DB-relay flow is now fully removed.
+
 ### TikTok Integration
 | Phase | Status |
 |---|---|
