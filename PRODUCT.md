@@ -223,7 +223,7 @@ Pure structural refactor across both repos — see `big_plan_refactor.md`. No pr
 | FE1 — Marketplace page consolidation into src/pages/marketplace/ | Frontend | ✅ Done | 340 tests (339 pass, 1 pre-existing unrelated failure in PurchaseOrderDetailPage.test.tsx); 0 type-check errors; 0 new lint issues |
 | FE2 — Hooks reuse: generic CRUD factory + hooks/api/ | Frontend | ✅ Done | 340 tests (339 pass, same pre-existing failure); 0 type-check errors; 0 new lint issues; createCrudHooks introduced, useSuppliers/useBusinessEntities factored, useMarketplace.ts closes the last direct-api-call gap on 5 pages |
 | FE3 — Component consolidation: components/ becomes purely shared | Frontend | ✅ Done | 340 tests (339 pass, same pre-existing failure); 0 type-check errors; same 19 pre-existing lint issues (now at new paths); build succeeds; both CategoryFormModal test suites preserved unmerged |
-| FE4 — Frontend test reorg | Frontend | ⬜ Not started | |
+| FE4 — Frontend test reorg | Frontend | ✅ Done | 340 tests (339 pass, same pre-existing failure); merged CategoryFormModal's 2 test suites into 1 (7 tests, zero net change); standardized all tests onto __tests__/ convention. **Frontend track (FE1-FE4) complete.** |
 
 ### TikTok Integration
 | Phase | Status |
