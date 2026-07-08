@@ -207,6 +207,24 @@ Every feature touching these areas must explicitly handle them:
 
 Note: supersedes the Browse Pool modal added in "Sourcing Import Auto-Finalize" Phase 3 above — that DB-relay flow is now fully removed.
 
+### App Restructure Refactor
+
+Pure structural refactor across both repos — see `big_plan_refactor.md`. No product behavior changes. 17 phases total (13 backend, 4 frontend) on `refactor/app-restructure` branches.
+
+| Phase | Scope | Status | Notes |
+|---|---|---|---|
+| BE1 — Scaffold apps/catalog, move Category/Product/ProductPhoto/ProductVariant/ProductVariantMarketplace | Backend | 🔄 In progress | |
+| BE2 — master_ table renames (6 tables) | Backend | ⬜ Not started | |
+| BE3 — Move Supplier + ProductVariantSupplier to purchasing | Backend | ⬜ Not started | |
+| BE4 — omnichannel → marketplace rename, extract Marketplace/MarketplaceConnection from core | Backend | ⬜ Not started | |
+| BE5 — Clean up apps/inventory final narrowing | Backend | ⬜ Not started | |
+| BE6 — Consolidate management commands into core | Backend | ⬜ Not started | |
+| BE7–BE13 — Backend test-folder split, one phase per app | Backend | ⬜ Not started | |
+| FE1 — Marketplace page consolidation into src/pages/marketplace/ | Frontend | ✅ Done | 340 tests (339 pass, 1 pre-existing unrelated failure in PurchaseOrderDetailPage.test.tsx); 0 type-check errors; 0 new lint issues |
+| FE2 — Hooks reuse: generic CRUD factory + hooks/api/ | Frontend | ⬜ Not started | |
+| FE3 — Component consolidation: components/ becomes purely shared | Frontend | ⬜ Not started | |
+| FE4 — Frontend test reorg | Frontend | ⬜ Not started | |
+
 ### TikTok Integration
 | Phase | Status |
 |---|---|
