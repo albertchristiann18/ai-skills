@@ -213,7 +213,7 @@ Pure structural refactor across both repos — see `big_plan_refactor.md`. No pr
 
 | Phase | Scope | Status | Notes |
 |---|---|---|---|
-| BE1 — Scaffold apps/catalog, move Category/Product/ProductPhoto/ProductVariant/ProductVariantMarketplace | Backend | 🔄 In progress | |
+| BE1 — Scaffold apps/catalog, move Category/Product/ProductPhoto/ProductVariant/ProductVariantMarketplace | Backend | ✅ Done | 608 tests passing (73 catalog + 118 inventory, redistributed from original 191); table names unchanged; migration graph verified reversible; mypy/ruff clean |
 | BE2 — master_ table renames (6 tables) | Backend | ⬜ Not started | |
 | BE3 — Move Supplier + ProductVariantSupplier to purchasing | Backend | ⬜ Not started | |
 | BE4 — omnichannel → marketplace rename, extract Marketplace/MarketplaceConnection from core | Backend | ⬜ Not started | |
