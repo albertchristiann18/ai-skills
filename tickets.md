@@ -64,11 +64,11 @@ logging orchestration in the scripts' `run()` moves into a shopee service so the
 
 **Blocked by:** BE6-1.
 
-- [ ] All four commands in `core/management/commands/`, delegating to the existing product services;
+- [x] All four commands in `core/management/commands/`, delegating to the existing product services;
       options preserved per each current script.
-- [ ] The remaining product-ops `run()` tests in `apps/marketplace/shopee/tests.py` re-pointed to
+- [x] The remaining product-ops `run()` tests in `apps/marketplace/shopee/tests.py` re-pointed to
       services and green.
-- [ ] mypy + ruff clean.
+- [x] mypy + ruff clean.
 
 ## BE6-4 — TikTok sync commands (`tiktok_sync_orders`, `tiktok_sync_stock`)
 
