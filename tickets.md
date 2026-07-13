@@ -153,11 +153,11 @@ transactions through the finance service layer, same rewrite discipline as BE6-5
 
 **Blocked by:** BE6-1.
 
-- [ ] Raw SQL → finance ORM/service; parsing as pure fns; persistence via finance service.
-- [ ] No `psycopg`/`DB_PARAMS`/`float`/`EXCEL_PATH`; `--file` required.
-- [ ] Service + parsing tested on in-memory rows (happy path, decimal precision, malformed rows).
+- [x] Raw SQL → finance ORM/service; parsing as pure fns; persistence via finance service.
+- [x] No `psycopg`/`DB_PARAMS`/`float`/`EXCEL_PATH`; `--file` required.
+- [x] Service + parsing tested on in-memory rows (happy path, decimal precision, malformed rows).
       Command untested.
-- [ ] mypy + ruff clean.
+- [x] mypy + ruff clean.
 
 ## BE6-9 — `migrate_all_mirako` orchestrator command
 
