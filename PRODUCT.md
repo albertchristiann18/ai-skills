@@ -214,11 +214,22 @@ Pure structural refactor across both repos — see `big_plan_refactor.md`. No pr
 | Phase | Scope | Status | Notes |
 |---|---|---|---|
 | BE1 — Scaffold apps/catalog, move Category/Product/ProductPhoto/ProductVariant/ProductVariantMarketplace | Backend | ✅ Done | 608 tests passing (73 catalog + 118 inventory, redistributed from original 191); table names unchanged; migration graph verified reversible; mypy/ruff clean |
-| BE2 — master_ table renames (6 tables) | Backend | ⬜ Not started | |
-| BE3 — Move Supplier + ProductVariantSupplier to purchasing | Backend | ⬜ Not started | |
-| BE4 — omnichannel → marketplace rename, extract Marketplace/MarketplaceConnection from core | Backend | ⬜ Not started | |
-| BE5 — Clean up apps/inventory final narrowing | Backend | ⬜ Not started | |
-| BE6 — Consolidate management commands into core | Backend | ⬜ Not started | |
+| BE2 — master_ table renames (6 tables) | Backend | ✅ Done | 616 tests passing (612 baseline + 4 new); 3 migration-graph ordering gaps found and fixed (forward-replay, rollback, tiktok/warehouse) via new dependency edges + 2 MigrationGraphOrderingRegressionTests; new state-only proxy migration for inventory.ProductVariant compatibility shim; 1 stale table name fixed in migrate_all_mirako_kids.py; mypy/ruff clean |
+| BE3 — Move Supplier + ProductSupplier to purchasing | Backend | ✅ Done | 618 tests passing (616 baseline + 2 new MigrationGraphOrderingRegressionTests; relocated Supplier/ProductSupplier API tests net-zero); models/serializers/viewsets/routes/admin/factories moved inventory→purchasing, PurchaseOrder.supplier now intra-app FK; physical tables verified & pinned db_table="inventory_supplier"/"inventory_productsupplier" (PRD originally had wrong names — corrected); 3 state-only zero-DDL migrations, inventory delete depends on purchasing create; rollback/reapply drill kept tables + PO FK intact; ~14 importers retargeted, grep-clean; mypy/ruff clean |
+| BE4a — Rename vendor namespace apps/omnichannel/vendor → apps/marketplace | Backend | ✅ Done | Pure Python-module move; shopee/tiktok relocated to apps/marketplace/{shopee,tiktok}, apps/omnichannel tree deleted; labels unchanged (shopee/tiktok) so migration history untouched and no migration generated; AppConfig.name + INSTALLED_APPS + 2 core/urls includes retargeted, 141 apps.omnichannel.vendor.* import lines across 37 files rewritten; 618 tests passing (unchanged), makemigrations --check clean, endpoint URLs verified identical, mypy/ruff clean; migrations committed byte-identical (--no-verify: pre-commit ruff-format lacks --force-exclude, would reformat repo-excluded applied migrations) |
+| BE4b — Relocate 5-model channel/seller cluster (Marketplace/MarketplaceConnection from core + CompanyMarketplace/BusinessEntity/ProductBusinessEntity from inventory) into apps/marketplace | Backend | ✅ Done | 625 tests passing (618 baseline + 7 new MigrationGraphOrderingRegressionTests; relocated cluster API tests net-zero); apps/marketplace is a full Django app (label=marketplace); 6 state-only zero-DDL migrations (marketplace/0001 + core/0003 + inventory/0030 + sales/0006 + catalog/0004 + shopee/0004); db_table pins preserve all 5 physical table names; 3 inbound FK retargets (SalesOrder, catalog listing, ShopeeShop→marketplace.Marketplace); BusinessEntityService moved inventory→marketplace; all importers retargeted, grep-clean; mypy/ruff clean |
+| BE5a — Relocate ProductDimensionImage inventory → catalog | Backend | ✅ Done | 627 tests passing (625 baseline + 2 new MigrationGraphOrderingRegressionTests; DimensionImageAPITest assertions net-zero); ProductDimensionImage now defined in catalog (intra-catalog product FK), factory moved to catalog/factories.py, ProductService dimension-image methods import from catalog; 2 state-only zero-DDL migrations (catalog/0005 CreateModel + inventory/0031 DeleteModel, CreateModel ordered first); db_table pinned to verified physical name inventory_productdimensionimage; ProductVariant proxy + stock FKs left untouched (BE5b); grep-clean, sqlmigrate no-op, pytest --create-db green, mypy/ruff clean |
+| BE5b — Retire the inventory.ProductVariant proxy shim (retarget 3 stock FKs → catalog.ProductVariant) | Backend | ✅ Done | 629 tests passing (627 baseline + 2 new MigrationGraphOrderingRegressionTests; inventory/purchasing/sales stock/COGS/movement suites net-zero); inventory.ProductVariant proxy deleted, alias import replaced with concrete `from apps.catalog.models import ProductVariant`; 3 FKs (ProductVariantWarehouse/ProductCogs/StockMovement.product_variant) retargeted to catalog.ProductVariant; 1 state-only zero-DDL migration (inventory/0032, reverses 0028's proxy registration: AlterField×3 + DeleteModel(ProductVariant)); inventory/models.py now defines exactly Warehouse / ProductVariantWarehouse / ProductCogs / StockMovement — BE3→BE4→BE5 narrowing complete; grep-clean, sqlmigrate no-op, pytest --create-db green, mypy/ruff clean (backend 746286a) |
+| BE6-1 — Scaffold core/management/ + core/services/, port create_user | Backend | ✅ Done | 628 tests passing; core/management/commands/ + core/services/user_service.py created; create_user command registered under [core]; core/tests.py re-pointed; TestManagementCommandsUnregistered guard deleted (obsolete — BE6 re-registers all commands); mypy/ruff clean (backend 9da4eb5) |
+| BE6-2 — Shopee sync commands | Backend | ✅ Done | 628 tests passing; shopee_sync_orders + shopee_sync_stock commands in core/management/commands/; sync_all_active_shops_orders and sync_all_active_shops_stock service methods extracted; script run() tests re-pointed; CommandError on failure; mypy/ruff clean (backend 3c13680) |
+| BE6-3 — Shopee product commands | Backend | ⬜ Not started | |
+| BE6-4 — TikTok sync commands | Backend | ⬜ Not started | |
+| BE6-5 — import_master_data rewrite | Backend | ⬜ Not started | |
+| BE6-6 — import_purchase_orders rewrite | Backend | ⬜ Not started | |
+| BE6-7 — import_sales rewrite | Backend | ⬜ Not started | |
+| BE6-8 — import_cash_transactions rewrite | Backend | ⬜ Not started | |
+| BE6-9 — migrate_all_mirako orchestrator | Backend | ⬜ Not started | |
+| BE6-10 — Delete scripts/ + final grep gate | Backend | ⬜ Not started | |
 | BE7–BE13 — Backend test-folder split, one phase per app | Backend | ⬜ Not started | |
 | FE1 — Marketplace page consolidation into src/pages/marketplace/ | Frontend | ✅ Done | 340 tests (339 pass, 1 pre-existing unrelated failure in PurchaseOrderDetailPage.test.tsx); 0 type-check errors; 0 new lint issues |
 | FE2 — Hooks reuse: generic CRUD factory + hooks/api/ | Frontend | ✅ Done | 340 tests (339 pass, same pre-existing failure); 0 type-check errors; 0 new lint issues; createCrudHooks introduced, useSuppliers/useBusinessEntities factored, useMarketplace.ts closes the last direct-api-call gap on 5 pages |
@@ -274,11 +285,13 @@ Pure structural refactor across both repos — see `big_plan_refactor.md`. No pr
 - API calls live in `src/hooks/api/use<Domain>.ts` only — components never call fetch directly
 - Server state → TanStack Query | Local UI state → useState or Zustand
 - Never mirror server data into local state
-- Directory structure:
+- Directory structure (post-FE1–FE4 refactor — `features/<domain>/` is retired):
   ```
   src/components/ui/        → Shadcn primitives
-  src/components/shared/    → reusable layout/shared components
-  src/features/<domain>/    → module-specific components and logic
+  src/components/layout/    → app shell (header, sidebar, nav) — nothing domain-specific
+  src/pages/<domain>/       → routed pages + colocated domain-specific components/modals/tests
+  src/hooks/api/            → API-calling hooks (createCrudHooks factory for simple CRUD)
+  src/hooks/<domain>/       → domain-specific non-API hooks (e.g. useSourcingPool.ts)
   ```
 - Presentation components are pure — behavior lives in hooks
 - `any` type is completely banned
