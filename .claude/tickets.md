@@ -1,95 +1,194 @@
-# Tickets: Backend App Restructure — BE5 (narrow inventory to four models)
+# Tickets: Backend App Restructure — BE6 (scripts → Django management commands)
 
-BE5 of the App Restructure Refactor. Source spec: `.claude/scratch/backend-refactor/PRD-BE5.md`
-(wayfinder effort `.claude/scratch/backend-refactor/`, issue 03). Pure-structural: no behavior change,
-no API-URL change, table names unchanged, **test count must not change** (record
-`uv run pytest --collect-only -q | tail -1` baseline before starting). Both tickets are state-only
-Python + Django moves via the `noop_fk_refs` / `SeparateDatabaseAndState` pattern (prior art
-BE2/BE3/BE4) — every new migration emits **zero DDL** (`sqlmigrate` proves it).
+BE6 of the App Restructure Refactor. Source spec: `.claude/scratch/backend-refactor/PRD-BE6.md`
+(wayfinder effort `.claude/scratch/backend-refactor/`, issue 04). **Functional rewrite — NOT
+pure-structural:** behavior changes are intended (ORM instead of raw SQL, `Decimal` instead of
+`float`, `@transaction.atomic` instead of autocommit, `call_command` instead of subprocess), and the
+collected test count **will** change. All 14 `scripts/*.py` become real `manage.py` commands in
+`core/management/commands/`, with logic extracted into the owning app's `services/`; each command is a
+thin wrapper. **Test decision:** commands are NOT tested this phase; services/parsing/views/serializers
+are. Existing `create_user` + shopee/tiktok script-`run()` tests are re-pointed to the extracted
+services (no coverage lost).
 
-Work the **frontier**: any ticket whose blockers are all done. (BE4b — marketplace cluster —
-committed at `7e54384`.) One ticket = one repo = one fresh session; clear context between tickets.
+Work the **frontier**: any ticket whose blockers are all done. Ticket 1 sets the command+service+test
+pattern the rest copy; once it lands, tickets 2–8 are all frontier and independent. One ticket = one
+repo (backend) = one fresh session; clear context between tickets.
 
-## BE5a — Relocate `ProductDimensionImage` `inventory` → `catalog` ✅ DONE (backend 693fe27)
-
-**Repo:** backend
-
-**What to build:** `ProductDimensionImage` (per-dimension product media, sibling of `ProductPhoto`)
-becomes owned by `catalog`, alongside its factory. From the outside nothing changes: the
-`POST`/`DELETE /product/{id}/dimension-image/` endpoint keeps its exact URL, parsers, fields, and
-200/204/400/404 semantics; the `inventory_productdimensionimage` table keeps its exact physical
-name; every FK constraint is left physically in place. The endpoint action and `ProductService`
-dimension-image methods already live in `catalog` and only reach into `inventory` via inline imports
-— those switch to the catalog model. This is a Python + Django app-state move only; it lands
-atomically (any partial state leaves the suite red). Mirrors BE1's `ProductPhoto`→catalog move.
-
-**Blocked by:** None — can start immediately. (BE4b already committed.)
-
-- [ ] `ProductDimensionImage` defined in `apps/catalog/models.py`, fields/`db_column`/`related_name`/
-      `unique_together` byte-identical, `product` FK now an intra-`catalog` FK to `catalog.Product`,
-      with `db_table` pinned to its **verified** current physical name (re-confirm against
-      `information_schema.tables` before pinning — do not trust Django's default). Base class
-      `DefaultModel` imported from `core`.
-- [ ] `ProductDimensionImageFactory` moved from `apps/inventory/factories.py` into
-      `apps/catalog/factories.py`; the `ProductDimensionImage` import removed from inventory factories.
-- [ ] `apps/catalog/services/product_service.py` `upsert_dimension_image` / `delete_dimension_image`
-      reference the catalog model (inline `from apps.inventory.models import ProductDimensionImage`
-      replaced with a catalog reference; signatures and behavior unchanged). The
-      `manage_dimension_image` viewset action logic is untouched.
-- [ ] State-only migrations, **zero DDL**: a `catalog` `CreateModel(ProductDimensionImage)`
-      (`database_operations=[]`, `db_table` pinned) + an `inventory` `DeleteModel(ProductDimensionImage)`
-      that depends on the catalog CreateModel. `sqlmigrate` on both emits no DDL.
-- [ ] `DimensionImageAPITest` (in `apps/catalog/tests.py`) assertions preserved **unchanged**
-      (net-zero); its `ProductDimensionImage` / `ProductDimensionImageFactory` imports now source from
-      catalog. The single `ProductDimensionImageFactory` usage in `apps/inventory/tests.py` updated to
-      import from catalog, assertion unchanged.
-- [ ] `MigrationGraphOrderingRegressionTests` (existing class in `catalog/tests.py`) extended with the
-      edge proving `catalog`'s `CreateModel` is ordered before `inventory`'s `DeleteModel` and that
-      pre-delete project state renders without lazy-reference errors — reuse the existing structural
-      pattern, do not invent a new one.
-- [ ] `grep -rn "apps.inventory.models import ProductDimensionImage" mini-erp-backend/apps` (excluding
-      `/migrations/`) → **zero hits**.
-- [ ] `makemigrations --check --dry-run` clean; `migrate --plan` no `CircularDependencyError`;
-      `pytest --collect-only` count == baseline + any new regression tests; `pytest --create-db` green
-      from a fresh test DB; a rollback/reapply drill on the dev DB keeps the media table + all FK
-      constraints intact throughout; mypy + ruff clean.
-
-## BE5b — Retire the `inventory.ProductVariant` proxy shim ✅ DONE (backend 746286a)
+## BE6-1 — Scaffold `core/management/` + `core/services/`, port `create_user`
 
 **Repo:** backend
 
-**What to build:** The `class ProductVariant(CatalogProductVariant): proxy = True` compatibility shim
-in `apps/inventory/models.py` is deleted, and the three inventory stock FKs that pointed at it
-(`ProductVariantWarehouse.product_variant`, `ProductCogs.product_variant`,
-`StockMovement.product_variant`) point at the concrete `catalog.ProductVariant` instead. From the
-outside nothing changes: identical DB columns, identical target table, zero DDL; all stock/COGS/
-movement behavior (FIFO cost assignment, stock deduction, movement audit) is byte-identical. No
-external module imports the proxy (verified) — only inventory's own FKs and historical migrations
-reference it, so blast radius is inventory's `models.py` plus migration wiring. State-only move;
-lands atomically. After this ticket `apps/inventory/models.py` defines exactly `Warehouse`,
-`ProductVariantWarehouse`, `ProductCogs`, `StockMovement` — the BE3→BE4→BE5 narrowing is complete.
+**What to build:** `manage.py create_user --username <name> [--role --password --company]` works and
+behaves byte-identically to the old `scripts/create_user.py` (idempotent re-runs, random-password
+default, `is_staff` from role, company/profile get-or-create, the "role not synced for existing user"
+note). This ticket establishes the pattern every later ticket copies: the `core/management/commands/`
+home and a `core/services/user_service.py` that holds the logic, with the command as a thin wrapper.
 
-**Blocked by:** BE5a — serializes new-migration creation on the `inventory` app (no migration-number
-race) and keeps one migration graph being traced at a time.
+**Blocked by:** None — can start immediately.
 
-- [ ] The `ProductVariant` proxy class removed from `apps/inventory/models.py`; the
-      `ProductVariant as CatalogProductVariant` import alias replaced with a concrete
-      `from apps.catalog.models import ProductVariant` used as the FK target.
-- [ ] The three FK fields retargeted from the local proxy to `catalog.ProductVariant`; `db_column`,
-      `on_delete`, `related_name`, and `unique_together`/index definitions unchanged.
-- [ ] State-only migrations, **zero DDL**: an `inventory` `AlterField` retargeting the three
-      `product_variant` FKs `inventory.ProductVariant` → `catalog.ProductVariant`, plus a state-only
-      `DeleteModel(ProductVariant)` for the proxy. `sqlmigrate` emits no DDL; old migrations that
-      reference `inventory.productvariant` still resolve in both forward and backward plans.
-- [ ] `MigrationGraphOrderingRegressionTests` extended with the edge(s) proving the FK-retarget
-      migration is ordered correctly relative to the proxy `DeleteModel` and any `catalog.ProductVariant`
-      lazy references render without error.
-- [ ] Existing `inventory`, `purchasing`, and `sales` stock/COGS/movement suites stay green with **no
-      assertion changes** — proving the retarget is behavior-neutral.
-- [ ] `grep -rn "inventory.ProductVariant" mini-erp-backend/apps` (excluding `/migrations/`) →
-      **zero hits**; `apps/inventory/models.py` defines exactly Warehouse / ProductVariantWarehouse /
-      ProductCogs / StockMovement.
-- [ ] `makemigrations --check --dry-run` clean; `migrate --plan` no `CircularDependencyError`;
-      `pytest --collect-only` count == prior baseline + any new regression tests; `pytest --create-db`
-      green from a fresh test DB; a rollback/reapply drill on the dev DB keeps all four inventory
-      tables + the stock/COGS/movement FK constraints intact throughout; mypy + ruff clean.
+- [x] `core/management/__init__.py` and `core/management/commands/__init__.py` created; Django
+      discovers `create_user` under `[core]` in `manage.py help`.
+- [x] `create_user`'s user/company/profile logic moved verbatim (behavior-preserving) into
+      `core/services/user_service.py`; the command's `handle()` only parses options and calls it.
+- [x] `print()` → `self.stdout.write`; failures raise `CommandError` (non-zero exit).
+- [x] `core/tests.py` re-pointed from `from scripts.create_user import run` to the new service; the 8
+      existing scenarios preserved and green.
+- [x] mypy + ruff clean, no new ignores. (Old `scripts/create_user.py` left in place — deleted in BE6-10.)
+
+## BE6-2 — Shopee sync commands (`shopee_sync_orders`, `shopee_sync_stock`)
+
+**Repo:** backend
+
+**What to build:** Both Shopee sync jobs run as `manage.py shopee_sync_orders [--shop-id --hours]`
+and `manage.py shopee_sync_stock`, preserving current per-shop behavior and the `ShopeeSyncLog`
+create→running→success/failed→finished lifecycle. The per-active-shop iteration + SyncLog lifecycle
+currently in each script's `run()` moves into a shopee service method (beside the existing
+`ShopeeOrderSyncer` / `ShopeeStockSyncService`), so the command is thin.
+
+**Blocked by:** BE6-1.
+
+- [ ] `shopee_sync_orders` / `shopee_sync_stock` commands in `core/management/commands/`, thin over a
+      shopee service that owns the all-active-shops loop + SyncLog lifecycle; existing syncer classes reused.
+- [ ] Options preserved: `--shop-id`, `--hours` on orders; none on stock.
+- [ ] The sync-related shopee `run()` tests in `apps/marketplace/shopee/tests.py` re-pointed to the
+      service method and green (marketplace client stays mocked).
+- [ ] mypy + ruff clean.
+
+## BE6-3 — Shopee product commands (`shopee_match_products`, `shopee_push_products`, `shopee_update_prices`, `shopee_update_products`)
+
+**Repo:** backend
+
+**What to build:** The four Shopee product-ops jobs run as `manage.py <cmd>`, each thin over the
+existing `ShopeeProductMatchService` / `ShopeeProductPushService` / update services. Any per-shop or
+logging orchestration in the scripts' `run()` moves into a shopee service so the commands stay thin.
+
+**Blocked by:** BE6-1.
+
+- [ ] All four commands in `core/management/commands/`, delegating to the existing product services;
+      options preserved per each current script.
+- [ ] The remaining product-ops `run()` tests in `apps/marketplace/shopee/tests.py` re-pointed to
+      services and green.
+- [ ] mypy + ruff clean.
+
+## BE6-4 — TikTok sync commands (`tiktok_sync_orders`, `tiktok_sync_stock`)
+
+**Repo:** backend
+
+**What to build:** Both TikTok sync jobs run as `manage.py tiktok_sync_orders [--shop-id --hours]`
+and `manage.py tiktok_sync_stock`, preserving current behavior and the `TikTokSyncLog` lifecycle. The
+all-active-shops loop + SyncLog lifecycle moves into a tiktok service (beside `TikTokOrderSyncer` /
+`TikTokStockSyncer`).
+
+**Blocked by:** BE6-1.
+
+- [ ] Both commands thin over a tiktok service owning the loop + SyncLog lifecycle; existing syncers reused.
+- [ ] Options preserved: `--shop-id`, `--hours` on orders.
+- [ ] The 2 tiktok `run()` test blocks in `apps/marketplace/tiktok/tests.py` re-pointed and green
+      (client mocked).
+- [ ] mypy + ruff clean.
+
+## BE6-5 — `import_master_data` importer rewrite
+
+**Repo:** backend
+
+**What to build:** `manage.py import_master_data --file <path> [--company]` imports the master-data
+workbook (products, variants, options, warehouse bootstrap) through the Django ORM and the catalog
+(+ inventory) service layer — replacing the raw `psycopg`/`DB_PARAMS` + raw-SQL script. Money/qty
+parsed as `Decimal`; multi-table writes `@transaction.atomic`; company resolved from `--company`
+(default `"Mirako"`); hardcoded `EXCEL_PATH` gone.
+
+**Blocked by:** BE6-1.
+
+- [ ] Parsing (header detection, column mapping, Decimal/date parsing, variant option building) split
+      into pure functions; persistence in a catalog service consuming parsed records; command opens the
+      workbook and wires file→parse→service.
+- [ ] No raw `psycopg`, no `DB_PARAMS`, no `float`/`safe_float`, no `EXCEL_PATH` in the new code;
+      `--file` required; `bulk_create`/`bulk_update`, no ORM-in-loop.
+- [ ] Service + parsing tested on in-memory rows (happy path, missing/invalid column, malformed
+      number/date, blanks, duplicates, decimal precision) — no `.xlsx` fixture on disk. Command untested.
+- [ ] mypy + ruff clean.
+
+## BE6-6 — `import_purchase_orders` importer rewrite
+
+**Repo:** backend
+
+**What to build:** `manage.py import_purchase_orders --file <path> [--company]` imports the PO
+workbook through the purchasing service layer, same rewrite discipline as BE6-5 (ORM, `Decimal`,
+atomic, pure-parse/persist split, `--file`/`--company`). Reuses existing purchasing PO logic rather
+than re-implementing it.
+
+**Blocked by:** BE6-1.
+
+- [ ] Raw SQL → purchasing ORM/service; PO date/column/exchange-rate/SKU-validity parsing as pure fns;
+      persistence via purchasing service.
+- [ ] No `psycopg`/`DB_PARAMS`/`float`/`EXCEL_PATH`; `--file` required; efficiency rules honored.
+- [ ] Service + parsing tested on in-memory rows (incl. decimal precision on `total_amount`/`shipping`
+      — the class of value the old split bug corrupted). Command untested.
+- [ ] mypy + ruff clean.
+
+## BE6-7 — `import_sales` importer rewrite
+
+**Repo:** backend
+
+**What to build:** `manage.py import_sales --file <path> [--company]` imports the sales-order
+workbook through the sales service layer, reusing the existing FIFO consumption
+(`apps/sales/services/cogs_consumption.py`) rather than the script's own `consume_fifo`. Same rewrite
+discipline as BE6-5.
+
+**Blocked by:** BE6-1.
+
+- [ ] Raw SQL → sales ORM/service; order-date/number parsing as pure fns; FIFO consumption delegated
+      to the existing sales service, not re-implemented.
+- [ ] No `psycopg`/`DB_PARAMS`/`float`/`safe_float`/`EXCEL_PATH`; `--file` required.
+- [ ] Service + parsing tested on in-memory rows (happy path, zero/duplicate qty, decimal precision,
+      FIFO effects, missing columns). Command untested.
+- [ ] mypy + ruff clean.
+
+## BE6-8 — `import_cash_transactions` importer rewrite
+
+**Repo:** backend
+
+**What to build:** `manage.py import_cash_transactions --file <path> [--company]` imports cash
+transactions through the finance service layer, same rewrite discipline as BE6-5.
+
+**Blocked by:** BE6-1.
+
+- [ ] Raw SQL → finance ORM/service; parsing as pure fns; persistence via finance service.
+- [ ] No `psycopg`/`DB_PARAMS`/`float`/`EXCEL_PATH`; `--file` required.
+- [ ] Service + parsing tested on in-memory rows (happy path, decimal precision, malformed rows).
+      Command untested.
+- [ ] mypy + ruff clean.
+
+## BE6-9 — `migrate_all_mirako` orchestrator command
+
+**Repo:** backend
+
+**What to build:** `manage.py migrate_all_mirako [--file/--company passthrough, --skip-files, step
+flags]` runs the full Mirako pipeline in-process, invoking the other commands via
+`django.core.management.call_command()` instead of `subprocess.run(["uv","run","python",...])`. Its
+own steps (reset, seed user, product links, PO-tracker enrich, file attach, split deliveries,
+reconciliation) call services; one-shot-only steps (e.g. reset) stay explicit/guarded.
+
+**Blocked by:** BE6-1, BE6-5, BE6-6, BE6-7, BE6-8.
+
+- [ ] No `subprocess`/`SCRIPTS_DIR`; sub-steps run via `call_command`, threading `--file`/`--company`.
+- [ ] Orchestrator-owned step logic extracted into a `core` service; command thin.
+- [ ] Split-PO logic uses `Decimal` (the *data* correction for the 11 already-corrupted POs stays
+      deferred — out of scope, per spec).
+- [ ] Service-layer steps tested where they carry logic; command untested. mypy + ruff clean.
+
+## BE6-10 — Delete `scripts/` + final grep gate
+
+**Repo:** backend
+
+**What to build:** The landing invariant: `mini-erp-backend/scripts/` is removed entirely and every
+job runs only as `manage.py <cmd>`. Nothing references the old scripts anymore.
+
+**Blocked by:** BE6-1, BE6-2, BE6-3, BE6-4, BE6-5, BE6-6, BE6-7, BE6-8, BE6-9.
+
+- [ ] `mini-erp-backend/scripts/` deleted.
+- [ ] `grep -rnE "from scripts|import scripts" mini-erp-backend --include=*.py` (excl. `__pycache__`) →
+      **zero hits**.
+- [ ] `grep -rnE "psycopg\.connect|DB_PARAMS|safe_float|float\(|EXCEL_PATH" mini-erp-backend/core/management mini-erp-backend/apps/*/services`
+      → **zero hits**.
+- [ ] `manage.py help` lists all 14 commands under `[core]`; full `uv run pytest` green; mypy + ruff clean.
