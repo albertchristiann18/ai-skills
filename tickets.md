@@ -119,12 +119,12 @@ than re-implementing it.
 
 **Blocked by:** BE6-1.
 
-- [ ] Raw SQL → purchasing ORM/service; PO date/column/exchange-rate/SKU-validity parsing as pure fns;
+- [x] Raw SQL → purchasing ORM/service; PO date/column/exchange-rate/SKU-validity parsing as pure fns;
       persistence via purchasing service.
-- [ ] No `psycopg`/`DB_PARAMS`/`float`/`EXCEL_PATH`; `--file` required; efficiency rules honored.
-- [ ] Service + parsing tested on in-memory rows (incl. decimal precision on `total_amount`/`shipping`
+- [x] No `psycopg`/`DB_PARAMS`/`float`/`EXCEL_PATH`; `--file` required; efficiency rules honored.
+- [x] Service + parsing tested on in-memory rows (incl. decimal precision on `total_amount`/`shipping`
       — the class of value the old split bug corrupted). Command untested.
-- [ ] mypy + ruff clean.
+- [x] mypy + ruff clean.
 
 ## BE6-7 — `import_sales` importer rewrite
 
