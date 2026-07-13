@@ -54,7 +54,7 @@ atomically (any partial state leaves the suite red). Mirrors BE1's `ProductPhoto
       from a fresh test DB; a rollback/reapply drill on the dev DB keeps the media table + all FK
       constraints intact throughout; mypy + ruff clean.
 
-## BE5b — Retire the `inventory.ProductVariant` proxy shim
+## BE5b — Retire the `inventory.ProductVariant` proxy shim ✅ DONE (backend 746286a)
 
 **Repo:** backend
 
