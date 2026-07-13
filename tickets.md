@@ -99,14 +99,14 @@ parsed as `Decimal`; multi-table writes `@transaction.atomic`; company resolved 
 
 **Blocked by:** BE6-1.
 
-- [ ] Parsing (header detection, column mapping, Decimal/date parsing, variant option building) split
+- [x] Parsing (header detection, column mapping, Decimal/date parsing, variant option building) split
       into pure functions; persistence in a catalog service consuming parsed records; command opens the
       workbook and wires file→parse→service.
-- [ ] No raw `psycopg`, no `DB_PARAMS`, no `float`/`safe_float`, no `EXCEL_PATH` in the new code;
+- [x] No raw `psycopg`, no `DB_PARAMS`, no `float`/`safe_float`, no `EXCEL_PATH` in the new code;
       `--file` required; `bulk_create`/`bulk_update`, no ORM-in-loop.
-- [ ] Service + parsing tested on in-memory rows (happy path, missing/invalid column, malformed
+- [x] Service + parsing tested on in-memory rows (happy path, missing/invalid column, malformed
       number/date, blanks, duplicates, decimal precision) — no `.xlsx` fixture on disk. Command untested.
-- [ ] mypy + ruff clean.
+- [x] mypy + ruff clean.
 
 ## BE6-6 — `import_purchase_orders` importer rewrite
 
