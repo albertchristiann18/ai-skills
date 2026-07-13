@@ -137,12 +137,12 @@ discipline as BE6-5.
 
 **Blocked by:** BE6-1.
 
-- [ ] Raw SQL → sales ORM/service; order-date/number parsing as pure fns; FIFO consumption delegated
+- [x] Raw SQL → sales ORM/service; order-date/number parsing as pure fns; FIFO consumption delegated
       to the existing sales service, not re-implemented.
-- [ ] No `psycopg`/`DB_PARAMS`/`float`/`safe_float`/`EXCEL_PATH`; `--file` required.
-- [ ] Service + parsing tested on in-memory rows (happy path, zero/duplicate qty, decimal precision,
+- [x] No `psycopg`/`DB_PARAMS`/`float`/`safe_float`/`EXCEL_PATH`; `--file` required.
+- [x] Service + parsing tested on in-memory rows (happy path, zero/duplicate qty, decimal precision,
       FIFO effects, missing columns). Command untested.
-- [ ] mypy + ruff clean.
+- [x] mypy + ruff clean.
 
 ## BE6-8 — `import_cash_transactions` importer rewrite
 
