@@ -81,11 +81,11 @@ all-active-shops loop + SyncLog lifecycle moves into a tiktok service (beside `T
 
 **Blocked by:** BE6-1.
 
-- [ ] Both commands thin over a tiktok service owning the loop + SyncLog lifecycle; existing syncers reused.
-- [ ] Options preserved: `--shop-id`, `--hours` on orders.
-- [ ] The 2 tiktok `run()` test blocks in `apps/marketplace/tiktok/tests.py` re-pointed and green
+- [x] Both commands thin over a tiktok service owning the loop + SyncLog lifecycle; existing syncers reused.
+- [x] Options preserved: `--shop-id`, `--hours` on orders.
+- [x] The 2 tiktok `run()` test blocks in `apps/marketplace/tiktok/tests.py` re-pointed and green
       (client mocked).
-- [ ] mypy + ruff clean.
+- [x] mypy + ruff clean.
 
 ## BE6-5 — `import_master_data` importer rewrite
 
