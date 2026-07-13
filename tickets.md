@@ -171,11 +171,11 @@ reconciliation) call services; one-shot-only steps (e.g. reset) stay explicit/gu
 
 **Blocked by:** BE6-1, BE6-5, BE6-6, BE6-7, BE6-8.
 
-- [ ] No `subprocess`/`SCRIPTS_DIR`; sub-steps run via `call_command`, threading `--file`/`--company`.
-- [ ] Orchestrator-owned step logic extracted into a `core` service; command thin.
-- [ ] Split-PO logic uses `Decimal` (the *data* correction for the 11 already-corrupted POs stays
+- [x] No `subprocess`/`SCRIPTS_DIR`; sub-steps run via `call_command`, threading `--file`/`--company`.
+- [x] Orchestrator-owned step logic extracted into a `core` service; command thin.
+- [x] Split-PO logic uses `Decimal` (the *data* correction for the 11 already-corrupted POs stays
       deferred — out of scope, per spec).
-- [ ] Service-layer steps tested where they carry logic; command untested. mypy + ruff clean.
+- [x] Service-layer steps tested where they carry logic; command untested. mypy + ruff clean.
 
 ## BE6-10 — Delete `scripts/` + final grep gate
 
