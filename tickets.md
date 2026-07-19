@@ -186,9 +186,10 @@ job runs only as `manage.py <cmd>`. Nothing references the old scripts anymore.
 
 **Blocked by:** BE6-1, BE6-2, BE6-3, BE6-4, BE6-5, BE6-6, BE6-7, BE6-8, BE6-9.
 
-- [ ] `mini-erp-backend/scripts/` deleted.
-- [ ] `grep -rnE "from scripts|import scripts" mini-erp-backend --include=*.py` (excl. `__pycache__`) →
+- [x] `mini-erp-backend/scripts/` deleted.
+- [x] `grep -rnE "from scripts|import scripts" mini-erp-backend --include=*.py` (excl. `__pycache__`) →
       **zero hits**.
-- [ ] `grep -rnE "psycopg\.connect|DB_PARAMS|safe_float|float\(|EXCEL_PATH" mini-erp-backend/core/management mini-erp-backend/apps/*/services`
-      → **zero hits**.
-- [ ] `manage.py help` lists all 14 commands under `[core]`; full `uv run pytest` green; mypy + ruff clean.
+- [x] `grep -rnE "psycopg\.connect|DB_PARAMS|safe_float|float\(|EXCEL_PATH" mini-erp-backend/core/management mini-erp-backend/apps/*/services`
+      → **zero hits**. (Two `int(float(...))` quantity parses in inventory/sourcing services → `int(Decimal(...))`.)
+- [x] `manage.py help` lists all 14 commands under `[core]`; full `uv run pytest` green; mypy + ruff clean.
+      (4 `*_parser` modules relocated to new `core/parsers/` package so help lists exactly 14.)
