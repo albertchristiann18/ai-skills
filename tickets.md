@@ -81,7 +81,7 @@ the suite collecting the exact same 49 finance tests (748 full) and staying full
 - [x] `uv run --directory mini-erp-backend pytest` fully green (748 passed).
 - [x] mypy clean, ruff check + format clean, no new ignores.
 
-## BE12 — Split `apps/marketplace/shopee/tests.py` into `shopee/tests/` package
+## BE12 — Split `apps/marketplace/shopee/tests.py` into `shopee/tests/` package ✅ Done (backend `e5abf8d`)
 
 **Repo:** backend
 
@@ -97,23 +97,22 @@ HTTP-client classes may go in a dedicated `test_client.py`, and the management-c
 `test_commands.py`, rather than being forced into `test_services.py`. Shopee has **no** migration/
 schema class, so **no `test_migrations.py`**.
 
-- [ ] `apps/marketplace/shopee/tests/` package created with `__init__.py`; the 22 classes routed by
+- [x] `apps/marketplace/shopee/tests/` package created with `__init__.py`; the 22 classes routed by
       layer: `test_views.py` (`ShopeeWebhookAPITest`, `ShopeeShopAPITest`, `ShopeeRefreshTokenTest`),
       `test_services.py` (order-sync, stock-sync, product match/push/update, price-sync, order-mgmt
-      classes), `test_client.py` (Shopee client sign/build-url/get/refresh-token/auto-refresh + likely
-      `ShopeeUtilsTest`), `test_models.py` (`TestShopeeStockSyncLogModel`), and `test_commands.py`
-      (`TestShopeeManagementCommand`) or folded into services. Executor decides whether each domain
-      module earns its place. Names preserved verbatim. Confirm routing against the live file.
-- [ ] `apps/marketplace/shopee/factories.py` → `apps/marketplace/shopee/tests/factories.py`. **0
-      external importers** — repoint only the self-import. (Shopee's inbound imports of inventory/
-      purchasing factories were repointed by BE8/BE9.)
-- [ ] Old `apps/marketplace/shopee/tests.py` deleted (no re-export shim).
-- [ ] **Invariant:** measure the **file** before (`pytest apps/marketplace/shopee/tests.py
-      --collect-only -q` == `82`) and the **subpackage** after (`pytest apps/marketplace/shopee
-      --collect-only -q` == `82`) — never the `apps/marketplace` parent, which sweeps tiktok + the
-      app-level file (128 total) and would mask a shopee-only drop. Full-suite total unchanged at `748`.
-- [ ] `uv run --directory mini-erp-backend pytest` fully green.
-- [ ] mypy clean, ruff check + format clean, no new ignores.
+      classes + `TestShopeeManagementCommand` folded in — tests service orchestration, not a command
+      object, so no `test_commands.py`), `test_client.py` (Shopee client sign/build-url/get/
+      refresh-token/auto-refresh + `ShopeeUtilsTest`), `test_models.py` (`TestShopeeStockSyncLogModel`).
+      Names preserved verbatim; routing confirmed against the live file.
+- [x] `apps/marketplace/shopee/factories.py` → `apps/marketplace/shopee/tests/factories.py` (git
+      rename R100). **0 external importers** — repointed only the self-import. (Shopee's inbound imports
+      of inventory/purchasing factories were repointed by BE8/BE9.)
+- [x] Old `apps/marketplace/shopee/tests.py` deleted (no re-export shim).
+- [x] **Invariant:** file before (`pytest apps/marketplace/shopee/tests.py --collect-only -q` == `82`)
+      and subpackage after (`pytest apps/marketplace/shopee --collect-only -q` == `82`) both hold.
+      Full-suite total unchanged at `748`.
+- [x] `uv run --directory mini-erp-backend pytest` fully green (748 passed).
+- [x] mypy clean, ruff check + format clean, no new ignores.
 
 ## BE13 — Split `apps/marketplace/tiktok/tests.py` into `tiktok/tests/` package
 
