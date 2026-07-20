@@ -10,7 +10,7 @@ specs: `scratch/backend-refactor/PRD-BE10.md` … `PRD-BE13.md` + `PRD-BE13b.md`
 behavior; no production code, model, serializer, service, migration, or API URL changes. Each phase's
 per-app collected count **must not change**, and the full-suite count stays **748** throughout.
 
-Frontier: BE3–BE10 are committed (BE10 backend `e139c3a`), so **BE11 is unblocked and ready**. The map
+Frontier: BE3–BE11 are committed (BE11 backend `c3817f6`), so **BE12 is unblocked and ready**. The map
 records **no hard cross-phase dependency** — each phase re-greps its importers live at build time — but
 these tickets are sequenced as a **soft chain** (BE10 → BE11 → BE12 → BE13 → BE13b) so every importer
 list matches its PRD's stated expectation. Two soft "compounding repoint" chains motivate the order:
@@ -53,7 +53,7 @@ so **no `test_migrations.py`**.
 - [x] `uv run --directory mini-erp-backend pytest` fully green (incl. every repointed app).
 - [x] mypy clean (`--config-file mypy.ini`), ruff check + format clean, no new ignores.
 
-## BE11 — Split `apps/finance/tests.py` into `apps/finance/tests/` package
+## BE11 — Split `apps/finance/tests.py` into `apps/finance/tests/` package ✅ Done (backend `c3817f6`)
 
 **Repo:** backend
 
@@ -66,20 +66,20 @@ views, edge cases) into a `tests/` package split by layer, and move factories in
 the suite collecting the exact same 49 finance tests (748 full) and staying fully green. Finance has
 **no** migration/schema class, so **no `test_migrations.py`**.
 
-- [ ] `apps/finance/tests/` package created with `__init__.py`; the 10 classes routed by layer:
+- [x] `apps/finance/tests/` package created with `__init__.py`; the 10 classes routed by layer:
       `test_views.py` (`AccountsPayableAPITest`, `AccountsReceivableAPITest`, `CompanyScopedViewsTest`,
       `CashTransactionAPITest`), `test_services.py` (`AccountsPayableServiceTest`, `ReportServiceTest`,
       `StockReportServiceTest`, `EdgeCaseFinanceTests`, `CashTransactionParserTest`,
-      `CashTransactionImportServiceTest`). `test_models.py` / `test_serializers.py` only if a class
-      cleanly belongs. Names preserved verbatim. Confirm routing against the live file.
-- [ ] `apps/finance/factories.py` → `apps/finance/tests/factories.py`. **0 external importers** — this
-      phase repoints only the self-import. (The inbound imports finance's `factories.py` makes to
-      purchasing/sales factories are handled by BE9/BE10, not here.)
-- [ ] Old `apps/finance/tests.py` deleted (no re-export shim).
-- [ ] **Invariant:** `pytest apps/finance --collect-only -q` == `49 tests collected` after; full-suite
+      `CashTransactionImportServiceTest`). `test_models.py` / `test_serializers.py` omitted (no class
+      cleanly belongs). Names preserved verbatim. Routing confirmed against the live file.
+- [x] `apps/finance/factories.py` → `apps/finance/tests/factories.py` (git rename, 100% identical).
+      **0 external importers** — repointed only the self-import. (The inbound imports finance's
+      `factories.py` makes to purchasing/sales factories were handled by BE9/BE10, not here.)
+- [x] Old `apps/finance/tests.py` deleted (no re-export shim).
+- [x] **Invariant:** `pytest apps/finance --collect-only -q` == `49 tests collected` after; full-suite
       total unchanged at `748`.
-- [ ] `uv run --directory mini-erp-backend pytest` fully green.
-- [ ] mypy clean, ruff check + format clean, no new ignores.
+- [x] `uv run --directory mini-erp-backend pytest` fully green (748 passed).
+- [x] mypy clean, ruff check + format clean, no new ignores.
 
 ## BE12 — Split `apps/marketplace/shopee/tests.py` into `shopee/tests/` package
 
