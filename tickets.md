@@ -127,22 +127,22 @@ direct TikTok mirror of shopee) into a `tests/` package split by layer, mirrorin
 treatment — with the suite collecting the exact same 13 tiktok tests (748 full) and staying fully
 green. **No `test_migrations.py`** (no migration/schema class).
 
-- [ ] `apps/marketplace/tiktok/tests/` package created with `__init__.py`; the 6 classes routed:
+- [x] `apps/marketplace/tiktok/tests/` package created with `__init__.py`; the 6 classes routed:
       `test_views.py` (`TikTokWebhookAPITest`, `TikTokShopAPITest`, `TikTokRefreshTokenTest`),
       `test_services.py` (`TikTokOrderSyncTest`, `TestTikTokSyncService`), and `TikTokUtilsTest` in
       `test_client.py` or `test_services.py` — **match BE12's shopee choice** so the sub-apps stay
       structurally parallel. Given only 6 classes, a single `test_services.py` absorbing utils is
       acceptable if a separate `test_client.py` feels over-split. Names preserved verbatim.
-- [ ] `apps/marketplace/tiktok/factories.py` → `apps/marketplace/tiktok/tests/factories.py`. **0
+- [x] `apps/marketplace/tiktok/factories.py` → `apps/marketplace/tiktok/tests/factories.py`. **0
       external importers** — repoint only the self-import. (tiktok's inbound inventory-factory import
       was repointed by BE8.)
-- [ ] Old `apps/marketplace/tiktok/tests.py` deleted (no re-export shim).
-- [ ] **Invariant:** measure the **file** before (`pytest apps/marketplace/tiktok/tests.py
+- [x] Old `apps/marketplace/tiktok/tests.py` deleted (no re-export shim).
+- [x] **Invariant:** measure the **file** before (`pytest apps/marketplace/tiktok/tests.py
       --collect-only -q` == `13`) and the **subpackage** after (`pytest apps/marketplace/tiktok
       --collect-only -q` == `13`) — never the `apps/marketplace` parent. Full-suite total unchanged
       at `748`.
-- [ ] `uv run --directory mini-erp-backend pytest` fully green.
-- [ ] mypy clean, ruff check + format clean, no new ignores.
+- [x] `uv run --directory mini-erp-backend pytest` fully green.
+- [x] mypy clean, ruff check + format clean, no new ignores.
 
 ## BE13b — Split the `apps/marketplace` app-level `tests.py` into `apps/marketplace/tests/` package
 
