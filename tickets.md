@@ -144,7 +144,7 @@ green. **No `test_migrations.py`** (no migration/schema class).
 - [x] `uv run --directory mini-erp-backend pytest` fully green.
 - [x] mypy clean, ruff check + format clean, no new ignores.
 
-## BE13b — Split the `apps/marketplace` app-level `tests.py` into `apps/marketplace/tests/` package
+## BE13b — Split the `apps/marketplace` app-level `tests.py` into `apps/marketplace/tests/` package ✅ Done (backend `59cccbf`)
 
 **Repo:** backend
 
@@ -159,24 +159,24 @@ migration-graph regression guard; created by BE4 when `CompanyMarketplace`/`Busi
 intended sibling of the sub-app packages. Suite collects the exact same 33 tests (748 full) and stays
 fully green.
 
-- [ ] `apps/marketplace/tests/` package created with `__init__.py`; the 5 classes routed by layer:
+- [x] `apps/marketplace/tests/` package created with `__init__.py`; the 5 classes routed by layer:
       `test_views.py` (`TestCompanyMarketplaceAPI`, `TestBusinessEntityAPI`), `test_services.py`
       (`TestBusinessEntityService`, `TestCompanyMarketplaceService`), `test_migrations.py`
       (`MigrationGraphOrderingRegressionTests` — its own module, per BE7). Names preserved verbatim.
-- [ ] `apps/marketplace/factories.py` → `apps/marketplace/tests/factories.py`. Its internal
+- [x] `apps/marketplace/factories.py` → `apps/marketplace/tests/factories.py`. Its internal
       `SubFactory("apps.catalog.tests.factories.ProductFactory")` string points at catalog (already
       correct post-BE7) and does **not** change — there is no self-referential `apps.marketplace.
       factories` string to update.
-- [ ] All cross-app imports of `apps.marketplace.factories` repointed to `apps.marketplace.tests.
+- [x] All cross-app imports of `apps.marketplace.factories` repointed to `apps.marketplace.tests.
       factories` (re-grep live): `apps/catalog/tests/factories.py` (a non-test factories module inside
       catalog's test package) and `apps/marketplace/shopee/tests.py` (now inside shopee's package
       post-BE12) — **2 external files**.
-- [ ] Old `apps/marketplace/tests.py` deleted (no re-export shim).
-- [ ] **Invariant:** measure the **app-level file** before (`pytest apps/marketplace/tests.py
+- [x] Old `apps/marketplace/tests.py` deleted (no re-export shim).
+- [x] **Invariant:** measure the **app-level file** before (`pytest apps/marketplace/tests.py
       --collect-only -q` == `33`) and the **new package** after (`pytest apps/marketplace/tests
       --collect-only -q` == `33`) — never the `apps/marketplace` parent (128 total). Full-suite total
       unchanged at `748`.
-- [ ] **Completion check:** `find apps -maxdepth 3 -name tests.py` returns **nothing** — every app's
+- [x] **Completion check:** `find apps -maxdepth 3 -name tests.py` returns **nothing** — every app's
       tests are now a `tests/` package. Terminal proof the BE7–BE13b split pass is done.
-- [ ] `uv run --directory mini-erp-backend pytest` fully green (incl. repointed importers).
-- [ ] mypy clean, ruff check + format clean, no new ignores.
+- [x] `uv run --directory mini-erp-backend pytest` fully green (incl. repointed importers).
+- [x] mypy clean, ruff check + format clean, no new ignores.
