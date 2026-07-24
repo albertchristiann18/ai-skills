@@ -5,7 +5,9 @@ paths:
 
 # Frontend structure & conventions (mini-erp-frontend/)
 
-React 19 · Vite · TypeScript · Tailwind v4 + Shadcn · TanStack Query v5 · Zustand · React Hook Form + Zod · Vitest + RTL + MSW · **npm**
+React 19 · Vite · TypeScript · Tailwind v4 + Shadcn · TanStack Query v5 · React Hook Form + Zod · Vitest + RTL + MSW · **npm**
+
+_(Zustand is **not** adopted and not installed — see the state ladder below.)_
 
 ## Commands
 
@@ -55,3 +57,36 @@ this a route?" is answered by checking `App.tsx`, not the folder alone.
 - Cover: happy path, error state (API failure shows right message), edge cases, key user interactions
 - Names describe user scenarios: `test('disables submit button while request is in flight')`, not `test('renders correctly')`
 - Mock hooks at module level (`vi.mock`), match real return interfaces (no `any`); MSW for integration only
+
+## Layered boundaries (ESLint-enforced)
+
+Three physical tiers, enforced by `eslint-plugin-boundaries` in `eslint.config.js`:
+
+- **app** — `App.tsx` / `main.tsx` (entry + router); may import anything.
+- **domain** — `pages/<domain>/`; may import shared + its own folder.
+- **shared** — `components/{ui,layout}`, `hooks/`, `hooks/api/`, `api/`, `types/`, `lib/`, `constants/`, `contexts/`, `test/`.
+
+Rules and current severity (per-domain warn→error ratchet — each domain flips to error as it's cleaned):
+
+| Rule | Meaning | Severity |
+|---|---|---|
+| cross-domain page ban | a `pages/<domain>/` folder may not import a **sibling** domain page folder | **error** (0 violations, locked in) |
+| `shared↛pages` | shared tier may never import a page | warn (flips per-domain) |
+| `pages↛api` | a page may not import `api/` directly — data access via hooks only | warn (flips per-domain) |
+| `max-lines` | responsibility-count proxy | warn at 200 |
+
+`api`/`types`/`hooks-api` are the sanctioned shared **data** surface — domains couple through typed data, not each other's components.
+
+## Data & async conventions
+
+- **Error type:** `ApiError = { status, message, fieldErrors?, code? }` (`lib/errors.ts`). `normalizeError()` maps every DRF shape (`detail`, field-dict, `non_field_errors`, network/timeout→`status: 0`) to it, wired into the axios response interceptor in `api/client.ts` — every hook's `error` is `ApiError`.
+- **Typed `http` wrapper** (`lib/http.ts`): api functions use `http.get/post/patch/delete<T>()` and return `Promise<T>` — no per-hook `.then(r => r.data)`.
+- **Query-key factory** (`lib/queryKeys.ts`): `createQueryKeys(resource)` → `{ all, lists, list(filters), details, detail(id) }`, the single source of truth for keys **and** invalidation; threaded into `createCrudHooks`. Always invalidate via the factory.
+- **`staleTime`:** global default **60s**. Override per-domain: **volatile** (stock, dashboard aggregates → 0/short); **reference** (categories, warehouses, suppliers → 5min).
+- **Three-state primitives** (`components/ui/queryPrimitives.tsx`): `Loading` / `ErrorState` (takes an `ApiError`, shows message + retry) / `Empty`, plus a **`QueryState`** wrapper consuming a query result. Every async surface shows all three states — use `QueryState` for a full query result, the atoms for custom layouts.
+
+## Forms & state
+
+- **Forms:** React Hook Form + Zod is the single pattern. Client Zod schemas are **UX validation, not source of truth** — the backend serializer stays authoritative; `ApiError.fieldErrors` reconciles server rejections onto fields.
+- **Helpers** (`lib/formHelpers.ts`): `applyApiErrors(form, error)` (field errors → `setError`, rest → toast; the standard mutation `onError`) and `useResetOnOpen(form, open, values)` (removes the duplicated reset effect).
+- **State ladder (Zustand NOT adopted; no `stores/`):** (1) server → TanStack Query; (2) local ephemeral → `useState`/`useReducer`; (3) URL-belonging (filters, pagination, tab, selected id) → URL search params; (4) app-wide rarely-changing → React Context (auth + theme).
