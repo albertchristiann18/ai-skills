@@ -72,8 +72,8 @@ Rules and current severity (per-domain warn→error ratchet — each domain flip
 |---|---|---|
 | cross-domain page ban | a `pages/<domain>/` folder may not import a **sibling** domain page folder | **error** (0 violations, locked in) |
 | `shared↛pages` | shared tier may never import a page | **error** (0 violations, locked in — #9) |
-| `pages↛api` | a page may not import `api/` directly — data access via hooks only | **error for inventory** (`pages/inventory/**`, `hooks/inventory/**`, `api/inventory.ts`, `types/inventory.ts`); warn for other domains |
-| `max-lines` | responsibility-count proxy | warn at 200 globally; **error at 300 for inventory** production files (same scope as above, `__tests__` excluded) |
+| `pages↛api` | a page may not import `api/` directly — data access via hooks only | **error for inventory, auth, finance** (each domain's `pages/<domain>/**`, `hooks/<domain>/**`, `api/<domain>.ts`, `types/<domain>.ts`; finance also `lib/financeKeys.ts`); warn for other domains |
+| `max-lines` | responsibility-count proxy | warn at 200 globally; **error at 300 for inventory, auth, finance** production files (same scope as above, `__tests__` excluded) |
 
 `api`/`types`/`hooks-api` are the sanctioned shared **data** surface — domains couple through typed data, not each other's components.
 
