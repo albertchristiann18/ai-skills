@@ -66,14 +66,18 @@ Three physical tiers, enforced by `eslint-plugin-boundaries` in `eslint.config.j
 - **domain** — `pages/<domain>/`; may import shared + its own folder.
 - **shared** — `components/{ui,layout}`, `hooks/`, `hooks/api/`, `api/`, `types/`, `lib/`, `constants/`, `contexts/`, `test/`.
 
-Rules and current severity (per-domain warn→error ratchet — each domain flips to error as it's cleaned):
+**Ratchet complete (#21 — final lock):** every domain under `pages/` — inventory, auth, finance,
+profile, dashboard, marketplace, sales, purchasing — is sealed to error. There is no domain left at
+warn; the per-domain warn→error scaffolding stays in `eslint.config.js` only as a forward-looking
+safety net for shared-tier `max-lines` and any future 9th domain, not because any current domain
+still needs it.
 
 | Rule | Meaning | Severity |
 |---|---|---|
 | cross-domain page ban | a `pages/<domain>/` folder may not import a **sibling** domain page folder | **error** (0 violations, locked in) |
 | `shared↛pages` | shared tier may never import a page | **error** (0 violations, locked in — #9) |
-| `pages↛api` | a page may not import `api/` directly — data access via hooks only | **error for inventory, auth, finance, profile, dashboard, marketplace, purchasing** (each domain's `pages/<domain>/**`, `hooks/<domain>/**`, `api/<domain>.ts`, `types/<domain>.ts`; inventory also `hooks/api/inventory/**`; finance also `lib/financeKeys.ts`; marketplace also `lib/marketplaceKeys.ts`; purchasing also `hooks/purchasing/**` and `lib/purchasingKeys.ts`); warn for other domains |
-| `max-lines` | responsibility-count proxy | warn at 200 globally; **error at 300 for inventory, auth, finance, profile, dashboard, marketplace, purchasing** production files (same scope as above, `__tests__` excluded) |
+| `pages↛api` | a page may not import `api/` directly — data access via hooks only | **error for all 8 domains** (inventory, auth, finance, profile, dashboard, marketplace, sales, purchasing — each domain's `pages/<domain>/**`, `hooks/<domain>/**`, `api/<domain>.ts`, `types/<domain>.ts`; inventory also `hooks/api/inventory/**`; finance also `lib/financeKeys.ts`; marketplace also `lib/marketplaceKeys.ts`; sales also `hooks/sales/**` and `lib/salesKeys.ts`; purchasing also `hooks/purchasing/**` and `lib/purchasingKeys.ts`) |
+| `max-lines` | responsibility-count proxy | warn at 200 for shared-tier files; **error at 300 for all 8 domains'** production files (same scope as above, `__tests__` excluded) — zero files over 300 lines under `pages/` |
 
 `api`/`types`/`hooks-api` are the sanctioned shared **data** surface — domains couple through typed data, not each other's components.
 
