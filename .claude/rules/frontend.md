@@ -35,7 +35,7 @@ domain-specific anymore.
 | Domain component/modal/form | `pages/<domain>/` — colocated next to the pages that use it; never `components/modals/`, `features/`, or root |
 | Hook/type used by ONE domain (non-API) | `hooks/<domain>/` (e.g. `useSourcingPool.ts`) |
 | Hook/type used by 2+ domains | `hooks/` / `types/` |
-| API-calling hooks | `hooks/api/use<Domain>.ts`; simple CRUD → `createCrudHooks` factory, hand-write only for `staleTime`/custom keys/multi-key invalidation |
+| API-calling hooks | `hooks/api/use<Domain>.ts` (inventory: `hooks/api/inventory/` — split by resource, with an `index.ts` barrel — the one domain grouped as a subfolder instead of a flat file); simple CRUD → `createCrudHooks` factory, hand-write only for `staleTime`/custom keys/multi-key invalidation |
 | Shared, non-domain component | `components/ui/` (Shadcn primitives) or `components/layout/` (app shell) only |
 | Display atoms (StatusBadge, Currency, DateDisplay, FormField) | `components/ui/` — use them, never format inline |
 | Tests | `pages/<domain>/__tests__/` — never colocated `.test.tsx`, never at root |
@@ -72,7 +72,7 @@ Rules and current severity (per-domain warn→error ratchet — each domain flip
 |---|---|---|
 | cross-domain page ban | a `pages/<domain>/` folder may not import a **sibling** domain page folder | **error** (0 violations, locked in) |
 | `shared↛pages` | shared tier may never import a page | **error** (0 violations, locked in — #9) |
-| `pages↛api` | a page may not import `api/` directly — data access via hooks only | **error for inventory, auth, finance, profile, dashboard, marketplace, purchasing** (each domain's `pages/<domain>/**`, `hooks/<domain>/**`, `api/<domain>.ts`, `types/<domain>.ts`; finance also `lib/financeKeys.ts`; marketplace also `lib/marketplaceKeys.ts`; purchasing also `hooks/purchasing/**` and `lib/purchasingKeys.ts`); warn for other domains |
+| `pages↛api` | a page may not import `api/` directly — data access via hooks only | **error for inventory, auth, finance, profile, dashboard, marketplace, purchasing** (each domain's `pages/<domain>/**`, `hooks/<domain>/**`, `api/<domain>.ts`, `types/<domain>.ts`; inventory also `hooks/api/inventory/**`; finance also `lib/financeKeys.ts`; marketplace also `lib/marketplaceKeys.ts`; purchasing also `hooks/purchasing/**` and `lib/purchasingKeys.ts`); warn for other domains |
 | `max-lines` | responsibility-count proxy | warn at 200 globally; **error at 300 for inventory, auth, finance, profile, dashboard, marketplace, purchasing** production files (same scope as above, `__tests__` excluded) |
 
 `api`/`types`/`hooks-api` are the sanctioned shared **data** surface — domains couple through typed data, not each other's components.
