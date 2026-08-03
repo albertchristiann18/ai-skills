@@ -72,6 +72,13 @@ warn; the per-domain warn→error scaffolding stays in `eslint.config.js` only a
 safety net for shared-tier `max-lines` and any future 9th domain, not because any current domain
 still needs it.
 
+**Sealing a domain is one line.** `eslint.config.js` derives all eight seal blocks from a single
+`SEALED_DOMAINS` table via `sealDomain()` — a 9th domain is a new `{ domain, files }` entry, not a
+copied block. Add the domain's files there (the list is explicit because type-first encodes domain
+identity in *filenames* outside `pages/`, so no glob can infer it). ⚠️ Flat-config blocks sharing a
+rule name **replace** rather than merge, so the seal blocks must stay last in the array — this is
+what silently turned the global `domain↛api` warn into dead code between #9 and #20.
+
 | Rule | Meaning | Severity |
 |---|---|---|
 | cross-domain page ban | a `pages/<domain>/` folder may not import a **sibling** domain page folder | **error** (0 violations, locked in) |
