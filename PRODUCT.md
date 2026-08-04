@@ -300,6 +300,7 @@ Pure structural refactor across both repos — see `big_plan_refactor.md`. No pr
 | Edit supplier link | ✅ Done | Pencil button on ProductDetailPage to edit supplier_link per ProductSupplier (staff only) |
 | Re-upload on COMPLETED PO | ✅ Done | Backend: file fields editable on COMPLETED status; Frontend: Upload shown when file empty on COMPLETED PO |
 | Commission fix | ✅ Done | Backend: serializer recalculates commission_fee on pct/exchange_rate edits; migration script fixes split PO INSERT. Frontend: live commission display from order_details × pct × rate |
+| PO ORDERED currency gate (CURR-1/CURR-2) | ✅ Done | Backend + frontend both require `currency` to advance a PO to ORDERED; StatusAdvanceModal renders a currency Select (shared options from HEADER_FIELD_CONFIG) |
 
 ---
 
