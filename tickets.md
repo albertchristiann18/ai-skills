@@ -1,3 +1,71 @@
+# Tickets: PO advance-to-ORDERED currency gate
+
+Bug found while diagnosing a "PO create item validation" report: `check_purchase_order_requirements()`
+(backend) and its frontend mirror `StatusAdvanceModal.REQUIRED_FIELDS.ORDERED` both gate the DRAFT →
+ORDERED transition on `exchange_rate`, `supplier_name`, `invoice_number`, etc. — but never on
+`currency`. Since order-line prices (`unit_price_foreign`, `delivery_fee`) are meaningless without
+knowing which currency they're denominated in, a PO can reach ORDERED with an exchange rate set but no
+defined currency. Two linked, per-repo tickets (frontend `Blocked by:` backend, sharing the same
+required-field contract). Branch for both: `fix/po-ordered-requires-currency`.
+
+## CURR-1 — Backend: require `currency` to advance a PO to ORDERED ✅ Done (backend `f1edf3d`)
+
+**Repo:** backend
+
+**Blocked by:** None.
+
+**What to build:** Add `currency` to the ORDERED-transition requirements list in
+`check_purchase_order_requirements()` (`apps/purchasing/services/purchasing_service.py`), mirroring the
+existing `exchange_rate` entry (same "Financial Setup" section, same `_present()` field-nullability
+check — `currency` is a plain nullable `CharField`, not in `zero_valid_fields`, so no special-casing
+needed).
+
+- [x] `currency` added as a required field for `POStatus.ORDERED` in `check_purchase_order_requirements`,
+      alongside `exchange_rate` in "Financial Setup".
+- [x] `test_check_po_requirements_ordered_missing` asserts `"currency"` is in the missing-fields set for
+      a bare DRAFT PO.
+- [x] `test_check_po_requirements_ordered_all_present` (and every other fixture that builds a
+      fully-present ORDERED-ready PO and expects success: `test_draft_to_ordered_allows_zero_delivery_fee`,
+      `test_received_qty_cannot_be_filled_if_status_not_shipped_or_delivered`,
+      `test_cannot_change_ordered_qty_from_draft_to_ordered`, `test_status_history_created_on_advance`)
+      updated to set `currency="USD"` so they still exercise "all requirements met" rather than newly
+      failing on the added field.
+- [x] `uv run --directory mini-erp-backend pytest` fully green (full suite, not just `apps/purchasing`).
+- [x] mypy clean (`--config-file mypy.ini`), ruff check + format clean, no new ignores.
+
+## CURR-2 — Frontend: surface a currency selector in the Advance-to-ORDERED modal ✅ Done (frontend `29bd728`)
+
+**Repo:** frontend
+
+**Blocked by:** CURR-1 (soft — shares the same required-field contract so the modal's red/green
+indicator matches what the backend's `check_transition` endpoint actually reports; re-verify against
+the live endpoint rather than assuming the field list).
+
+**What to build:** `StatusAdvanceModal.tsx`'s `REQUIRED_FIELDS.ORDERED` list must include `currency`,
+rendered as a select (not a bare text `Input` — `FieldConfig.inputType` currently has no `"select"`
+variant) so the user picks from the same currency set already defined once in
+`PurchaseOrderDetail/headerFieldConfig.ts` (`HEADER_FIELD_CONFIG.currency.options`) — reuse that list,
+don't duplicate it. Follow the existing `Select`/`SelectTrigger`/`SelectValue`/`SelectContent` pattern
+already used for the same field in `EditableInfoItem.tsx` (incl. its
+`data-testid="currency-select-trigger"` convention, for test consistency with
+`PurchaseOrderDetailPage.test.tsx`'s existing currency-select assertions).
+
+- [x] `FieldConfig.inputType` extended with `"select"` (+ optional `options`); `REQUIRED_FIELDS.ORDERED`
+      gains a `currency` entry sourced from `HEADER_FIELD_CONFIG.currency.options`.
+- [x] The field-rendering branch in the modal body renders a `Select` (with the `currency-select-trigger`
+      test id) when `inputType === "select"`, alongside the existing text/number/date/file branches.
+- [x] The `useEffect` that seeds `formValues` from the current PO, and `allMissingFilled`, both already
+      operate generically on `cfg.field` / `formValues[f]` — confirm they need no special-casing for the
+      select field (read-through, don't just assume).
+- [x] Tests added to `pages/purchasing/__tests__/StatusAdvanceModal.test.tsx` for `targetStatus="ORDERED"`
+      covering: currency select renders; red missing-indicator when `currency` is absent and reported
+      missing by `check_transition`; Confirm stays disabled until a currency is chosen; Confirm enables
+      after selecting one (mirror the existing SHIPPED text-field tests' structure).
+- [x] Test-first (red → green): write the failing test against current behavior before adding the field.
+- [x] `npm run test && npm run type-check && npm run lint` all clean (frontend validation gate) — 0 new
+      lint errors (pre-existing baseline errors in unrelated files are not this ticket's concern).
+- [x] No new dependencies.
+
 # Tickets: Backend App Restructure — BE10–BE13b (test-split tail)
 
 The final five phases of the App Restructure Refactor's test-split pass (BE7–BE13b). Each phase
@@ -81,7 +149,7 @@ the suite collecting the exact same 49 finance tests (748 full) and staying full
 - [x] `uv run --directory mini-erp-backend pytest` fully green (748 passed).
 - [x] mypy clean, ruff check + format clean, no new ignores.
 
-## BE12 — Split `apps/marketplace/shopee/tests.py` into `shopee/tests/` package
+## BE12 — Split `apps/marketplace/shopee/tests.py` into `shopee/tests/` package ✅ Done (backend `e5abf8d`)
 
 **Repo:** backend
 
@@ -97,23 +165,22 @@ HTTP-client classes may go in a dedicated `test_client.py`, and the management-c
 `test_commands.py`, rather than being forced into `test_services.py`. Shopee has **no** migration/
 schema class, so **no `test_migrations.py`**.
 
-- [ ] `apps/marketplace/shopee/tests/` package created with `__init__.py`; the 22 classes routed by
+- [x] `apps/marketplace/shopee/tests/` package created with `__init__.py`; the 22 classes routed by
       layer: `test_views.py` (`ShopeeWebhookAPITest`, `ShopeeShopAPITest`, `ShopeeRefreshTokenTest`),
       `test_services.py` (order-sync, stock-sync, product match/push/update, price-sync, order-mgmt
-      classes), `test_client.py` (Shopee client sign/build-url/get/refresh-token/auto-refresh + likely
-      `ShopeeUtilsTest`), `test_models.py` (`TestShopeeStockSyncLogModel`), and `test_commands.py`
-      (`TestShopeeManagementCommand`) or folded into services. Executor decides whether each domain
-      module earns its place. Names preserved verbatim. Confirm routing against the live file.
-- [ ] `apps/marketplace/shopee/factories.py` → `apps/marketplace/shopee/tests/factories.py`. **0
-      external importers** — repoint only the self-import. (Shopee's inbound imports of inventory/
-      purchasing factories were repointed by BE8/BE9.)
-- [ ] Old `apps/marketplace/shopee/tests.py` deleted (no re-export shim).
-- [ ] **Invariant:** measure the **file** before (`pytest apps/marketplace/shopee/tests.py
-      --collect-only -q` == `82`) and the **subpackage** after (`pytest apps/marketplace/shopee
-      --collect-only -q` == `82`) — never the `apps/marketplace` parent, which sweeps tiktok + the
-      app-level file (128 total) and would mask a shopee-only drop. Full-suite total unchanged at `748`.
-- [ ] `uv run --directory mini-erp-backend pytest` fully green.
-- [ ] mypy clean, ruff check + format clean, no new ignores.
+      classes + `TestShopeeManagementCommand` folded in — tests service orchestration, not a command
+      object, so no `test_commands.py`), `test_client.py` (Shopee client sign/build-url/get/
+      refresh-token/auto-refresh + `ShopeeUtilsTest`), `test_models.py` (`TestShopeeStockSyncLogModel`).
+      Names preserved verbatim; routing confirmed against the live file.
+- [x] `apps/marketplace/shopee/factories.py` → `apps/marketplace/shopee/tests/factories.py` (git
+      rename R100). **0 external importers** — repointed only the self-import. (Shopee's inbound imports
+      of inventory/purchasing factories were repointed by BE8/BE9.)
+- [x] Old `apps/marketplace/shopee/tests.py` deleted (no re-export shim).
+- [x] **Invariant:** file before (`pytest apps/marketplace/shopee/tests.py --collect-only -q` == `82`)
+      and subpackage after (`pytest apps/marketplace/shopee --collect-only -q` == `82`) both hold.
+      Full-suite total unchanged at `748`.
+- [x] `uv run --directory mini-erp-backend pytest` fully green (748 passed).
+- [x] mypy clean, ruff check + format clean, no new ignores.
 
 ## BE13 — Split `apps/marketplace/tiktok/tests.py` into `tiktok/tests/` package
 
@@ -128,24 +195,24 @@ direct TikTok mirror of shopee) into a `tests/` package split by layer, mirrorin
 treatment — with the suite collecting the exact same 13 tiktok tests (748 full) and staying fully
 green. **No `test_migrations.py`** (no migration/schema class).
 
-- [ ] `apps/marketplace/tiktok/tests/` package created with `__init__.py`; the 6 classes routed:
+- [x] `apps/marketplace/tiktok/tests/` package created with `__init__.py`; the 6 classes routed:
       `test_views.py` (`TikTokWebhookAPITest`, `TikTokShopAPITest`, `TikTokRefreshTokenTest`),
       `test_services.py` (`TikTokOrderSyncTest`, `TestTikTokSyncService`), and `TikTokUtilsTest` in
       `test_client.py` or `test_services.py` — **match BE12's shopee choice** so the sub-apps stay
       structurally parallel. Given only 6 classes, a single `test_services.py` absorbing utils is
       acceptable if a separate `test_client.py` feels over-split. Names preserved verbatim.
-- [ ] `apps/marketplace/tiktok/factories.py` → `apps/marketplace/tiktok/tests/factories.py`. **0
+- [x] `apps/marketplace/tiktok/factories.py` → `apps/marketplace/tiktok/tests/factories.py`. **0
       external importers** — repoint only the self-import. (tiktok's inbound inventory-factory import
       was repointed by BE8.)
-- [ ] Old `apps/marketplace/tiktok/tests.py` deleted (no re-export shim).
-- [ ] **Invariant:** measure the **file** before (`pytest apps/marketplace/tiktok/tests.py
+- [x] Old `apps/marketplace/tiktok/tests.py` deleted (no re-export shim).
+- [x] **Invariant:** measure the **file** before (`pytest apps/marketplace/tiktok/tests.py
       --collect-only -q` == `13`) and the **subpackage** after (`pytest apps/marketplace/tiktok
       --collect-only -q` == `13`) — never the `apps/marketplace` parent. Full-suite total unchanged
       at `748`.
-- [ ] `uv run --directory mini-erp-backend pytest` fully green.
-- [ ] mypy clean, ruff check + format clean, no new ignores.
+- [x] `uv run --directory mini-erp-backend pytest` fully green.
+- [x] mypy clean, ruff check + format clean, no new ignores.
 
-## BE13b — Split the `apps/marketplace` app-level `tests.py` into `apps/marketplace/tests/` package
+## BE13b — Split the `apps/marketplace` app-level `tests.py` into `apps/marketplace/tests/` package ✅ Done (backend `59cccbf`)
 
 **Repo:** backend
 
@@ -160,24 +227,24 @@ migration-graph regression guard; created by BE4 when `CompanyMarketplace`/`Busi
 intended sibling of the sub-app packages. Suite collects the exact same 33 tests (748 full) and stays
 fully green.
 
-- [ ] `apps/marketplace/tests/` package created with `__init__.py`; the 5 classes routed by layer:
+- [x] `apps/marketplace/tests/` package created with `__init__.py`; the 5 classes routed by layer:
       `test_views.py` (`TestCompanyMarketplaceAPI`, `TestBusinessEntityAPI`), `test_services.py`
       (`TestBusinessEntityService`, `TestCompanyMarketplaceService`), `test_migrations.py`
       (`MigrationGraphOrderingRegressionTests` — its own module, per BE7). Names preserved verbatim.
-- [ ] `apps/marketplace/factories.py` → `apps/marketplace/tests/factories.py`. Its internal
+- [x] `apps/marketplace/factories.py` → `apps/marketplace/tests/factories.py`. Its internal
       `SubFactory("apps.catalog.tests.factories.ProductFactory")` string points at catalog (already
       correct post-BE7) and does **not** change — there is no self-referential `apps.marketplace.
       factories` string to update.
-- [ ] All cross-app imports of `apps.marketplace.factories` repointed to `apps.marketplace.tests.
+- [x] All cross-app imports of `apps.marketplace.factories` repointed to `apps.marketplace.tests.
       factories` (re-grep live): `apps/catalog/tests/factories.py` (a non-test factories module inside
       catalog's test package) and `apps/marketplace/shopee/tests.py` (now inside shopee's package
       post-BE12) — **2 external files**.
-- [ ] Old `apps/marketplace/tests.py` deleted (no re-export shim).
-- [ ] **Invariant:** measure the **app-level file** before (`pytest apps/marketplace/tests.py
+- [x] Old `apps/marketplace/tests.py` deleted (no re-export shim).
+- [x] **Invariant:** measure the **app-level file** before (`pytest apps/marketplace/tests.py
       --collect-only -q` == `33`) and the **new package** after (`pytest apps/marketplace/tests
       --collect-only -q` == `33`) — never the `apps/marketplace` parent (128 total). Full-suite total
       unchanged at `748`.
-- [ ] **Completion check:** `find apps -maxdepth 3 -name tests.py` returns **nothing** — every app's
+- [x] **Completion check:** `find apps -maxdepth 3 -name tests.py` returns **nothing** — every app's
       tests are now a `tests/` package. Terminal proof the BE7–BE13b split pass is done.
-- [ ] `uv run --directory mini-erp-backend pytest` fully green (incl. repointed importers).
-- [ ] mypy clean, ruff check + format clean, no new ignores.
+- [x] `uv run --directory mini-erp-backend pytest` fully green (incl. repointed importers).
+- [x] mypy clean, ruff check + format clean, no new ignores.
