@@ -30,7 +30,6 @@
       "Bash(diff:*)",
       "Bash(sort:*)",
       "Bash(uniq:*)",
-
       "Bash(git status:*)",
       "Bash(git log:*)",
       "Bash(git diff:*)",
@@ -38,38 +37,6 @@
       "Bash(git rev-parse:*)",
       "Bash(git ls-files:*)",
       "Bash(git branch:*)"
-    ],
-    "ask": [
-      "Bash(git commit:*)",
-      "Bash(git add:*)",
-      "Bash(git push:*)"
-    ],
-    "deny": [
-      "Bash(cd:*)",
-      "Bash(git reset --hard:*)",
-      "Bash(git clean:*)",
-      "Bash(git rebase:*)",
-      "Bash(git branch -D:*)",
-      "Bash(git rm:*)",
-      "Bash(git filter-branch:*)"
-    ]
-  },
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "if": "Bash(git *)",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/git-read-autoapprove.py\""
-          },
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/no-cd-guard.py\""
-          }
-        ]
-      }
     ]
   },
   "enabledPlugins": {

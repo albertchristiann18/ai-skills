@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """PreToolUse hook: hard-block `cd` in Bash commands.
 
-Workspace convention (.claude/rules/shell-and-git.md) forbids `cd`; use each
-tool's own directory flag instead — `uv run --directory <repo> …` for Python/
-pytest, `git -C <repo> …` for git, `npm run <script> --prefix <repo>` for the
-frontend, or just read files by path. This hook emits a "deny" decision when
+Global convention (~/.claude/rules/shell-and-git.md) forbids `cd`; use each
+tool's own directory flag instead — `git -C <repo> …`, `uv run --directory
+<repo> …`, `npm run <script> --prefix <repo>`, `go -C <repo> …`,
+`make -C <repo> …`, or just read files by path. This hook emits a "deny" decision when
 any statement in the command is a `cd` invocation — anywhere in the chain, not
 only as a prefix — so a mid-chain `… && cd repo` is caught as well as a leading
 `cd repo && …` and a subshell `(cd repo && …)`.
@@ -73,11 +73,11 @@ def main() -> int:
             "hookEventName": "PreToolUse",
             "permissionDecision": "deny",
             "permissionDecisionReason": (
-                "`cd` is blocked in this workspace. Use a directory flag "
-                "instead: `uv run --directory <repo> …` for Python/pytest, "
-                "`git -C <repo> …` for git, `npm run <script> --prefix <repo>` "
-                "for the frontend, or read files by path. "
-                "See .claude/rules/shell-and-git.md."
+                "`cd` is blocked globally. Use a directory flag instead: "
+                "`git -C <repo> …`, `uv run --directory <repo> …`, "
+                "`npm run <script> --prefix <repo>`, `go -C <repo> …`, "
+                "`make -C <repo> …`, or read files by path. "
+                "See ~/.claude/rules/shell-and-git.md."
             ),
         }
     }))

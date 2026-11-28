@@ -1,0 +1,61 @@
+# /deliver — design decisions
+
+Status: in design (2026-11-28). Not built yet.
+
+## Model routing (built)
+
+- Opus 5.5 plans and writes docs/config in the main session; Haiku `explorer` explores; Sonnet 5.5 `implementer` makes every source-code change, even one-line fixes.
+- Docs/config stay on Opus: delegating them would make Opus write the content into the prompt anyway, then Sonnet write it again — paying twice.
+- Enforced by `hooks/require-sonnet-for-code.sh` (subagent-aware: reads the subagent's own transcript at `<transcript>/subagents/agent-<agent_id>.jsonl`). Source code under `~/.claude/` is gated too; only the scratchpad is exempt.
+- Gap: code written via shell (`sed -i`, heredocs) is rule-only.
+
+## Laptop-wide setup (built)
+
+- ai-skills repo is the single store; `~/.claude/{agents,rules,hooks,skills}` hold symlinks into it. Other repos get nothing added.
+- Promoted from mini-erp to global: `git-read-autoapprove.py`, `no-cd-guard.py`, git ask/deny rules, `code-reuse`, `context-files`, `shell-and-git` rules, `interface-design`, `shadcn` skills.
+- `settings.json` stays local (work-specific auto-mode environment). mini-erp keeps its own allow list and plugins.
+
+## /deliver workflow
+
+- Name: `/deliver` (own skill in ai-skills; `/ship` is taken; editing Matt's `wayfinder` would be overwritten by `npx skills update -g`).
+- One entry point per project: plan → spec → tickets (per scope) → implement → code review. No stage starts before the previous one is done.
+- Plan stage = Matt's `wayfinder` (planning-only, one decision ticket per session, map + fog + frontier).
+- The 4 mini-erp skills (`orchestrate-ticket`, `tdd-mini-erp`, `to-tickets-mini-erp`, `code-review-mini-erp`) are to be removed and replaced by generic, renamed versions.
+
+## Where records live
+
+- Vault = single source of truth for searchable knowledge. Vault chosen by repo location: `~/julo/*` → `~/julo/information/`; `~/personal/*` → `~/personal/information/` (to create).
+- **Decisions** (wayfinder map + decision tickets) → vault.
+- **Spec + implementation tickets** → repo `docs/deliver/<feature>/`.
+- **Code** → repo (git).
+- Each side links to the other; no fact is stored twice.
+
+## Stage skills after planning
+
+- Built from the user's own mini-erp copies, with only the mini-erp-specific lines removed (paths, `uv`/`npm` commands, `tickets.md`, gitlink bump); the method stays (one ticket per repo, mandatory review gate, test-first).
+- `deliver-` prefix so Matt's same-named global skills can't shadow them: `deliver-tickets` (from `to-tickets-mini-erp`), `deliver-tdd` (from `tdd-mini-erp`), `deliver-review` (from `code-review-mini-erp`), `deliver-build` (from `orchestrate-ticket`). Spec stage: Matt's `to-spec` unless decided otherwise.
+- Repo-specific commands come from the target repo's own CLAUDE.md / rules.
+
+## Size paths and sessions
+
+- At start, `/deliver` proposes **small** or **big** from the planning outcome (e.g. "no fog, ~1–2 files → small"); the user confirms or overrides.
+- **Small:** `/deliver` runs straight through in the same session — implement via `implementer`, then review.
+- **Big:** plan → spec → **user approves the spec** → split into tickets → each ticket in a **brand-new session** (`/clear`, then `/deliver`): picks the next ticket, implements via `implementer`, reviews, marks done, stops.
+- Why new sessions rather than subagents: subagents don't inherit the chat, but the orchestrator writes their brief from its own context, so stale or abandoned details can leak in and push the implementation the wrong way.
+- `/deliver` is stateless between sessions: it resumes purely from files (vault map + repo spec/ticket statuses).
+
+## Open
+
+- Small path records: **one vault note only** (decisions + why, link to the commit). No spec or ticket files in the repo.
+- Vault layout (big work): `<vault>/Deliver/<Feature>/` holding `Map.md` + one file per decision ticket, plus the usual `<vault>/<Feature>.md` topic note (sections Decisions / Findings / Open / Links, hub + `Index.md` link, as `/note` does) linking to the folder. Small work: topic note only.
+
+## Next steps (build)
+
+1. Build `skills/deliver/SKILL.md` per this doc (< 500 lines); symlink to `~/.claude/skills/deliver`.
+2. Build `deliver-tickets`, `deliver-tdd`, `deliver-review`, `deliver-build` from the mini-erp copies in `.claude/skills/`, removing mini-erp parts; symlink each.
+3. Delete the 4 mini-erp skills from `.claude/skills/`; update mini-erp `.claude/CLAUDE.md` and `GUIDELINE.md` to point at `/deliver`.
+4. Tell `wayfinder` (via the map's Notes) to use the vault markdown layout above as its tracker.
+5. Create `~/personal/information/` (git init, `Index.md`) for personal repos.
+6. Fix mini-erp `.claude/rules/*` and agents that still reference `.claude/hooks/*.py` (now global in `~/.claude/hooks/`).
+7. Update `README.md` install list (new rules, hooks, skills; Bash hook wiring in `settings.json`).
+8. Commit + push ai-skills (commit `33213be` is rebased onto `origin/main`, unpushed; later changes uncommitted). Note: `git rebase` is now globally denied.
