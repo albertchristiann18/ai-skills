@@ -7,7 +7,7 @@ Three-axis review of the diff between `HEAD` and a fixed point:
 
 - **Standards** — does the code conform to this repo's documented coding standards?
 - **Spec** — does the code faithfully implement the ticket / spec?
-- **Security** — does the change let an actor cross a trust boundary it shouldn't? Uses the Cloudflare `security-audit` skill (`~/.claude/skills/security-audit/`) in guidance mode.
+- **Security** — does the change let an actor cross a trust boundary it shouldn't, or break the fixed **security baseline** (`references/security-baseline.md`)? Uses the Cloudflare `security-audit` skill (`~/.claude/skills/security-audit/`) in guidance mode plus the baseline.
 
 All three axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings.
 
@@ -73,7 +73,8 @@ Send a single message with three `Agent` tool calls. Use the `general-purpose` s
 **Security sub-agent prompt** — include:
 
 - The diff command and commit list.
-- The brief: "Read `~/.claude/skills/security-audit/SKILL.md` and use it in **guidance mode** only — a focused review of this diff, not the full audit: no output directory, no audit artifacts. Open only the reference files (`WEB-PROTOCOL-AND-AUTH.md`, `DATA-ISOLATION-AND-LIFECYCLE.md`, …) that match what the diff touches. Read the code the diff calls and is called by, not just the hunks. Report only findings with a concrete affected principal, resource and security outcome, backed by source evidence (file:line). For each: severity (critical/high/medium/low/informational), the boundary crossed, the evidence, the smallest fix. Label anything without that evidence as an unconfirmed lead, not a finding. Nothing found → say so. Under 400 words."
+- The absolute paths of `references/security-baseline.md` (this skill's folder) and `~/.claude/rules/review-redaction.md`.
+- The brief: "Two passes. **(1) Baseline:** read `security-baseline.md` and check the diff against every row. A **Block** row the diff adds or touches is a hard finding on its own — it does not need the principal/outcome proof below. Report it as `[baseline <id>] file:line — what — smallest fix`. If the diff touches dependency manifests, also run the repo-sweep commands the repo supports. **(2) Trust boundary:** read `~/.claude/skills/security-audit/SKILL.md` and use it in **guidance mode** only — a focused review of this diff, not the full audit: no output directory, no audit artifacts. Open only the reference files (`WEB-PROTOCOL-AND-AUTH.md`, `DATA-ISOLATION-AND-LIFECYCLE.md`, …) that match what the diff touches. Read the code the diff calls and is called by, not just the hunks. Report only findings with a concrete affected principal, resource and security outcome, backed by source evidence (file:line). For each: severity (critical/high/medium/low/informational), the boundary crossed, the evidence, the smallest fix. Label anything without that evidence as an unconfirmed lead, not a finding. **Both passes:** follow `review-redaction.md` — never write a secret or PII value; cite file:line, kind and `****last4`. A leaked secret → tell the user to revoke/rotate it at the provider first. Nothing found → say so. Under 500 words."
 
 If the spec is missing, skip the Spec sub-agent and note this in the final report. The Security axis always runs.
 
@@ -81,7 +82,9 @@ If the spec is missing, skip the Spec sub-agent and note this in the final repor
 
 Present the three reports under `## Standards`, `## Spec` and `## Security` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings — the axes are deliberately separate (see _Why separate axes_).
 
-**Hard** findings, for callers that gate on them: a documented-standard breach or Speculative Generality (Standards); a missing or incorrect requirement, or scope creep (Spec); a confirmed critical, high or medium finding (Security). Everything else — other baseline smells, low/informational security findings, unconfirmed leads — is a judgement call.
+**Hard** findings, for callers that gate on them: a documented-standard breach or Speculative Generality (Standards); a missing or incorrect requirement, or scope creep (Spec); a confirmed critical, high or medium finding, or any **Block** row of the security baseline (Security). Everything else — other baseline smells, security-baseline **Flag** rows, low/informational security findings, unconfirmed leads — is a judgement call.
+
+The aggregated report follows `~/.claude/rules/review-redaction.md` too: re-check sub-agent output for secret or PII values before presenting it.
 
 End with a one-line summary: total findings per axis, and the worst issue _within each axis_ (if any). Don't pick a single winner across axes — that's the reranking the separation exists to prevent.
 
