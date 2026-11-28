@@ -69,4 +69,4 @@ Status: built (2026-11-28). Not yet run on a real feature.
 5. ✅ Create `~/personal/information/` (git init, `Index.md`) for personal repos.
 6. ✅ Fix mini-erp `.claude/rules/*` and agents that still reference `.claude/hooks/*.py` (now global in `~/.claude/hooks/`).
 7. ✅ Update `README.md` install list (new rules, hooks, skills; Bash hook wiring in `settings.json`).
-8. Commit + push ai-skills. Note: `git rebase` is now globally denied.
+8. ✅ Commit + push ai-skills (`9b88fcd`). Note: `git rebase` is now globally denied.
