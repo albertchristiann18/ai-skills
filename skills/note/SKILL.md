@@ -39,6 +39,11 @@ By the working directory's location:
   traced a flow; keep it current — replace steps that changed rather than appending dated bullets.
 - **Bullets**: each dated `YYYY-MM-DD`, with its source (file:line, PR URL, Metabase
   question/table, Jira key, `.scratch/` path). Link related notes with `[[Note Title]]`.
+- **Environment**: a fact that can differ by env (config value, feature flag, deployed version,
+  host, data) carries `(prod)`, `(uat)`, `(staging)` or `(all envs)`; unknown → `(env not checked)`.
+  Envs differing is not a conflict: one bullet per env value, each with its source. Code shows
+  what the code does; what an env runs comes from its config, deploy or flag — code vs one env
+  disagreeing → record both, labelled.
 - **In-progress work** is recorded too. Under `## Open`, one dated bullet per unfinished
   effort/ticket: state, next step, blocker, open PRs/branches, link to the `.scratch/` map or
   ticket. Update it when state changes; when resolved, move the outcome to

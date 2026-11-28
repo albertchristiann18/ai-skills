@@ -28,5 +28,6 @@ The vaults are the first place to look and the place every finding ends up, so l
 - **Don't use the auto-memory folder** for instructions, preferences or mistakes: it loads only in one working folder. Use the homes above.
 - **Duplicates or conflicts**: the same instruction in two homes, or two that disagree → keep one, replace the other with a link, tell the user. Can't settle it → ask.
 - **Code wins on what, the note wins on why.** Note and code disagree on behaviour → the code is right: fix the note via `note` in the same turn and tell the user in one line.
+- **Env-specific facts** are labelled by environment per the `note` skill ("Environment").
 - **After a code change**: `grep -ril` the vault for the changed component's names; update any note whose `## Flow` or findings describe the old behaviour, in the same turn.
 - **Company data never enters ai-skills** (public repo): no hosts, repos, services, tables, tickets, people, secrets or PII. Local vault folder paths are fine.
