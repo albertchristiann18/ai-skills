@@ -1,18 +1,18 @@
 ---
-name: deliver-build
-description: Build one /deliver ticket end to end in a single session — delegate to the implementer agent (test-first), run the deliver-review gate, loop fixes, run the repo's full gate, then commit — directly or through a branch + PR, as the repo's rules decide. Invoked by /deliver at the build stage and on the small path.
+name: dev-build
+description: Build one /dev ticket end to end in a single session — delegate to the implementer agent (test-first), run the dev-review gate, loop fixes, run the repo's full gate, then commit — directly or through a branch + PR, as the repo's rules decide. Invoked by /dev at the build stage and on the small path.
 ---
 
-# Deliver Build (one ticket = one repo)
+# Dev Build (one ticket = one repo)
 
 Work one ticket through implement → review → commit (→ PR, if the repo's rules say so). You are the orchestrator in the
 main session; you do NOT write code yourself — you delegate to `implementer`.
 
 **Input**, one of:
 
-- **Big path**: `<slug> <ticket title>` — the ticket in `<repo>/docs/deliver/<slug>/tickets.md`,
-  already `Status: claimed` by /deliver.
-- **Small path**: the outcome /deliver agreed with the user, passed inline as the ticket. No
+- **Big path**: `<slug> <ticket title>` — the ticket in `<repo>/docs/dev/<slug>/tickets.md`,
+  already `Status: claimed` by /dev.
+- **Small path**: the outcome /dev agreed with the user, passed inline as the ticket. No
   `tickets.md`; skip every step that reads or writes it.
 
 **One ticket targets exactly one repo.** In a workspace of nested repos, the ticket's `**Repo:**`
@@ -26,7 +26,7 @@ itself. Never touch two repos in one invocation.
 - Check blockers: any `Blocked by:` ticket not `done` → stop and tell the user (a `review` ticket
   isn't done until its PR is merged). Ticket not found →
   stop.
-- Read `<repo>/docs/deliver/<slug>/spec.md` — especially any **contract** (endpoint +
+- Read `<repo>/docs/dev/<slug>/spec.md` — especially any **contract** (endpoint +
   request/response shape) the implementer must honour verbatim, and its Testing Decisions (the
   agreed seams).
 - Read the target repo's domain doc (`CONTEXT.md`, or via `CONTEXT-MAP.md`) plus any ADRs the
@@ -62,7 +62,7 @@ everything it needs:
 - the agreed seams (spec Testing Decisions),
 - referenced ADR contents,
 - the target repo's test / type-check / lint commands,
-- "Work test-first: read and follow `~/.claude/skills/deliver-tdd/SKILL.md`. Don't commit."
+- "Work test-first: read and follow `~/.claude/skills/dev-tdd/SKILL.md`. Don't commit."
 
 Build the brief from the files, not from this session's chat — stale or abandoned details from
 the conversation must not leak in.
@@ -72,7 +72,7 @@ before; never proceed to review on an unverified VALIDATION.
 
 ## 3. Review
 
-Invoke the `deliver-review` skill yourself via the Skill tool — the user does NOT type it. Pass:
+Invoke the `dev-review` skill yourself via the Skill tool — the user does NOT type it. Pass:
 
 - **fixed point** = the SHA recorded in step 1 (the work is uncommitted; review the working tree).
 - **spec** = the ticket text plus `spec.md` (small path: the inline outcome).
@@ -86,7 +86,7 @@ The ticket is single-repo, so the diff is single-repo by construction. Wait for 
 If any axis reports a **hard** finding (a documented-standard breach, Speculative Generality, a
 missing/incorrect spec requirement, scope creep, or a confirmed critical/high/medium security
 finding): call `implementer` again with those findings as the brief, then re-run
-`deliver-review`. **Maximum 2 fix loops.** If hard findings remain after 2 loops, stop, present
+`dev-review`. **Maximum 2 fix loops.** If hard findings remain after 2 loops, stop, present
 all three reports, and ask the user how to proceed.
 
 ## 5. Finish
@@ -99,13 +99,13 @@ Only when the review is clean:
    rules and the global commit-message rules.
 3. Integrate, per the mode from step 1:
    - **PR**: `git -C <target repo> push -u origin <branch>`, then `gh pr create` against the
-     base, body = the three `deliver-review` reports. Never merge it. Big path: set the ticket
+     base, body = the three `dev-review` reports. Never merge it. Big path: set the ticket
      `Status: review` and add `**PR:** <url>` in `tickets.md`.
    - **Direct**: big path: set the ticket `Status: done` in `tickets.md`.
 4. Commit `tickets.md` and do any other post-commit steps (gitlink bump, product tracker) **only
    if the repo's rules ask for them**. Rules that forbid commits outside the target repo win:
    then `tickets.md` is updated on disk only.
-5. Present: the three `deliver-review` reports, files changed, commit SHA(s), PR URL (PR mode).
+5. Present: the three `dev-review` reports, files changed, commit SHA(s), PR URL (PR mode).
    PR mode: the user reviews and merges.
 
 Never skip the review step. Never commit on red tests. Never merge a PR. Never commit to the base

@@ -1,9 +1,9 @@
 ---
-name: deliver-tickets
-description: Break an approved /deliver spec into tracer-bullet tickets, each declaring its blocking edges, written to docs/deliver/<slug>/tickets.md. Invoked by /deliver at the tickets stage; also when the user asks to split a /deliver spec into tickets.
+name: dev-tickets
+description: Break an approved /dev spec into tracer-bullet tickets, each declaring its blocking edges, written to docs/dev/<slug>/tickets.md. Invoked by /dev at the tickets stage; also when the user asks to split a /dev spec into tickets.
 ---
 
-# Deliver Tickets
+# Dev Tickets
 
 Break a spec into a set of **tickets** — tracer-bullet vertical slices, each declaring the tickets that **block** it.
 
@@ -11,7 +11,7 @@ Break a spec into a set of **tickets** — tracer-bullet vertical slices, each d
 
 ### 1. Gather context
 
-Read the spec passed as the argument (`<repo>/docs/deliver/<slug>/spec.md`) in full. Refuse if its header isn't `Status: approved` — /deliver never splits an unapproved spec.
+Read the spec passed as the argument (`<repo>/docs/dev/<slug>/spec.md`) in full. Refuse if its header isn't `Status: approved` — /dev never splits an unapproved spec.
 
 ### 2. Explore the codebase (optional)
 
@@ -29,7 +29,7 @@ Break the work into **tracer bullet** tickets.
 - A completed slice is demoable or verifiable on its own
 - Each slice is sized to fit in a single fresh context window
 - Any prefactoring should be done first
-- **One ticket = one repo.** If the repo is a workspace of nested repos (its `CLAUDE.md` says so), each ticket targets exactly ONE of them, declared on a `**Repo:**` line. A feature needing several becomes multiple tickets linked by **Blocked by** and the contract pinned in the spec (e.g. a backend ticket for the endpoint, a frontend ticket that consumes it). The "complete path" then runs through that one repo's layers. `deliver-build` implements one ticket = one repo per session.
+- **One ticket = one repo.** If the repo is a workspace of nested repos (its `CLAUDE.md` says so), each ticket targets exactly ONE of them, declared on a `**Repo:**` line. A feature needing several becomes multiple tickets linked by **Blocked by** and the contract pinned in the spec (e.g. a backend ticket for the endpoint, a frontend ticket that consumes it). The "complete path" then runs through that one repo's layers. `dev-build` implements one ticket = one repo per session.
 
 </vertical-slice-rules>
 
@@ -55,7 +55,7 @@ Iterate until the user approves the breakdown.
 
 ### 5. Write the tickets file
 
-Write `<repo>/docs/deliver/<slug>/tickets.md`: all tickets in dependency order (blockers first), each with its "Blocked by" listing the titles it depends on, every ticket `Status: open`. Use the template below.
+Write `<repo>/docs/dev/<slug>/tickets.md`: all tickets in dependency order (blockers first), each with its "Blocked by" listing the titles it depends on, every ticket `Status: open`. Use the template below.
 
 <tickets-file-template>
 
@@ -84,8 +84,8 @@ Work the **frontier**: any `open` ticket whose blockers are all `done`. For a pu
 
 </tickets-file-template>
 
-`Status:` moves `open` → `claimed` → `done` (direct) or `open` → `claimed` → `review` → `done` (PR mode: `done` once the PR is merged); only /deliver and `deliver-build` change it.
+`Status:` moves `open` → `claimed` → `done` (direct) or `open` → `claimed` → `review` → `done` (PR mode: `done` once the PR is merged); only /dev and `dev-build` change it.
 
 Avoid specific file paths or code snippets — they go stale fast. Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it and note briefly that it came from a prototype. Trim to the decision-rich parts — not a working demo, just the important bits.
 
-Work the frontier one ticket at a time with `/deliver`, clearing context between tickets.
+Work the frontier one ticket at a time with `/dev`, clearing context between tickets.

@@ -1,6 +1,6 @@
 ---
-name: deliver-review
-description: Review the changes since a fixed point (commit, branch, tag, or merge-base) along three axes — Standards (does the code follow this repo's documented coding standards?), Spec (does the code match the ticket/spec?) and Security (does it open a real trust-boundary hole?). Runs the three reviews in parallel sub-agents and reports them side by side. Invoked by deliver-build as its mandatory review gate; also when the user asks to review a branch, a PR, or work since X.
+name: dev-review
+description: Review the changes since a fixed point (commit, branch, tag, or merge-base) along three axes — Standards (does the code follow this repo's documented coding standards?), Spec (does the code match the ticket/spec?) and Security (does it open a real trust-boundary hole?). Runs the three reviews in parallel sub-agents and reports them side by side. Invoked by dev-build as its mandatory review gate; also when the user asks to review a branch, a PR, or work since X.
 ---
 
 Three-axis review of the diff between `HEAD` and a fixed point:
@@ -17,7 +17,7 @@ All three axes run as **parallel sub-agents** so they don't pollute each other's
 
 Use the fixed point the caller passed — a commit SHA, branch name, tag, `main`, `HEAD~5`, etc. If none was passed, ask for it.
 
-Capture the diff command once: `git -C <repo> diff <fixed-point>...HEAD` (three-dot, so the comparison is against the merge-base). Also note the list of commits via `git -C <repo> log <fixed-point>..HEAD --oneline`. When reviewing uncommitted work (as `deliver-build` does before committing), use `git -C <repo> diff <fixed-point>` plus untracked files from `git -C <repo> status --short`.
+Capture the diff command once: `git -C <repo> diff <fixed-point>...HEAD` (three-dot, so the comparison is against the merge-base). Also note the list of commits via `git -C <repo> log <fixed-point>..HEAD --oneline`. When reviewing uncommitted work (as `dev-build` does before committing), use `git -C <repo> diff <fixed-point>` plus untracked files from `git -C <repo> status --short`.
 
 Before going further, confirm the fixed point resolves (`git rev-parse <fixed-point>`) and the diff is non-empty. A bad ref or empty diff should fail here — not inside three parallel sub-agents.
 
@@ -25,9 +25,9 @@ Before going further, confirm the fixed point resolves (`git rev-parse <fixed-po
 
 Look for the originating spec, in this order:
 
-1. What the caller passed — `deliver-build` passes the ticket text and `docs/deliver/<slug>/spec.md`.
+1. What the caller passed — `dev-build` passes the ticket text and `docs/dev/<slug>/spec.md`.
 2. A path the user passed as an argument.
-3. A spec under `docs/deliver/` matching the branch name or feature.
+3. A spec under `docs/dev/` matching the branch name or feature.
 4. If nothing is found, ask the user where the spec is. If they say there isn't one, the **Spec** sub-agent will skip and report "no spec available".
 
 ### 3. Identify the standards sources

@@ -1,6 +1,6 @@
 ---
-name: deliver-tdd
-description: Test-driven development for /deliver builds. Use when building a feature or fixing a bug test-first, when the user mentions "red-green-refactor", or when a /deliver implementer brief says to work test-first.
+name: dev-tdd
+description: Test-driven development for /dev builds. Use when building a feature or fixing a bug test-first, when the user mentions "red-green-refactor", or when a /dev implementer brief says to work test-first.
 ---
 
 # Test-Driven Development
@@ -35,8 +35,8 @@ Running as a subagent with no user to ask: the seams agreed at spec time (the sp
 
 - **Red before green.** Write the failing test first, then only enough code to pass it. Don't anticipate future tests or add speculative features.
 - **One slice at a time.** One seam, one test, one minimal implementation per cycle.
-- **Refactoring is not part of the loop.** It belongs to the review stage (`deliver-review`), not the red → green implementation cycle.
+- **Refactoring is not part of the loop.** It belongs to the review stage (`dev-review`), not the red → green implementation cycle.
 
 ## Project commands
 
-Test, type-check, and lint commands come from the target repo's own `CLAUDE.md` / `.claude/rules/`. Run them with the tool's directory flag, never by `cd`-ing in (see `shell-and-git.md`). Single tests during red-green; the full suite once at the end (the `deliver-build` gate re-runs it before commit).
+Test, type-check, and lint commands come from the target repo's own `CLAUDE.md` / `.claude/rules/`. Run them with the tool's directory flag, never by `cd`-ing in (see `shell-and-git.md`). Single tests during red-green; the full suite once at the end (the `dev-build` gate re-runs it before commit).

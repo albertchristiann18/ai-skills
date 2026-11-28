@@ -1,17 +1,17 @@
 ---
-name: deliver
-description: One entry point for building a feature end to end — plan (wayfinder) → spec → tickets → implement → code review — resuming from files each session. Use when the user types /deliver [feature].
+name: dev
+description: One entry point for building a feature end to end — plan (wayfinder) → spec → tickets → implement → code review — resuming from files each session. Use when the user types /dev [feature].
 disable-model-invocation: true
 ---
 
-# /deliver
+# /dev
 
 Drive one feature from loose idea to reviewed, committed code. Stages run in order and **no stage
 starts before the previous one is done**:
 
 plan → spec → **user approves spec** → tickets → build (one ticket per session) → done.
 
-`/deliver` is **stateless**: every invocation works out the stage from files (vault + repo), does
+`/dev` is **stateless**: every invocation works out the stage from files (vault + repo), does
 that stage's work, and stops at the stage's session boundary. Nothing lives only in the transcript.
 
 Model routing (`rules/model-routing.md`) holds throughout: this session plans and writes docs;
@@ -28,8 +28,8 @@ Model routing (`rules/model-routing.md`) holds throughout: this session plans an
   - Vault folder missing → stop and say so. Never create it silently.
 - **Feature**: `$ARGUMENTS`, in two spellings — `<Feature>` (Title Case, vault) and `<slug>`
   (kebab-case, repo). Never a Jira key.
-  - No argument → list in-progress efforts: `<vault>/Deliver/*/Map.md` not `status: done`, plus
-    `<repo>/docs/deliver/*/` with open tickets, plus `## Open` bullets starting `/deliver` in
+  - No argument → list in-progress efforts: `<vault>/Dev/*/Map.md` not `status: done`, plus
+    `<repo>/docs/dev/*/` with open tickets, plus `## Open` bullets starting `/dev` in
     topic notes. One → resume it. Several → ask which. None → ask for the idea (new effort).
 
 ## 2. Work out the stage
@@ -39,9 +39,9 @@ Check top to bottom; the first row that matches is the stage.
 | Files say | Stage |
 |---|---|
 | Nothing exists for this feature | **New** (§3) |
-| Topic note `## Open` has `/deliver … small` bullet | **Small**, resume where the bullet says (§4) |
+| Topic note `## Open` has `/dev … small` bullet | **Small**, resume where the bullet says (§4) |
 | `Map.md` has open decision tickets, or `## Not yet specified` is non-empty | **Plan** (§5) |
-| Map done, no `docs/deliver/<slug>/spec.md` | **Spec** (§6) |
+| Map done, no `docs/dev/<slug>/spec.md` | **Spec** (§6) |
 | `spec.md` has `Status: draft` | **Approve** (§6) |
 | `spec.md` `Status: approved`, no `tickets.md` | **Tickets** (§7) |
 | `tickets.md` has a ticket not `done` | **Build** (§8) |
@@ -67,9 +67,9 @@ Ask it in the user's question format, e.g. "no fog, change is `orders/services.p
 Records: **one vault topic note only** (§11). No spec or ticket files in the repo.
 
 1. Write the topic note: decisions + why under `## Decisions`; `## Open` bullet
-   `/deliver <Feature>: small — implementing`. Commit the vault.
-2. Invoke `deliver-build` with the agreed outcome as the ticket (no `tickets.md`): it records the
-   fixed point, implements test-first via `implementer`, runs `deliver-review`, fixes, commits.
+   `/dev <Feature>: small — implementing`. Commit the vault.
+2. Invoke `dev-build` with the agreed outcome as the ticket (no `tickets.md`): it records the
+   fixed point, implements test-first via `implementer`, runs `dev-review`, fixes, commits.
 3. Update the note: move the outcome from `## Open` into `## Decisions`/`## Findings`, link the
    commit (`<repo>@<sha>`) or the PR URL. Commit the vault. Report the commit/PR and note path.
 
@@ -87,10 +87,10 @@ Records: **one vault topic note only** (§11). No spec or ticket files in the re
 
 1. Read `~/.claude/skills/to-spec/SKILL.md` and follow it, with these overrides:
    - Source = the map + the decision tickets it links (zoom as needed); no interview.
-   - Publish to `<repo>/docs/deliver/<slug>/spec.md`, not an issue tracker. Header:
+   - Publish to `<repo>/docs/dev/<slug>/spec.md`, not an issue tracker. Header:
      ```
      Status: draft
-     Decisions: <vault>/Deliver/<Feature>/Map.md
+     Decisions: <vault>/Dev/<Feature>/Map.md
      ```
    - State **what** gets built. Decision rationale stays in the vault tickets; link them,
      don't copy them.
@@ -101,8 +101,8 @@ Records: **one vault topic note only** (§11). No spec or ticket files in the re
 
 ## 7. Tickets stage (big)
 
-1. Invoke `deliver-tickets` with the spec path. It quizzes the user on the breakdown, then writes
-   `<repo>/docs/deliver/<slug>/tickets.md` — every ticket with `Status: open`, `Blocked by:`, and
+1. Invoke `dev-tickets` with the spec path. It quizzes the user on the breakdown, then writes
+   `<repo>/docs/dev/<slug>/tickets.md` — every ticket with `Status: open`, `Blocked by:`, and
    acceptance criteria; header links back to `spec.md`.
 2. Topic note `## Open` bullet → `tickets ready, N open`. Commit the vault.
 3. Stop and hand over (§12). Building starts in a fresh session.
@@ -115,8 +115,8 @@ Records: **one vault topic note only** (§11). No spec or ticket files in the re
    ticket `done`. None takeable (blocked, claimed, or waiting on an unmerged PR) → stop and say
    which tickets or PRs block.
 3. Set it `Status: claimed`, save.
-4. Invoke `deliver-build <slug> <ticket title>`. It implements via `implementer` (test-first per
-   `deliver-tdd`), runs `deliver-review` as a mandatory gate, loops fixes, runs the repo's full
+4. Invoke `dev-build <slug> <ticket title>`. It implements via `implementer` (test-first per
+   `dev-tdd`), runs `dev-review` as a mandatory gate, loops fixes, runs the repo's full
    gate, and commits — directly (`Status: done`) or through a branch + PR (`Status: review`), as
    the repo's rules decide.
 5. Topic note `## Open` bullet → `N of M tickets done`. Commit the vault.
@@ -134,15 +134,15 @@ context, so stale or abandoned details leak in. A fresh session reads only the f
 
 ## 10. Vault tracker (wayfinding operations)
 
-Wayfinder's tracker for `/deliver` maps. When charting, write this line into the map's `## Notes`:
-`Tracker: vault layout from the /deliver skill §10 (~/.claude/skills/deliver/SKILL.md).`
+Wayfinder's tracker for `/dev` maps. When charting, write this line into the map's `## Notes`:
+`Tracker: vault layout from the /dev skill §10 (~/.claude/skills/dev/SKILL.md).`
 
-- **Folder**: `<vault>/Deliver/<Feature>/`.
-- **Map**: `Map.md` — frontmatter `tags: [deliver, …]`, `status: open|done`; body is wayfinder's
+- **Folder**: `<vault>/Dev/<Feature>/`.
+- **Map**: `Map.md` — frontmatter `tags: [dev, …]`, `status: open|done`; body is wayfinder's
   map body (Destination / Notes / Decisions so far / Not yet specified / Out of scope).
 - **Ticket**: one file per decision ticket, `NN-<slug>.md`, numbered from `01`. Frontmatter:
   ```
-  tags: [deliver, …]
+  tags: [dev, …]
   type: research|prototype|grilling|task
   status: open|claimed|resolved|out-of-scope
   blocked-by: [NN, NN]
@@ -166,7 +166,7 @@ Wayfinder's tracker for `/deliver` maps. When charting, write this line into the
 
 - `tags:` frontmatter (reuse existing tags); sections `## Decisions`, `## Findings`, `## Open`,
   `## Links`. Every bullet dated `YYYY-MM-DD` with its source.
-- Big path: `## Links` holds `[[Deliver/<Feature>/Map|Map]]` and the repo spec/tickets paths.
+- Big path: `## Links` holds `[[Dev/<Feature>/Map|Map]]` and the repo spec/tickets paths.
 - New note → `- Up: [[<Hub>]]` under `## Links`, listed in that hub; create the hub and add it to
   `Index.md` if missing.
 - No customer PII, secrets, tokens, or raw query rows. Mark assumptions `(assumed)`.
@@ -182,7 +182,7 @@ the global **Fresh sessions** rule; the next-session command is always:
 
 ```
 /clear
-/deliver <Feature>
+/dev <Feature>
 ```
 
 ## Never
@@ -191,5 +191,5 @@ the global **Fresh sessions** rule; the next-session command is always:
 - Resolve more than one decision ticket (research excepted) or build more than one ticket per
   session.
 - Edit source code from this session — `implementer` does it.
-- Skip `deliver-review`, or commit on red.
+- Skip `dev-review`, or commit on red.
 - Keep state only in the transcript.

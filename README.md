@@ -1,7 +1,7 @@
 # ai-skills
 
 Personal Claude Code setup, shared by every repo on the laptop: model routing per kind of work,
-shell/git guardrails, and the `/deliver` workflow. `~/.claude/{agents,rules,hooks,skills}` hold
+shell/git guardrails, and the `/dev` workflow. `~/.claude/{agents,rules,hooks,skills}` hold
 symlinks into this repo; other repos get nothing added.
 
 | Work | Model | Where |
@@ -22,11 +22,11 @@ symlinks into this repo; other repos get nothing added.
 - `no-cd-guard.py` — denies a `cd` anywhere in a Bash command.
 
 **Skills** (`skills/`)
-- `deliver` — `/deliver <Feature>`: plan → spec → tickets → build → review, resuming from files. Design: `docs/deliver-design.md`.
-- `deliver-tickets`, `deliver-tdd`, `deliver-review`, `deliver-build` — the stages `/deliver` calls.
+- `dev` — `/dev <Feature>`: plan → spec → tickets → build → review, resuming from files. Design: `docs/dev-design.md`.
+- `dev-tickets`, `dev-tdd`, `dev-review`, `dev-build` — the stages `/dev` calls.
 - `interface-design`, `shadcn` — UI work.
 
-`/deliver` also uses Matt Pocock's global skills (`wayfinder`, `to-spec`, `research`, `grilling`, `domain-modeling`): `npx skills add mattpocock/skills -g`.
+`/dev` also uses Matt Pocock's global skills (`wayfinder`, `to-spec`, `research`, `grilling`, `domain-modeling`): `npx skills add mattpocock/skills -g`.
 
 ## Install
 
@@ -36,10 +36,10 @@ mkdir -p ~/.claude/agents ~/.claude/rules ~/.claude/hooks ~/.claude/skills
 for f in explorer implementer; do ln -s $REPO/agents/$f.md ~/.claude/agents/$f.md; done
 for f in model-routing shell-and-git code-reuse context-files; do ln -s $REPO/rules/$f.md ~/.claude/rules/$f.md; done
 for f in require-sonnet-for-code.sh git-read-autoapprove.py no-cd-guard.py; do ln -s $REPO/hooks/$f ~/.claude/hooks/$f; done
-for s in deliver deliver-tickets deliver-tdd deliver-review deliver-build interface-design shadcn; do ln -s $REPO/skills/$s ~/.claude/skills/$s; done
+for s in dev dev-tickets dev-tdd dev-review dev-build interface-design shadcn; do ln -s $REPO/skills/$s ~/.claude/skills/$s; done
 ```
 
-Vaults `/deliver` writes decisions to (local git, no remote): `~/julo/information/` for `~/julo/*`
+Vaults `/dev` writes decisions to (local git, no remote): `~/julo/information/` for `~/julo/*`
 repos, `~/personal/information/` for `~/personal/*` repos. Create a missing one with an `Index.md`
 and `git init`.
 
