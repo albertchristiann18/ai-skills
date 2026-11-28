@@ -43,10 +43,19 @@ itself. Never touch two repos in one invocation.
 
 ## 2. Implement
 
+Before calling, plan in this session:
+
+- **Assumptions**: list any the ticket and spec don't settle. Unsettled one → ask the user; don't
+  bake a guess into the brief.
+- **Simpler path**: if a simpler approach meets the acceptance criteria, say so and let the user
+  pick. Never swap it in silently.
+- **Plan**: short numbered steps, each with its verify check (test name or command).
+
 Call the `implementer` agent. Subagents don't share your context, so the brief MUST contain
 everything it needs:
 
 - the full ticket text and its acceptance criteria,
+- the plan, with each step's verify check,
 - the relevant `CONTEXT.md` glossary entries,
 - the **contract** from the spec, verbatim,
 - the agreed seams (spec Testing Decisions),
@@ -73,8 +82,9 @@ The ticket is single-repo, so the diff is single-repo by construction. Wait for 
 
 ## 4. Fix loop
 
-If any axis reports a **hard** finding (a documented-standard breach, a missing/incorrect spec
-requirement, or a confirmed critical/high/medium security finding): call `implementer` again with those findings as the brief, then re-run
+If any axis reports a **hard** finding (a documented-standard breach, Speculative Generality, a
+missing/incorrect spec requirement, scope creep, or a confirmed critical/high/medium security
+finding): call `implementer` again with those findings as the brief, then re-run
 `deliver-review`. **Maximum 2 fix loops.** If hard findings remain after 2 loops, stop, present
 all three reports, and ask the user how to proceed.
 

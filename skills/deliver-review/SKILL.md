@@ -37,7 +37,7 @@ Anything in the repo that documents how code should be written: the repo's `CLAU
 On top of whatever the repo documents, the Standards axis always carries the **smell baseline** below — a fixed set of Fowler code smells (_Refactoring_, ch.3) that applies even when a repo documents nothing. Two rules bind it:
 
 - **The repo overrides.** A documented repo standard always wins; where it endorses something the baseline would flag, suppress the smell.
-- **Always a judgement call.** Each smell is a labelled heuristic ("possible Feature Envy"), never a hard violation — and, like any standard here, skip anything tooling already enforces.
+- **Judgement call, except Speculative Generality.** Each smell is a labelled heuristic ("possible Feature Envy"), never a hard violation — except **Speculative Generality**, which is hard. Like any standard here, skip anything tooling already enforces.
 
 Each smell reads *what it is* → *how to fix*; match it against the diff:
 
@@ -62,13 +62,13 @@ Send a single message with three `Agent` tool calls. Use the `general-purpose` s
 
 - The full diff command and commit list.
 - The list of standards-source files you found in step 3, **plus the smell baseline from step 3** pasted in full — the sub-agent has no other access to it.
-- The brief: "Report — per file/hunk where relevant — (a) every place the diff violates a documented standard: cite the standard (file + the rule); and (b) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls — documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything tooling enforces. Under 400 words."
+- The brief: "Report — per file/hunk where relevant — (a) every place the diff violates a documented standard: cite the standard (file + the rule); and (b) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls — documented-standard breaches can be hard; baseline smells are judgement calls except Speculative Generality, which is hard; a documented repo standard overrides the baseline. Skip anything tooling enforces. Under 400 words."
 
 **Spec sub-agent prompt** — include:
 
 - The diff command and commit list.
 - The path or fetched contents of the spec.
-- The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec line for each finding. Under 400 words."
+- The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour or edits in the diff that weren't asked for (scope creep — incl. drive-by refactors, renames or reformatting of untouched code); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec line for each finding. Under 400 words."
 
 **Security sub-agent prompt** — include:
 
@@ -81,7 +81,7 @@ If the spec is missing, skip the Spec sub-agent and note this in the final repor
 
 Present the three reports under `## Standards`, `## Spec` and `## Security` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings — the axes are deliberately separate (see _Why separate axes_).
 
-**Hard** findings, for callers that gate on them: a documented-standard breach (Standards); a missing or incorrect requirement (Spec); a confirmed critical, high or medium finding (Security). Everything else — baseline smells, low/informational security findings, unconfirmed leads — is a judgement call.
+**Hard** findings, for callers that gate on them: a documented-standard breach or Speculative Generality (Standards); a missing or incorrect requirement, or scope creep (Spec); a confirmed critical, high or medium finding (Security). Everything else — other baseline smells, low/informational security findings, unconfirmed leads — is a judgement call.
 
 End with a one-line summary: total findings per axis, and the worst issue _within each axis_ (if any). Don't pick a single winner across axes — that's the reranking the separation exists to prevent.
 
