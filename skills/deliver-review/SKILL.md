@@ -1,14 +1,15 @@
 ---
 name: deliver-review
-description: Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes — Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match the ticket/spec?). Runs both reviews in parallel sub-agents and reports them side by side. Invoked by deliver-build as its mandatory review gate; also when the user asks to review a branch, a PR, or work since X.
+description: Review the changes since a fixed point (commit, branch, tag, or merge-base) along three axes — Standards (does the code follow this repo's documented coding standards?), Spec (does the code match the ticket/spec?) and Security (does it open a real trust-boundary hole?). Runs the three reviews in parallel sub-agents and reports them side by side. Invoked by deliver-build as its mandatory review gate; also when the user asks to review a branch, a PR, or work since X.
 ---
 
-Two-axis review of the diff between `HEAD` and a fixed point:
+Three-axis review of the diff between `HEAD` and a fixed point:
 
 - **Standards** — does the code conform to this repo's documented coding standards?
 - **Spec** — does the code faithfully implement the ticket / spec?
+- **Security** — does the change let an actor cross a trust boundary it shouldn't? Uses the Cloudflare `security-audit` skill (`~/.claude/skills/security-audit/`) in guidance mode.
 
-Both axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings.
+All three axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings.
 
 ## Process
 
@@ -18,7 +19,7 @@ Use the fixed point the caller passed — a commit SHA, branch name, tag, `main`
 
 Capture the diff command once: `git -C <repo> diff <fixed-point>...HEAD` (three-dot, so the comparison is against the merge-base). Also note the list of commits via `git -C <repo> log <fixed-point>..HEAD --oneline`. When reviewing uncommitted work (as `deliver-build` does before committing), use `git -C <repo> diff <fixed-point>` plus untracked files from `git -C <repo> status --short`.
 
-Before going further, confirm the fixed point resolves (`git rev-parse <fixed-point>`) and the diff is non-empty. A bad ref or empty diff should fail here — not inside two parallel sub-agents.
+Before going further, confirm the fixed point resolves (`git rev-parse <fixed-point>`) and the diff is non-empty. A bad ref or empty diff should fail here — not inside three parallel sub-agents.
 
 ### 2. Identify the spec source
 
@@ -53,9 +54,9 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 - **Middle Man** — a class or function that mostly just delegates onward. → cut it, call the real target direct.
 - **Refused Bequest** — a subclass or implementer that ignores or overrides most of what it inherits. → drop the inheritance, use composition.
 
-### 4. Spawn both sub-agents in parallel
+### 4. Spawn the three sub-agents in parallel
 
-Send a single message with two `Agent` tool calls. Use the `general-purpose` subagent for both.
+Send a single message with three `Agent` tool calls. Use the `general-purpose` subagent for all three.
 
 **Standards sub-agent prompt** — include:
 
@@ -69,19 +70,27 @@ Send a single message with two `Agent` tool calls. Use the `general-purpose` sub
 - The path or fetched contents of the spec.
 - The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec line for each finding. Under 400 words."
 
-If the spec is missing, skip the Spec sub-agent and note this in the final report.
+**Security sub-agent prompt** — include:
+
+- The diff command and commit list.
+- The brief: "Read `~/.claude/skills/security-audit/SKILL.md` and use it in **guidance mode** only — a focused review of this diff, not the full audit: no output directory, no audit artifacts. Open only the reference files (`WEB-PROTOCOL-AND-AUTH.md`, `DATA-ISOLATION-AND-LIFECYCLE.md`, …) that match what the diff touches. Read the code the diff calls and is called by, not just the hunks. Report only findings with a concrete affected principal, resource and security outcome, backed by source evidence (file:line). For each: severity (critical/high/medium/low/informational), the boundary crossed, the evidence, the smallest fix. Label anything without that evidence as an unconfirmed lead, not a finding. Nothing found → say so. Under 400 words."
+
+If the spec is missing, skip the Spec sub-agent and note this in the final report. The Security axis always runs.
 
 ### 5. Aggregate
 
-Present the two reports under `## Standards` and `## Spec` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings — the two axes are deliberately separate (see _Why two axes_).
+Present the three reports under `## Standards`, `## Spec` and `## Security` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings — the axes are deliberately separate (see _Why separate axes_).
+
+**Hard** findings, for callers that gate on them: a documented-standard breach (Standards); a missing or incorrect requirement (Spec); a confirmed critical, high or medium finding (Security). Everything else — baseline smells, low/informational security findings, unconfirmed leads — is a judgement call.
 
 End with a one-line summary: total findings per axis, and the worst issue _within each axis_ (if any). Don't pick a single winner across axes — that's the reranking the separation exists to prevent.
 
-## Why two axes
+## Why separate axes
 
-A change can pass one axis and fail the other:
+A change can pass one axis and fail another:
 
 - Code that follows every standard but implements the wrong thing → **Standards pass, Spec fail.**
 - Code that does exactly what the issue asked but breaks the project's conventions → **Spec pass, Standards fail.**
+- Clean, on-spec code that trusts a caller-supplied tenant id → **Standards and Spec pass, Security fail.**
 
 Reporting them separately stops one axis from masking the other.

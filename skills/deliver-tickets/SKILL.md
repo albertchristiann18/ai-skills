@@ -84,7 +84,7 @@ Work the **frontier**: any `open` ticket whose blockers are all `done`. For a pu
 
 </tickets-file-template>
 
-`Status:` moves `open` → `claimed` → `done`; only /deliver and `deliver-build` change it.
+`Status:` moves `open` → `claimed` → `done` (direct) or `open` → `claimed` → `review` → `done` (PR mode: `done` once the PR is merged); only /deliver and `deliver-build` change it.
 
 Avoid specific file paths or code snippets — they go stale fast. Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it and note briefly that it came from a prototype. Trim to the decision-rich parts — not a working demo, just the important bits.
 

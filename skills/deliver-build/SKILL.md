@@ -1,11 +1,11 @@
 ---
 name: deliver-build
-description: Build one /deliver ticket end to end in a single session — delegate to the implementer agent (test-first), run the deliver-review gate, loop fixes, run the repo's full gate, then commit and mark the ticket done. Invoked by /deliver at the build stage and on the small path.
+description: Build one /deliver ticket end to end in a single session — delegate to the implementer agent (test-first), run the deliver-review gate, loop fixes, run the repo's full gate, then commit — directly or through a branch + PR, as the repo's rules decide. Invoked by /deliver at the build stage and on the small path.
 ---
 
 # Deliver Build (one ticket = one repo)
 
-Work one ticket through implement → review → commit. You are the orchestrator in the
+Work one ticket through implement → review → commit (→ PR, if the repo's rules say so). You are the orchestrator in the
 main session; you do NOT write code yourself — you delegate to `implementer`.
 
 **Input**, one of:
@@ -23,7 +23,8 @@ itself. Never touch two repos in one invocation.
 
 - Read the ticket. Note its `**Repo:**` value if the workspace has nested repos; missing → stop
   and ask which repo it targets.
-- Check blockers: any `Blocked by:` ticket not `done` → stop and tell the user. Ticket not found →
+- Check blockers: any `Blocked by:` ticket not `done` → stop and tell the user (a `review` ticket
+  isn't done until its PR is merged). Ticket not found →
   stop.
 - Read `<repo>/docs/deliver/<slug>/spec.md` — especially any **contract** (endpoint +
   request/response shape) the implementer must honour verbatim, and its Testing Decisions (the
@@ -31,7 +32,13 @@ itself. Never touch two repos in one invocation.
 - Read the target repo's domain doc (`CONTEXT.md`, or via `CONTEXT-MAP.md`) plus any ADRs the
   ticket touches. Read ONLY the target repo's context.
 - Read the target repo's `CLAUDE.md` / `.claude/rules/` for its test, type-check, lint, and commit
-  rules.
+  rules — and its **integration mode**:
+  - **PR** — the rules say work lands through a branch + pull request (they name the branch
+    prefixes, base branch, and what may or may not be committed outside the target repo).
+  - **Direct** — the rules say nothing about branches/PRs: commit on the current branch.
+- PR mode: cut the ticket branch from a freshly fetched base, named per the repo's rules:
+  `git -C <target repo> fetch origin` then
+  `git -C <target repo> checkout -b <prefix>/<ticket-slug> origin/<base>`.
 - Record the **fixed point**: `git -C <target repo> rev-parse HEAD`.
 
 ## 2. Implement
@@ -62,14 +69,14 @@ Invoke the `deliver-review` skill yourself via the Skill tool — the user does 
 - **standards source** = the target repo's documented standards (plus the smell baseline the
   skill always carries).
 
-The ticket is single-repo, so the diff is single-repo by construction. Wait for both axes.
+The ticket is single-repo, so the diff is single-repo by construction. Wait for all three axes.
 
 ## 4. Fix loop
 
-If either axis reports a **hard** finding (a documented-standard breach or a missing/incorrect
-spec requirement): call `implementer` again with those findings as the brief, then re-run
+If any axis reports a **hard** finding (a documented-standard breach, a missing/incorrect spec
+requirement, or a confirmed critical/high/medium security finding): call `implementer` again with those findings as the brief, then re-run
 `deliver-review`. **Maximum 2 fix loops.** If hard findings remain after 2 loops, stop, present
-both reports, and ask the user how to proceed.
+all three reports, and ask the user how to proceed.
 
 ## 5. Finish
 
@@ -77,13 +84,18 @@ Only when the review is clean:
 
 1. Run the target repo's full gate (from its `CLAUDE.md` / rules), with the tool's directory
    flag — never `cd` in. Red → stop. Never commit on red.
-2. Big path: set the ticket `Status: done` in `tickets.md`.
-3. Commit inside the target repo, message naming the ticket title, following the repo's commit
-   rules and the global commit-message rules. In a nested workspace, commit `tickets.md` in the
-   outer repo.
-4. Do any post-commit steps the repo's `CLAUDE.md` / rules require (e.g. bump a parent gitlink,
-   update a product tracker).
-5. Present: the two `deliver-review` reports, files changed, commit SHA(s).
+2. Commit inside the target repo, message naming the ticket title, following the repo's commit
+   rules and the global commit-message rules.
+3. Integrate, per the mode from step 1:
+   - **PR**: `git -C <target repo> push -u origin <branch>`, then `gh pr create` against the
+     base, body = the three `deliver-review` reports. Never merge it. Big path: set the ticket
+     `Status: review` and add `**PR:** <url>` in `tickets.md`.
+   - **Direct**: big path: set the ticket `Status: done` in `tickets.md`.
+4. Commit `tickets.md` and do any other post-commit steps (gitlink bump, product tracker) **only
+   if the repo's rules ask for them**. Rules that forbid commits outside the target repo win:
+   then `tickets.md` is updated on disk only.
+5. Present: the three `deliver-review` reports, files changed, commit SHA(s), PR URL (PR mode).
+   PR mode: the user reviews and merges.
 
-Never skip the review step. Never commit on red tests. Never batch multiple tickets, and never
-edit two repos, in one invocation.
+Never skip the review step. Never commit on red tests. Never merge a PR. Never commit to the base
+branch in PR mode. Never batch multiple tickets, and never edit two repos, in one invocation.

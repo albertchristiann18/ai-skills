@@ -45,7 +45,7 @@ Check top to bottom; the first row that matches is the stage.
 | `spec.md` has `Status: draft` | **Approve** (§6) |
 | `spec.md` `Status: approved`, no `tickets.md` | **Tickets** (§7) |
 | `tickets.md` has a ticket not `done` | **Build** (§8) |
-| Every ticket `done` | **Done** (§9) |
+| Every ticket `done` (after the PR refresh in §8) | **Done** (§9) |
 
 Say the stage in one line before acting ("Plan — 3 open tickets, taking *<name>*").
 
@@ -71,7 +71,7 @@ Records: **one vault topic note only** (§11). No spec or ticket files in the re
 2. Invoke `deliver-build` with the agreed outcome as the ticket (no `tickets.md`): it records the
    fixed point, implements test-first via `implementer`, runs `deliver-review`, fixes, commits.
 3. Update the note: move the outcome from `## Open` into `## Decisions`/`## Findings`, link the
-   commit (`<repo>@<sha>`). Commit the vault. Report the commit and note path.
+   commit (`<repo>@<sha>`) or the PR URL. Commit the vault. Report the commit/PR and note path.
 
 ## 5. Plan stage (big) — one decision ticket per session
 
@@ -109,14 +109,18 @@ Records: **one vault topic note only** (§11). No spec or ticket files in the re
 
 ## 8. Build stage (big) — one ticket per session
 
-1. Pick the **frontier**: first ticket in `tickets.md` that is `open` with every `Blocked by:`
-   ticket `done`. None takeable (all blocked/claimed) → stop and say which tickets block.
-2. Set it `Status: claimed`, save.
-3. Invoke `deliver-build <slug> <ticket title>`. It implements via `implementer` (test-first per
+1. Refresh PR tickets: for each `Status: review` ticket, `gh pr view <PR url> --json state` —
+   `MERGED` → set `Status: done`; still open → it stays `review`.
+2. Pick the **frontier**: first ticket in `tickets.md` that is `open` with every `Blocked by:`
+   ticket `done`. None takeable (blocked, claimed, or waiting on an unmerged PR) → stop and say
+   which tickets or PRs block.
+3. Set it `Status: claimed`, save.
+4. Invoke `deliver-build <slug> <ticket title>`. It implements via `implementer` (test-first per
    `deliver-tdd`), runs `deliver-review` as a mandatory gate, loops fixes, runs the repo's full
-   gate, sets the ticket `Status: done`, and commits.
-4. Topic note `## Open` bullet → `N of M tickets done`. Commit the vault.
-5. Stop and hand over (§12). Never take a second ticket in the same session.
+   gate, and commits — directly (`Status: done`) or through a branch + PR (`Status: review`), as
+   the repo's rules decide.
+5. Topic note `## Open` bullet → `N of M tickets done`. Commit the vault.
+6. Stop and hand over (§12). Never take a second ticket in the same session.
 
 Why fresh sessions and not subagents: the orchestrator writes a subagent's brief from its own
 context, so stale or abandoned details leak in. A fresh session reads only the files.
@@ -125,7 +129,7 @@ context, so stale or abandoned details leak in. A fresh session reads only the f
 
 1. Set the map `status: done` (big path).
 2. Topic note: remove the `## Open` bullet; add the outcome under `## Decisions`/`## Findings`,
-   linking spec, tickets, and the commit range. Commit the vault.
+   linking spec, tickets, and the commits / PRs. Commit the vault.
 3. Report: feature, commits, note path. Nothing more.
 
 ## 10. Vault tracker (wayfinding operations)

@@ -70,6 +70,8 @@ Then add to `~/.claude/settings.json` (merge into existing `hooks` / `permission
 }
 ```
 
+Optional: the ponytail plugin as the `implementer` persona — `/plugin install ponytail@ponytail`, then `"env": { "PONYTAIL_SUBAGENT_MATCHER": "^implementer$" }`.
+
 Needs `jq` and `python3`. Restart Claude Code after installing.
 
 ## Known gaps

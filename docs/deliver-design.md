@@ -58,15 +58,21 @@ Status: built (2026-11-28). Not yet run on a real feature.
 - `deliver-tdd`: when running as a subagent, the spec's Testing Decisions are the confirmed seams (no user to ask).
 - Ticket `Status: open|claimed|done` lives in `tickets.md`; `done` is set in the same commit as the code (no SHA recorded).
 - Vault tracker (wayfinder ops) defined in `/deliver` §10: ticket files `NN-<slug>.md` with YAML `type/status/blocked-by`; research findings go into the ticket's `## Answer`, not a `research/` branch. Step 4 is satisfied by §10 + the Notes line written at chart time.
+- Code-writing persona: ponytail plugin, scoped to `implementer` only via `env.PONYTAIL_SUBAGENT_MATCHER="^implementer$"` in `~/.claude/settings.json`. Main session still gets it at SessionStart; both read one mode, so `/ponytail off` disables it for `implementer` too.
+- `deliver-review` has a third axis, **Security**: Cloudflare `security-audit` skill in guidance mode on the diff. Confirmed critical/high/medium = hard finding (blocks commit via `deliver-build` fix loop).
+- Integration mode comes from the target repo's rules: **PR** (branch from fresh `origin/<base>`, push, `gh pr create`, ticket `Status: review` until merged; /deliver refreshes via `gh pr view`) or **direct** (commit on current branch). Repo rules that forbid commits outside the target repo win (mini-erp: `tickets.md`/spec stay on disk).
+- ai-skills holds only global config. The mini-erp copy that lived in `ai-skills/.claude/` + root (`PRODUCT.md`, `tickets.md`, `CONTEXT-MAP.md`, `docs/agents/`, `mini-erp-backend` gitlink) was an older fork of mini-erp-project and is deleted; the real workspace is `~/personal/mini-erp-project/`.
+- mini-erp-project's newer `git-read-autoapprove.py` (escaped-quote fix, `find -delete`/`-exec` guard, `fetch`, `checkout -b`, `stash list|show`, `branch`) promoted to global; project hooks + their `settings.json` wiring removed.
+- Open: global hook wiring has `if: Bash(git *)`, so pure read-only util chains (`find | awk`) no longer auto-approve in mini-erp (its old project wiring had no `if`).
 - In-progress state for the small path: topic note `## Open` bullet starting `/deliver <Feature>: small`.
 
 ## Next steps (build)
 
 1. ✅ Build `skills/deliver/SKILL.md` per this doc (< 500 lines); symlink to `~/.claude/skills/deliver`.
 2. ✅ Build `deliver-tickets`, `deliver-tdd`, `deliver-review`, `deliver-build` from the mini-erp copies in `.claude/skills/`, removing mini-erp parts; symlink each.
-3. ✅ Delete the 4 mini-erp skills from `.claude/skills/`; update mini-erp `.claude/CLAUDE.md` and `GUIDELINE.md` to point at `/deliver`.
+3. ✅ Delete the mini-erp skills; update mini-erp `.claude/CLAUDE.md` and `GUIDELINE.md` to point at `/deliver`. (First done on the stale ai-skills copy; redone 2026-11-28 in `~/personal/mini-erp-project/`, left uncommitted there — Albert commits the outer repo.)
 4. ✅ Tell `wayfinder` (via the map's Notes) to use the vault markdown layout above as its tracker.
 5. ✅ Create `~/personal/information/` (git init, `Index.md`) for personal repos.
-6. ✅ Fix mini-erp `.claude/rules/*` and agents that still reference `.claude/hooks/*.py` (now global in `~/.claude/hooks/`).
+6. ✅ (redone in mini-erp-project) Fix mini-erp `.claude/rules/*` and agents that still reference `.claude/hooks/*.py` (now global in `~/.claude/hooks/`).
 7. ✅ Update `README.md` install list (new rules, hooks, skills; Bash hook wiring in `settings.json`).
 8. ✅ Commit + push ai-skills (`9b88fcd`). Note: `git rebase` is now globally denied.

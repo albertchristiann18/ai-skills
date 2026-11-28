@@ -27,7 +27,7 @@ Safety mechanics:
     git --output (which writes a file).
 
 Anything that doesn't match produces no output and exits 0, so normal
-settings.json allow/ask/deny rules still apply.
+~/.claude/settings.json allow/ask/deny rules still apply.
 """
 import json
 import re
@@ -45,19 +45,54 @@ READ_SUBCOMMANDS = (
     "ls-tree", "ls-remote", "show-ref", "show-branch", "merge-base",
     "name-rev", "whatchanged", "count-objects", "grep", "annotate",
     "verify-commit", "verify-tag", "cherry",
+    # branch: allowed because `Bash(git branch:*)` is already in the allow
+    # list and `git branch -D` is in deny. Creating a branch is reversible;
+    # the dangerous deletion form is blocked at the deny-rule layer.
+    "branch",
+    # fetch: allowed because `Bash(git fetch:*)` already blanket-trusts any
+    # fetch invocation in the plain (non -C) form. This just extends that
+    # same trust level to `-C <path>`, so sub-repo `git -C <repo> fetch
+    # origin` (see ~/.claude/rules/shell-and-git.md) doesn't need a hardcoded-path
+    # allow rule. Only updates remote-tracking refs — never local branches.
+    "fetch",
 )
 
 SAFE_GIT = re.compile(
     r"^git(\s+(--no-pager|-C\s+\S+))*\s+(" + "|".join(READ_SUBCOMMANDS) + r")(\s.*)?$"
 )
 
+# stash has destructive sub-forms (drop/pop/clear), so it stays out of
+# READ_SUBCOMMANDS. Only `stash list` and `stash show` are purely read-only.
+SAFE_GIT_STASH = re.compile(
+    r"^git(\s+(--no-pager|-C\s+\S+))*\s+stash\s+(list|show)(\s.*)?$"
+)
+
+# checkout -b: allowed because `Bash(git checkout -b:*)` already blanket-
+# trusts any `checkout -b` invocation in the plain (non -C) form. Extends
+# that same trust to `-C <path>`, without opening plain `git checkout`
+# (which has a destructive form: `checkout -- <file>` discards changes).
+SAFE_GIT_CHECKOUT_B = re.compile(
+    r"^git(\s+(--no-pager|-C\s+\S+))*\s+checkout\s+-b\s+\S+(\s.*)?$"
+)
+
 # Read-only utilities. Added 2026-07-20: diff sort uniq comm true — needed
 # for verification blocks (diff <(a) <(b), `… | sort | uniq`, `… || true`).
-# `cd` deliberately removed 2026-07-20: it is hard-blocked workspace-wide by
+# `cd` deliberately removed 2026-07-20: it is hard-blocked globally by
 # no-cd-guard.py, so it must not appear here as "safe".
+# `find` is handled separately below — SAFE_UTILS intentionally omits it so
+# the FIND_EXEC guard can inspect the -exec argument first.
 SAFE_UTILS = re.compile(
-    r"^(echo|cat|head|tail|grep|ls|wc|find|sed|awk|printf|pwd|diff|sort|uniq|comm|true)(\s.*)?$"
+    r"^(echo|cat|head|tail|grep|ls|wc|sed|awk|printf|pwd|diff|sort|uniq|comm|true)(\s.*)?$"
 )
+
+# Utilities allowed after find -exec (read-only, can't write files on their own).
+_EXEC_SAFE = r"(?:wc|cat|head|tail|grep|ls|echo|printf|awk|sed|diff|sort|uniq|comm|true)"
+# find -exec <dangerous-command>: reject if exec'd binary is not in the safe list.
+FIND_EXEC_DANGEROUS = re.compile(
+    r"^find\b.*\s-exec\s+(?!" + _EXEC_SAFE + r"(?:\s|\\|$))"
+)
+# find -delete is always destructive.
+FIND_DELETE = re.compile(r"^find\b.*\s-delete\b")
 
 # Matches a file-writing redirect: > or >> NOT part of 2>&1 / 1>&2 / >& fd dup.
 WRITE_REDIRECT = re.compile(r"(?<![&\d])>{1,2}(?![&])")
@@ -71,10 +106,15 @@ BARE_AMP = re.compile(r"(?<![&>])&(?!&)")
 
 def mask_quotes(s: str) -> Optional[str]:
     """Replace every character inside '…' / "…" (and the quotes) with 'X',
-    preserving length so indices line up. Returns None on unterminated quote."""
+    preserving length so indices line up. Returns None on unterminated quote.
+    Handles backslash-escaped quotes inside double-quoted strings: \" does not
+    close the string (POSIX shell semantics). Single-quoted strings have no
+    escape mechanism, so \' inside '…' is not special."""
     out: List[str] = []
     quote: Optional[str] = None
-    for c in s:
+    i = 0
+    while i < len(s):
+        c = s[i]
         if quote is None:
             if c in ("'", '"'):
                 quote = c
@@ -82,9 +122,15 @@ def mask_quotes(s: str) -> Optional[str]:
             else:
                 out.append(c)
         else:
+            if quote == '"' and c == '\\' and i + 1 < len(s) and s[i + 1] == '"':
+                out.append("X")
+                out.append("X")
+                i += 2
+                continue
             out.append("X")
             if c == quote:
                 quote = None
+        i += 1
     if quote is not None:
         return None
     return "".join(out)
@@ -162,8 +208,12 @@ def is_safe(command: str) -> Tuple[bool, bool]:
         for part in (p.strip() for p in statement.split("|")):
             if not part:
                 return False, False
-            if SAFE_GIT.match(part):
+            if SAFE_GIT.match(part) or SAFE_GIT_STASH.match(part) or SAFE_GIT_CHECKOUT_B.match(part):
                 has_git = True
+            elif part.startswith("find"):
+                if FIND_DELETE.search(part) or FIND_EXEC_DANGEROUS.search(part):
+                    return False, False
+                # plain find or find -exec <safe-util> → OK
             elif SAFE_UTILS.match(part):
                 continue
             else:
@@ -182,14 +232,14 @@ def main() -> int:
     command = data.get("tool_input", {}).get("command", "")
     if not isinstance(command, str):
         return 0
-    safe, has_git = is_safe(command)
-    if not (safe and has_git):
+    safe, _ = is_safe(command)
+    if not safe:
         return 0
     print(json.dumps({
         "hookSpecificOutput": {
             "hookEventName": "PreToolUse",
             "permissionDecision": "allow",
-            "permissionDecisionReason": "read-only git + safe utils (auto-approved by git-read-autoapprove hook)",
+            "permissionDecisionReason": "read-only command (auto-approved by git-read-autoapprove hook)",
         }
     }))
     return 0
