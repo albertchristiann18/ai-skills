@@ -46,7 +46,8 @@ itself. Never touch two repos in one invocation.
 Before calling, plan in this session:
 
 - **Assumptions**: list any the ticket and spec don't settle. Unsettled one → ask the user; don't
-  bake a guess into the brief.
+  bake a guess into the brief. Ticket reads more than one way → present the readings; don't pick
+  one silently.
 - **Simpler path**: if a simpler approach meets the acceptance criteria, say so and let the user
   pick. Never swap it in silently.
 - **Plan**: short numbered steps, each with its verify check (test name or command).
