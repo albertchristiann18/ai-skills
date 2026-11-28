@@ -37,7 +37,7 @@ If the spec involves building or visually changing UI (new components, pages, fo
 
 Apply their guidance within the spec's scope. Consistency beats novelty: match the existing app's visual language (Shadcn components, Tailwind tokens, shared `components/ui/` atoms) — skills improve craft within that system, they do not introduce a new style per page.
 
-When the work is test-first — a `/orchestrate-ticket` ticket, or any spec that names seams or a TESTS REQUIRED section — drive it through the `/tdd` skill's red → green → refactor loop: one failing test at a time at the **component-props / query-hook seam**, minimal code to pass, then the next. Don't write all tests up front or all code up front.
+When the work is test-first — a `/deliver` ticket, or any spec that names seams or a TESTS REQUIRED section — drive it through the `deliver-tdd` skill's red → green → refactor loop: one failing test at a time at the **component-props / query-hook seam**, minimal code to pass, then the next. Don't write all tests up front or all code up front.
 
 Follow IMPLEMENTATION SPEC exactly, in the order given. Use `Edit` for existing files, `Write` only for genuinely new files. When moving a file (not just editing in place), prefer `git mv` via Bash to preserve history when the spec asks for it, then Edit the moved file's content as needed.
 

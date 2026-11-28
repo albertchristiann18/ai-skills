@@ -1,6 +1,6 @@
 # /deliver — design decisions
 
-Status: in design (2026-11-28). Not built yet.
+Status: built (2026-11-28). Not yet run on a real feature.
 
 ## Model routing (built)
 
@@ -49,13 +49,24 @@ Status: in design (2026-11-28). Not built yet.
 - Small path records: **one vault note only** (decisions + why, link to the commit). No spec or ticket files in the repo.
 - Vault layout (big work): `<vault>/Deliver/<Feature>/` holding `Map.md` + one file per decision ticket, plus the usual `<vault>/<Feature>.md` topic note (sections Decisions / Findings / Open / Links, hub + `Index.md` link, as `/note` does) linking to the folder. Small work: topic note only.
 
+## Build decisions (2026-11-28)
+
+- `wayfinder` and `to-spec` have `disable-model-invocation: true`, so `/deliver` reads their `SKILL.md` and follows it instead of invoking them.
+- `deliver-*` stage skills are model-invocable (no `disable-model-invocation`) so `/deliver` and `deliver-build` can call them via Skill.
+- `deliver-build` takes either `<slug> <ticket title>` (big) or the agreed outcome inline (small, no `tickets.md`).
+- Executor is the global `implementer` (not mini-erp's `backend`/`frontend`); repo knowledge comes from the target repo's rules.
+- `deliver-tdd`: when running as a subagent, the spec's Testing Decisions are the confirmed seams (no user to ask).
+- Ticket `Status: open|claimed|done` lives in `tickets.md`; `done` is set in the same commit as the code (no SHA recorded).
+- Vault tracker (wayfinder ops) defined in `/deliver` §10: ticket files `NN-<slug>.md` with YAML `type/status/blocked-by`; research findings go into the ticket's `## Answer`, not a `research/` branch. Step 4 is satisfied by §10 + the Notes line written at chart time.
+- In-progress state for the small path: topic note `## Open` bullet starting `/deliver <Feature>: small`.
+
 ## Next steps (build)
 
-1. Build `skills/deliver/SKILL.md` per this doc (< 500 lines); symlink to `~/.claude/skills/deliver`.
-2. Build `deliver-tickets`, `deliver-tdd`, `deliver-review`, `deliver-build` from the mini-erp copies in `.claude/skills/`, removing mini-erp parts; symlink each.
-3. Delete the 4 mini-erp skills from `.claude/skills/`; update mini-erp `.claude/CLAUDE.md` and `GUIDELINE.md` to point at `/deliver`.
-4. Tell `wayfinder` (via the map's Notes) to use the vault markdown layout above as its tracker.
-5. Create `~/personal/information/` (git init, `Index.md`) for personal repos.
-6. Fix mini-erp `.claude/rules/*` and agents that still reference `.claude/hooks/*.py` (now global in `~/.claude/hooks/`).
-7. Update `README.md` install list (new rules, hooks, skills; Bash hook wiring in `settings.json`).
-8. Commit + push ai-skills (commit `33213be` is rebased onto `origin/main`, unpushed; later changes uncommitted). Note: `git rebase` is now globally denied.
+1. ✅ Build `skills/deliver/SKILL.md` per this doc (< 500 lines); symlink to `~/.claude/skills/deliver`.
+2. ✅ Build `deliver-tickets`, `deliver-tdd`, `deliver-review`, `deliver-build` from the mini-erp copies in `.claude/skills/`, removing mini-erp parts; symlink each.
+3. ✅ Delete the 4 mini-erp skills from `.claude/skills/`; update mini-erp `.claude/CLAUDE.md` and `GUIDELINE.md` to point at `/deliver`.
+4. ✅ Tell `wayfinder` (via the map's Notes) to use the vault markdown layout above as its tracker.
+5. ✅ Create `~/personal/information/` (git init, `Index.md`) for personal repos.
+6. ✅ Fix mini-erp `.claude/rules/*` and agents that still reference `.claude/hooks/*.py` (now global in `~/.claude/hooks/`).
+7. ✅ Update `README.md` install list (new rules, hooks, skills; Bash hook wiring in `settings.json`).
+8. Commit + push ai-skills. Note: `git rebase` is now globally denied.

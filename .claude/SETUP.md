@@ -19,11 +19,7 @@ Declared in `settings.json` → `enabledPlugins`; Claude Code prompts to install
 - Update: `npx skills update -g`
 - Global lock: `~/.agents/.skill-lock.json` (CLI-owned)
 
-**Local layer** — this repo's 6 customs in `skills/` (committed, travel with the repo). Because a same-named global skill **overrides** a project one, the three mini-erp forks carry a `-mini-erp` suffix so they stay reachable:
-- `to-tickets-mini-erp/`, `code-review-mini-erp/`, `tdd-mini-erp/` — forked from mattpocock for the mini-erp two-repo workflow (tracked in the repo-root `skills-lock.json`)
-- `orchestrate-ticket/` — hand-written single-repo ticket build loop (executor → `/code-review-mini-erp` → sub-repo commit + gitlink bump); local-only, no global twin
-- `shadcn/` — official shadcn/ui skill (originally `npx skills add shadcn/ui`); **not** in the mattpocock global catalog, so kept local
-- `interface-design/` — dashboard/admin UI craft (originally from ui-skills.com, `dammyjay93/interface-design`); local-only
+**ai-skills layer** — `deliver`, `deliver-tickets`, `deliver-tdd`, `deliver-review`, `deliver-build`, `shadcn`, `interface-design` live in the ai-skills repo's `skills/` and are symlinked into `~/.claude/skills/` (see the repo `README.md`). The `deliver-*` skills replace the former mini-erp forks (`to-tickets-mini-erp`, `tdd-mini-erp`, `code-review-mini-erp`, `orchestrate-ticket`); the `deliver-` prefix keeps Matt's same-named globals from shadowing them. No project-local skills.
 
 ## External runtime dependencies (not managed by Claude Code)
 

@@ -11,18 +11,17 @@ Work runs from **this outer folder**, where both repos are visible at once — n
 
 ---
 
-## Primary workflow — the engineering flow (Matt Pocock skills)
+## Primary workflow — `/deliver`
 
-You drive the build directly (no delegated-router layer). Run the whole flow from this folder so one pass builds both repos. **Full step-by-step with commands: `.claude/GUIDELINE.md`.**
+Run from this outer folder so one pass sees both repos. **Full step-by-step: `.claude/GUIDELINE.md`.**
 
-1. **`/wayfinder`** — chart a large, foggy effort as a map of investigation tickets; resolve them until the way is clear. For a small, already-clear idea, start at `/grill-with-docs` (or `/grill-me`) instead.
-2. **`/to-spec`** — turn the sharpened thread into one spec spanning both repos. The spec **pins the API contract** (endpoint + request/response shape) that backend and frontend both build against.
-3. **`/to-tickets-mini-erp`** — break the spec into **per-repo** tracer-bullet slices. **One ticket targets exactly one repo** (`backend` *or* `frontend`); a feature needing both becomes linked tickets sharing the contract (frontend `Blocked by:` backend). The complete path runs through that one repo's layers.
-4. **`/orchestrate-ticket <id>`** — orchestrated build of one single-repo ticket: the repo's executor (test-first via `/tdd-mini-erp`) → auto-runs `/code-review-mini-erp` (Standards + Spec, a mandatory gate — you don't type it) → commit the sub-repo → bump the outer gitlink. **One ticket = one repo = one fresh session; clear context between tickets.** (Use `/implement` instead for a hands-on direct build.)
+`/deliver <Feature>` is the single entry point: plan (`/wayfinder`) → spec → **you approve the spec** → per-repo tickets → build one ticket per fresh session (`implementer`, test-first via `deliver-tdd`, mandatory `deliver-review` gate) → commit. It proposes **small** (same session, straight through) or **big** (one decision/ticket per session; `/clear`, then `/deliver <Feature>` again) and resumes purely from files. Skill: `~/.claude/skills/deliver/SKILL.md`.
 
-**Context hygiene:** keep grilling → spec → tickets in one unbroken window; start each `/implement` fresh. Use `/handoff` to carry context to a new session when a thread fills up; `/compact` only at clean phase breaks.
+- Spec **pins the API contract** (endpoint + request/response shape) both repos build against.
+- **One ticket = one repo** (`**Repo:** backend | frontend`); a feature needing both becomes linked tickets (frontend `Blocked by:` backend).
+- After the sub-repo commit, `deliver-build` bumps the outer gitlink and updates `PRODUCT.md` (see Commit rules).
 
-Other entry points: `/triage` for incoming bug reports / requests you didn't create; `/diagnosing-bugs` for hard or intermittent bugs; `/improve-codebase-architecture` for upkeep; `/code-review-mini-erp <fixed-point>` to review any diff standalone (it also runs automatically inside `/orchestrate-ticket`). `/qa` files issues conversationally.
+Other entry points: `/triage` for incoming bug reports / requests you didn't create; `/diagnosing-bugs` for hard or intermittent bugs; `/improve-codebase-architecture` for upkeep; `deliver-review <fixed-point>` to review any diff standalone. `/qa` files issues conversationally.
 
 ---
 
@@ -30,11 +29,11 @@ Other entry points: `/triage` for incoming bug reports / requests you didn't cre
 
 ### Skills layer
 
-Skills load from two layers, **global-wins-on-clash**: the **global Matt Pocock catalog** in `~/.claude/skills/`, shared by every repo (install `npx skills add mattpocock/skills -g`, refresh `npx skills update -g` — not committed here), plus this repo's **local customs** in `.claude/skills/`. Because a same-named global skill overrides a project one, the three mini-erp forks carry a `-mini-erp` suffix to stay reachable: `to-tickets-mini-erp`, `code-review-mini-erp`, `tdd-mini-erp`. Local-only customs keep their name: `orchestrate-ticket`, `interface-design`, `shadcn`. Everything else (`/wayfinder`, `/to-spec`, `/implement`, `/grill-with-docs`, …) resolves from the global layer.
+Skills load from `~/.claude/skills/`: the global Matt Pocock catalog (install `npx skills add mattpocock/skills -g`, refresh `npx skills update -g`) plus the ai-skills customs symlinked from `skills/` (`deliver`, `deliver-*`, `interface-design`, `shadcn`). No project-local skills.
 
 ### Issue tracker
 
-Project trackers `PRODUCT.md` and `tickets.md` at the **workspace root**; PRDs and wayfinder maps under `scratch/<feature>/`. One home for both sub-repos; no external PR surface. See `docs/agents/issue-tracker.md`.
+`/deliver` records: decisions (wayfinder map + tickets) in the vault `~/personal/information/Deliver/<Feature>/`; spec + tickets in `docs/deliver/<slug>/`. `PRODUCT.md` stays the build-status history; root `tickets.md` and `scratch/` hold pre-`/deliver` history. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
@@ -68,6 +67,6 @@ See `.claude/rules/commit.md`. In short: sole-authored by Albert Christian, **no
 
 ## Optional helpers (not mandatory gates)
 
-The `.claude/agents/` roster — `backend` and `frontend` (the executors `/orchestrate-ticket` delegates to) and `Explore` (ad-hoc "where is X" search) — is available for delegation. Review runs through the `/code-review-mini-erp` skill (two parallel Standards/Spec sub-agents), not a standing agent. The engineering flow above does **not** require you to invoke the executors by hand — `/orchestrate-ticket`, `/implement`, and `/tdd-mini-erp` drive them.
+The `.claude/agents/` roster — `backend`, `frontend`, and `Explore` — is available for ad-hoc delegation. `/deliver` builds through the global `implementer` agent and reviews through the `deliver-review` skill, not these.
 
 `PRODUCT.md` holds the product vision and build-status history.

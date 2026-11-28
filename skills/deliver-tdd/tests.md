@@ -27,7 +27,7 @@ Characteristics:
 **Implementation-detail tests**: Coupled to internal structure.
 
 ```typescript
-// BAD: Tests implementation details (frontend uses Vitest)
+// BAD: Tests implementation details
 test("checkout calls paymentService.process", async () => {
   const mockPayment = vi.mock(paymentService);
   await checkout(cart, payment);

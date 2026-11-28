@@ -1,0 +1,89 @@
+---
+name: deliver-build
+description: Build one /deliver ticket end to end in a single session — delegate to the implementer agent (test-first), run the deliver-review gate, loop fixes, run the repo's full gate, then commit and mark the ticket done. Invoked by /deliver at the build stage and on the small path.
+---
+
+# Deliver Build (one ticket = one repo)
+
+Work one ticket through implement → review → commit. You are the orchestrator in the
+main session; you do NOT write code yourself — you delegate to `implementer`.
+
+**Input**, one of:
+
+- **Big path**: `<slug> <ticket title>` — the ticket in `<repo>/docs/deliver/<slug>/tickets.md`,
+  already `Status: claimed` by /deliver.
+- **Small path**: the outcome /deliver agreed with the user, passed inline as the ticket. No
+  `tickets.md`; skip every step that reads or writes it.
+
+**One ticket targets exactly one repo.** In a workspace of nested repos, the ticket's `**Repo:**`
+line names which; that sub-repo is the *target repo* below. Otherwise the target repo is the repo
+itself. Never touch two repos in one invocation.
+
+## 1. Prepare
+
+- Read the ticket. Note its `**Repo:**` value if the workspace has nested repos; missing → stop
+  and ask which repo it targets.
+- Check blockers: any `Blocked by:` ticket not `done` → stop and tell the user. Ticket not found →
+  stop.
+- Read `<repo>/docs/deliver/<slug>/spec.md` — especially any **contract** (endpoint +
+  request/response shape) the implementer must honour verbatim, and its Testing Decisions (the
+  agreed seams).
+- Read the target repo's domain doc (`CONTEXT.md`, or via `CONTEXT-MAP.md`) plus any ADRs the
+  ticket touches. Read ONLY the target repo's context.
+- Read the target repo's `CLAUDE.md` / `.claude/rules/` for its test, type-check, lint, and commit
+  rules.
+- Record the **fixed point**: `git -C <target repo> rev-parse HEAD`.
+
+## 2. Implement
+
+Call the `implementer` agent. Subagents don't share your context, so the brief MUST contain
+everything it needs:
+
+- the full ticket text and its acceptance criteria,
+- the relevant `CONTEXT.md` glossary entries,
+- the **contract** from the spec, verbatim,
+- the agreed seams (spec Testing Decisions),
+- referenced ADR contents,
+- the target repo's test / type-check / lint commands,
+- "Work test-first: read and follow `~/.claude/skills/deliver-tdd/SKILL.md`. Don't commit."
+
+Build the brief from the files, not from this session's chat — stale or abandoned details from
+the conversation must not leak in.
+
+Wait for its result. Spot-check non-trivial claims — executor self-reports have been wrong
+before; never proceed to review on an unverified VALIDATION.
+
+## 3. Review
+
+Invoke the `deliver-review` skill yourself via the Skill tool — the user does NOT type it. Pass:
+
+- **fixed point** = the SHA recorded in step 1 (the work is uncommitted; review the working tree).
+- **spec** = the ticket text plus `spec.md` (small path: the inline outcome).
+- **standards source** = the target repo's documented standards (plus the smell baseline the
+  skill always carries).
+
+The ticket is single-repo, so the diff is single-repo by construction. Wait for both axes.
+
+## 4. Fix loop
+
+If either axis reports a **hard** finding (a documented-standard breach or a missing/incorrect
+spec requirement): call `implementer` again with those findings as the brief, then re-run
+`deliver-review`. **Maximum 2 fix loops.** If hard findings remain after 2 loops, stop, present
+both reports, and ask the user how to proceed.
+
+## 5. Finish
+
+Only when the review is clean:
+
+1. Run the target repo's full gate (from its `CLAUDE.md` / rules), with the tool's directory
+   flag — never `cd` in. Red → stop. Never commit on red.
+2. Big path: set the ticket `Status: done` in `tickets.md`.
+3. Commit inside the target repo, message naming the ticket title, following the repo's commit
+   rules and the global commit-message rules. In a nested workspace, commit `tickets.md` in the
+   outer repo.
+4. Do any post-commit steps the repo's `CLAUDE.md` / rules require (e.g. bump a parent gitlink,
+   update a product tracker).
+5. Present: the two `deliver-review` reports, files changed, commit SHA(s).
+
+Never skip the review step. Never commit on red tests. Never batch multiple tickets, and never
+edit two repos, in one invocation.

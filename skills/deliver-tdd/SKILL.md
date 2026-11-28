@@ -1,6 +1,6 @@
 ---
-name: tdd-mini-erp
-description: Test-driven development. Use when the user wants to build features or fix bugs test-first, mentions "red-green-refactor", or wants integration tests.
+name: deliver-tdd
+description: Test-driven development for /deliver builds. Use when building a feature or fixing a bug test-first, when the user mentions "red-green-refactor", or when a /deliver implementer brief says to work test-first.
 ---
 
 # Test-Driven Development
@@ -23,6 +23,8 @@ A **seam** is the public boundary you test at: the interface where you observe b
 
 Ask: "What's the public interface, and which seams should we test?"
 
+Running as a subagent with no user to ask: the seams agreed at spec time (the spec's Testing Decisions, passed in the brief) are the confirmed seams. Don't add others; report any seam you think is missing.
+
 ## Anti-patterns
 
 - **Implementation-coupled** — mocks internal collaborators, tests private methods, or verifies through a side channel (querying the database instead of using the interface). The tell: the test breaks when you refactor but behavior hasn't changed.
@@ -33,20 +35,8 @@ Ask: "What's the public interface, and which seams should we test?"
 
 - **Red before green.** Write the failing test first, then only enough code to pass it. Don't anticipate future tests or add speculative features.
 - **One slice at a time.** One seam, one test, one minimal implementation per cycle.
-- **Refactoring is not part of the loop.** It belongs to the review stage (see the `code-review` skill), not the red → green implementation cycle.
+- **Refactoring is not part of the loop.** It belongs to the review stage (`deliver-review`), not the red → green implementation cycle.
 
-## Project commands (this two-repo workspace)
+## Project commands
 
-One ticket targets one repo. Run the loop's commands from the workspace root via the directory flag, never by `cd`-ing in (see `shell-and-git.md`): prefix backend commands with `uv run --directory mini-erp-backend`, frontend with `npm run … --prefix mini-erp-frontend`. Single files during red-green; the full suite once at the end (the `/orchestrate-ticket` gate re-runs it before commit).
-
-**Backend — `mini-erp-backend/` (Django + uv):**
-- Single test: `pytest apps/<app> -k <name> -v`
-- Full suite: `pytest` (never `python manage.py test`)
-- Types: `mypy --config-file mypy.ini` · Lint: `ruff check && ruff format --check`
-- **Seam = the service/selector layer** (HackSoft): test `services.py`/`selectors.py`, plus one thin integration test per endpoint — not ORM internals or views.
-- Factories over fixtures (factory_boy per app). Money/quantities are `Decimal` in code and in assertions.
-
-**Frontend — `mini-erp-frontend/` (React + Vite + Vitest):**
-- Single test: `npm run test -- pages/<domain>/__tests__/<file>.test.tsx`
-- Validation gate: `npm run test && npm run type-check && npm run lint`
-- **Seam = the component's public props / the query hook** — test behaviour a user observes (Vitest + RTL + MSW), not internal state.
+Test, type-check, and lint commands come from the target repo's own `CLAUDE.md` / `.claude/rules/`. Run them with the tool's directory flag, never by `cd`-ing in (see `shell-and-git.md`). Single tests during red-green; the full suite once at the end (the `deliver-build` gate re-runs it before commit).

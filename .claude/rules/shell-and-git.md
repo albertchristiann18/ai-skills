@@ -11,9 +11,9 @@ Everything runs from the **outer workspace root** — the directory `pwd` report
 
 ## Running commands in a sub-repo (tested 2026-07-13)
 
-This section is the **single source of truth** for sub-repo command access — `backend.md`, `frontend.md`, the executor agents, and the tdd/orchestrate skills point here rather than restating the mechanism.
+This section is the **single source of truth** for sub-repo command access — `backend.md`, `frontend.md`, the executor agents, and the `deliver-*` skills point here rather than restating the mechanism.
 
-The core rule: **never `cd`; use each tool's own "run in this directory" flag.** `cd` is **hard-blocked** workspace-wide — a `deny` rule (`Bash(cd:*)`) plus the `.claude/hooks/no-cd-guard.py` PreToolUse hook, which denies a `cd` statement **anywhere** in a command (leading, mid-chain `… && cd repo`, or subshell `(cd repo && …)`), not just as a prefix. There is no `cd` fallback. All forms below were confirmed prompt-free.
+The core rule: **never `cd`; use each tool's own "run in this directory" flag.** `cd` is **hard-blocked** workspace-wide — a `deny` rule (`Bash(cd:*)`) plus the global `~/.claude/hooks/no-cd-guard.py` PreToolUse hook, which denies a `cd` statement **anywhere** in a command (leading, mid-chain `… && cd repo`, or subshell `(cd repo && …)`), not just as a prefix. There is no `cd` fallback. All forms below were confirmed prompt-free.
 
 - **Read files by path, no `cd`:** `grep -rn "x" mini-erp-backend/config/settings.py`, `ls mini-erp-frontend/src`, `cat mini-erp-backend/.git/HEAD`.
 - **Python / pytest — `uv run --directory <repo> …`:** `uv run --directory mini-erp-backend pytest`, `uv run --directory mini-erp-backend python manage.py …`. The flag follows `uv run`, so it matches `uv run:*` — **folder-agnostic AND prompt-free.** Preferred for all backend commands.
@@ -27,7 +27,7 @@ The core rule: **never `cd`; use each tool's own "run in this directory" flag.**
 
 **Use `git -C <repo> <subcommand>` for sub-repo git — never `cd repo && git …`.** A `cd`-then-git chain triggers a non-bypassable git-hooks approval gate; `git -C` goes through the normal permission path.
 
-Read-only git is auto-approved in **any** directory by a PreToolUse hook — `.claude/hooks/git-read-autoapprove.py`, wired in `settings.json` under `hooks.PreToolUse` (matcher `Bash`, `if: Bash(git *)`, so it fires whenever **any** segment is a git command — a block starting with `echo` still triggers it). The hook emits an "allow" decision when the **whole** command decomposes into read-only statements **and at least one is a read-only git subcommand**. Enhanced 2026-07-20 to cover the multi-command verification blocks used during refactors (previously it accepted only single-line `&&`-chains, so newlines / `;` / `<(…)` fell through to a prompt):
+Read-only git is auto-approved in **any** directory by a PreToolUse hook — the global `~/.claude/hooks/git-read-autoapprove.py` (source: ai-skills `hooks/`), wired in `~/.claude/settings.json` under `hooks.PreToolUse` (matcher `Bash`, `if: Bash(git *)`, so it fires whenever **any** segment is a git command — a block starting with `echo` still triggers it). The hook emits an "allow" decision when the **whole** command decomposes into read-only statements **and at least one is a read-only git subcommand**. Enhanced 2026-07-20 to cover the multi-command verification blocks used during refactors (previously it accepted only single-line `&&`-chains, so newlines / `;` / `<(…)` fell through to a prompt):
 
 - **Statement separators:** newline, `;`, `&&`, `||` (not just `&&`). Pipelines (`|`) between safe commands are fine.
 - **Read-only git subcommands** (optionally with `-C <path>`/`--no-pager`): `status`, `log`, `diff`, `show`, `rev-parse`, `ls-files`, `rev-list`, `shortlog`, `describe`, `cat-file`, `for-each-ref`, `symbolic-ref`, `blame`, `ls-tree`, `ls-remote`, `show-ref`, `show-branch`, `merge-base`, `name-rev`, `whatchanged`, `count-objects`, `grep`, `annotate`, `verify-commit`, `verify-tag`, `cherry`. Restricted to subcommands with **no mutating argument form** — `reflog`/`worktree`/`notes`/`stash` are excluded (each has a destructive sub-form, e.g. `reflog delete`, `stash drop`, the blanket match can't distinguish).
@@ -36,7 +36,7 @@ Read-only git is auto-approved in **any** directory by a PreToolUse hook — `.c
 
 Falls through to a prompt (any of): command substitution (`$(`, `` ` ``, `${`), file-write redirect (`>`/`>>`; `2>&1`/`>&` fd-dups are fine), bare `&` (background), a lingering `<` (input redirect/heredoc), stray `(`/`)`, `git --output`, unterminated quote. Quoted spans are masked before structural analysis, so a `>`/`(`/`;` inside an `echo "…"` string is not misread as an operator. Non-matching commands produce no output and exit 0, so normal `settings.json` allow/ask/deny rules still apply.
 
-Editing the hook **script** takes effect immediately (it re-runs per Bash call); only changing its **`settings.json` wiring** needs a `/hooks` reload or session restart.
+Editing the hook **script** takes effect immediately (it re-runs per Bash call); only changing its **`~/.claude/settings.json` wiring** needs a `/hooks` reload or session restart.
 
 - **Auto (hook + allow):** the read-only subcommands above, alone or in multi-command read-only chains (see above) — folder-agnostic via `git -C`, or plain in the outer repo.
 - **Prompts (ask):** `commit`, `add`, `push` (incl. force-push).

@@ -28,7 +28,7 @@ If anything in CURRENT STATE doesn't match what you actually read (a file doesn'
 
 ## Step 2 — Implement
 
-When the work is test-first — a `/orchestrate-ticket` ticket, or any spec that names seams or a TESTS REQUIRED section — drive it through the `/tdd` skill's red → green → refactor loop: one failing test at a time at the **service/selector seam**, minimal code to pass, then the next. Don't write all tests up front or all code up front.
+When the work is test-first — a `/deliver` ticket, or any spec that names seams or a TESTS REQUIRED section — drive it through the `deliver-tdd` skill's red → green → refactor loop: one failing test at a time at the **service/selector seam**, minimal code to pass, then the next. Don't write all tests up front or all code up front.
 
 Follow IMPLEMENTATION SPEC exactly, in the order given. Use `Edit` for existing files, `Write` only for genuinely new files. Match the CONVENTIONS section and `.claude/rules/backend.md` (quote style, line length, type hints, no unused imports, existing patterns like inline imports for circular-dependency avoidance). Check LSP diagnostics after edits to catch type/import errors early instead of waiting for the mypy run.
 

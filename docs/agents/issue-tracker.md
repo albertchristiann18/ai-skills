@@ -11,7 +11,7 @@ A single feature is a **vertical slice** that cuts through both repos (Django mi
 - One feature per directory: `scratch/<feature-slug>/`
 - The PRD is `scratch/<feature-slug>/PRD.md` — it **pins the API contract** (endpoint + request/response shape) that backend and frontend both build against
 - The full ticket set for a feature is `tickets.md` (or `scratch/<feature-slug>/tickets.md` if you prefer to scope it) — all tickets in dependency order, blockers first, each with a `Blocked by:` line naming the titles it depends on
-- **One ticket = one repo.** Each ticket targets exactly `backend` or `frontend`, declared on a `**Repo:**` line. A feature needing both becomes linked tickets (frontend `Blocked by:` backend) that share the spec's API contract, so neither side is ever built with the other in context. `/to-tickets` does the splitting; `/orchestrate-ticket` consumes one ticket = one repo per session.
+- **One ticket = one repo.** Each ticket targets exactly `backend` or `frontend`, declared on a `**Repo:**` line. A feature needing both becomes linked tickets (frontend `Blocked by:` backend) that share the spec's API contract, so neither side is ever built with the other in context. `deliver-tickets` does the splitting; `deliver-build` consumes one ticket = one repo per session.
 - Triage state is recorded as a `Status:` line near the top of each issue file (see `triage-labels.md` for the role strings)
 - Comments and conversation history append to the bottom of the file under a `## Comments` heading
 
