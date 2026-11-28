@@ -63,7 +63,7 @@ Status: built (2026-11-28). Not yet run on a real feature.
 - Integration mode comes from the target repo's rules: **PR** (branch from fresh `origin/<base>`, push, `gh pr create`, ticket `Status: review` until merged; /deliver refreshes via `gh pr view`) or **direct** (commit on current branch). Repo rules that forbid commits outside the target repo win (mini-erp: `tickets.md`/spec stay on disk).
 - ai-skills holds only global config. The mini-erp copy that lived in `ai-skills/.claude/` + root (`PRODUCT.md`, `tickets.md`, `CONTEXT-MAP.md`, `docs/agents/`, `mini-erp-backend` gitlink) was an older fork of mini-erp-project and is deleted; the real workspace is `~/personal/mini-erp-project/`.
 - mini-erp-project's newer `git-read-autoapprove.py` (escaped-quote fix, `find -delete`/`-exec` guard, `fetch`, `checkout -b`, `stash list|show`, `branch`) promoted to global; project hooks + their `settings.json` wiring removed.
-- Open: global hook wiring has `if: Bash(git *)`, so pure read-only util chains (`find | awk`) no longer auto-approve in mini-erp (its old project wiring had no `if`).
+- Global hook keeps `if: Bash(git *)`: git is approved by its explicit subcommand list; non-git commands go through each repo's allow rules. mini-erp dropped `Bash(find:*)` and `Bash(sed:*)` (they let `find -delete` / `sed -i` through unprompted); `find`/`sed` now prompt unless in a git chain the hook approves.
 - In-progress state for the small path: topic note `## Open` bullet starting `/deliver <Feature>: small`.
 
 ## Next steps (build)
