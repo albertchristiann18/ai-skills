@@ -9,7 +9,7 @@ Every mistake — Claude's or the user's — is recorded once, with what to do i
 
 ## Where
 
-- Generic and personal-repo lessons → this file. **ai-skills is a public repo**: no company names, internal hosts, repos, services, tables, tickets, people, secrets or PII here.
+- Generic and personal-repo lessons → this file. **ai-skills is a public repo**: no company internals here — hosts, repos, services, tables, tickets, people, secrets or PII. Local vault folder paths are fine.
 - Anything JULO-specific → `/Users/jtf01644/julo/information/Mistakes.md` (private vault, loaded by `~/julo/CLAUDE.md`).
 - Unsure which → ask.
 
@@ -28,3 +28,4 @@ Every mistake — Claude's or the user's — is recorded once, with what to do i
 
 - 2026-11-28 [claude] Opus main session read and diffed across two repos itself → **Do instead:** multi-file reads go to the `explorer` subagent. Fix: `rules/model-routing.md` step 1.
 - 2026-11-29 [claude] `git commit -am "<msg>" -- <path>` failed (`-a` can't take a pathspec) → **Do instead:** `git -C <repo> add <path> && git -C <repo> commit -m "<msg>"`. Fix: here.
+- 2026-11-29 [claude] Wrote a rule banning company names in ai-skills, then used the company's folder name in the same files and pushed → **Do instead:** before committing a new rule, re-read every touched file against that rule's own constraints. Fix: here; constraint reworded to "company internals".

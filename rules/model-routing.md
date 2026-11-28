@@ -10,7 +10,7 @@ Each kind of work runs on a fixed model. The main session (Opus) plans and orche
 
 1. Exploration beyond a known single file → spawn `explorer`. Use it instead of the built-in `Explore` agent. Reading one file whose path you already know can be done directly.
    - Exploration includes shell reads: `cat`/`grep`/`find`/`diff`/`ls -R`/`git show` over several files, comparing two folders or repos, surveying what a repo contains. Bash doesn't make it exempt.
-   - Main session may read directly only: one known file it is about to edit or quote, or a command's own output (status, test result).
+   - Main session may read directly only: one known file it is about to edit or quote, or a command's own output (status, test result), or a vault lookup — `grep -ril` for filenames plus up to 2 notes (`rules/knowledge-map.md`, "Vault first").
    - Several unknowns? One `explorer` call with all the questions, not a string of direct reads.
    - Past incident (2026-11-28): the main session read and diffed across ai-skills and mini-erp-project itself on Opus; the user had to point it out.
 2. Plan in the main session. Don't delegate planning to a non-Opus agent.

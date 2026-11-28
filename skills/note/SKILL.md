@@ -19,7 +19,10 @@ By the working directory's location:
 
 ## Rules
 
-- **Read before work**: before work on a topic, check for its note and read it.
+- **Read before work**: before work on a topic or any lookup, search the vault first
+  (`~/.claude/rules/knowledge-map.md`, "Vault first"). For a lookup outside both trees, search both vaults.
+- **Write back what a lookup found**: info found outside the vault (code, MCP, docs) goes into
+  its note in the same turn, so the next lookup hits the vault.
 - **Write on your own** whenever something is decided, confirmed, or found (root cause, data
   impact, config fact, deferred follow-up). Don't wait to be asked; `/note` forces a write.
 - **One note per subject**, named in Title Case by what it is (`Lupa PIN OTP.md`, `SendGrid.md`).
@@ -30,7 +33,10 @@ By the working directory's location:
   Make a hub only once it has a note. `Index.md` lists hubs only.
 - **Shape**: `tags:` frontmatter (lowercase kebab: squad, repo/service, system, area, e.g.
   `tags: [colcoms, mvp, otp, security]`; reuse existing tags before inventing; add tags as scope
-  grows), `# <Topic>`, then `## Decisions`, `## Findings`, `## Open`, `## Links`.
+  grows), `# <Topic>`, then `## Flow` (optional), `## Decisions`, `## Findings`, `## Open`, `## Links`.
+- **Flow**: how the subject works end to end, as numbered steps, each
+  `<component/actor> → <what happens> (file:line / service / table)`. Write it whenever a lookup
+  traced a flow; keep it current — replace steps that changed rather than appending dated bullets.
 - **Bullets**: each dated `YYYY-MM-DD`, with its source (file:line, PR URL, Metabase
   question/table, Jira key, `.scratch/` path). Link related notes with `[[Note Title]]`.
 - **In-progress work** is recorded too. Under `## Open`, one dated bullet per unfinished
