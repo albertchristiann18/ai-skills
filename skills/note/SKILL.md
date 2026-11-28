@@ -1,0 +1,56 @@
+---
+name: note
+description: Write or update a curated topic note in the Obsidian vault for the current repo (~/julo/information/ or ~/personal/information/). Use when the user says "note this", "save this to notes", "/note", asks what the notes say about a topic, when something is decided, confirmed or found, and when /dev records a decision or stage.
+---
+
+# note
+
+The vault is a curated knowledge base, opened in Obsidian. Not a transcript. These are the only
+copy of the note rules; repo `CLAUDE.md` files just point here.
+
+## Vault
+
+By the working directory's location:
+
+- `~/julo/*` → `/Users/jtf01644/julo/information/`
+- `~/personal/*` → `/Users/jtf01644/personal/information/`
+- anywhere else → ask which vault.
+- Vault folder missing → stop and say so. Never create it silently.
+
+## Rules
+
+- **Read before work**: before work on a topic, check for its note and read it.
+- **Write on your own** whenever something is decided, confirmed, or found (root cause, data
+  impact, config fact, deferred follow-up). Don't wait to be asked; `/note` forces a write.
+- **One note per subject**, named in Title Case by what it is (`Lupa PIN OTP.md`, `SendGrid.md`).
+  Never name or title a note by Jira key; keys appear only inside source refs. Append to an
+  existing note; never make a duplicate.
+- **Hubs** group subjects (`OTP`, `Mini ERP`, `Claude Setup`, ...). Each note ends with
+  `- Up: [[<Hub>]]` under `## Links`; each hub lists its notes as `- [[<Topic>]] — <one line>`.
+  Make a hub only once it has a note. `Index.md` lists hubs only.
+- **Shape**: `tags:` frontmatter (lowercase kebab: squad, repo/service, system, area, e.g.
+  `tags: [colcoms, mvp, otp, security]`; reuse existing tags before inventing; add tags as scope
+  grows), `# <Topic>`, then `## Decisions`, `## Findings`, `## Open`, `## Links`.
+- **Bullets**: each dated `YYYY-MM-DD`, with its source (file:line, PR URL, Metabase
+  question/table, Jira key, `.scratch/` path). Link related notes with `[[Note Title]]`.
+- **In-progress work** is recorded too. Under `## Open`, one dated bullet per unfinished
+  effort/ticket: state, next step, blocker, open PRs/branches, link to the `.scratch/` map or
+  ticket. Update it when state changes; when resolved, move the outcome to
+  `## Decisions`/`## Findings` and drop the Open bullet.
+- **Curated**: skip chit-chat, dead ends, and detail already in code, git history or
+  `.scratch/` — link to it. A ticket's working notes still get their decisions and state
+  summarized here.
+- **Never** write customer PII, secrets, tokens, keys, or raw query rows. Aggregates only.
+- Mark assumptions `(assumed)`. Only verified facts go in unmarked.
+
+## Steps
+
+1. Resolve the vault (above). Pick the subject from the args or the current work.
+2. Read `<vault>/<Topic>.md` if it exists; else create it in the shape above.
+3. Add what this session settled since the note was last updated. Merge into existing bullets
+   instead of repeating them; strike or update facts that changed.
+4. New note → `- Up: [[<Hub>]]` under `## Links`, listed in that hub (create the hub and add it
+   to `Index.md` if missing).
+5. Commit in the vault (local git, no remote; never add one, never push):
+   `git -C <vault> add -A && git -C <vault> commit -m "<Topic>: <what changed>"`.
+6. Reply with the note path and the bullets added, nothing more.

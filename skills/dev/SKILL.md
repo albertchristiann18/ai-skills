@@ -11,7 +11,7 @@ starts before the previous one is done**:
 
 plan → spec → **user approves spec** → tickets → build (one ticket per session) → done.
 
-`/dev` is **stateless**: every invocation works out the stage from files (vault + repo), does
+`/dev` is **stateless**: every invocation works out the stage from files (`.scratch/` + vault), does
 that stage's work, and stops at the stage's session boundary. Nothing lives only in the transcript.
 
 Model routing (`rules/model-routing.md`) holds throughout: this session plans and writes docs;
@@ -21,29 +21,31 @@ Model routing (`rules/model-routing.md`) holds throughout: this session plans an
 
 - **Repo** = `git rev-parse --show-toplevel` of the working directory. Repo-specific commands
   (test, lint, types, commit rules) come from that repo's own `CLAUDE.md` / `.claude/rules/`.
-- **Vault** by repo location:
-  - `~/julo/*` → `~/julo/information/`
-  - `~/personal/*` → `~/personal/information/`
-  - anywhere else → ask which vault.
-  - Vault folder missing → stop and say so. Never create it silently.
+- **Scratch** = `<repo>/.scratch/<slug>/` — map, decision tickets, research, spec, build tickets.
+  Local-only (global git ignore); never committed.
+- **Vault** = resolved as the `note` skill does (by repo location). Every vault write goes
+  through `note` (§11).
 - **Feature**: `$ARGUMENTS`, in two spellings — `<Feature>` (Title Case, vault) and `<slug>`
-  (kebab-case, repo). Never a Jira key.
-  - No argument → list in-progress efforts: `<vault>/Dev/*/Map.md` not `status: done`, plus
-    `<repo>/docs/dev/*/` with open tickets, plus `## Open` bullets starting `/dev` in
-    topic notes. One → resume it. Several → ask which. None → ask for the idea (new effort).
+  (kebab-case, `.scratch/`). Never a Jira key.
+  - No argument → list in-progress efforts: `<repo>/.scratch/*/` not done per §2, plus
+    `## Open` bullets starting `/dev` in topic notes. One → resume it. Several → ask which.
+    None → ask for the idea (new effort).
 
 ## 2. Work out the stage
 
 Check top to bottom; the first row that matches is the stage.
 
+`S` = `<repo>/.scratch/<slug>/`. A decision ticket is open unless `Status: resolved` or
+`out-of-scope`.
+
 | Files say | Stage |
 |---|---|
 | Nothing exists for this feature | **New** (§3) |
 | Topic note `## Open` has `/dev … small` bullet | **Small**, resume where the bullet says (§4) |
-| `Map.md` has open decision tickets, or `## Not yet specified` is non-empty | **Plan** (§5) |
-| Map done, no `docs/dev/<slug>/spec.md` | **Spec** (§6) |
+| `S/issues/` has an open ticket, or `S/map.md` `## Not yet specified` is non-empty | **Plan** (§5) |
+| Map done, no `S/spec.md` | **Spec** (§6) |
 | `spec.md` has `Status: draft` | **Approve** (§6) |
-| `spec.md` `Status: approved`, no `tickets.md` | **Tickets** (§7) |
+| `spec.md` `Status: approved`, no `S/tickets.md` | **Tickets** (§7) |
 | `tickets.md` has a ticket not `done` | **Build** (§8) |
 | Every ticket `done` (after the PR refresh in §8) | **Done** (§9) |
 
@@ -56,55 +58,54 @@ Say the stage in one line before acting ("Plan — 3 open tickets, taking *<name
    Skill tool; read and follow it.)
 2. **Propose a size** from that outcome; the user confirms or overrides:
    - **small** — no fog, ~1–2 files, fits this session → §4.
-   - **big** — anything else → continue wayfinder **Chart the map** steps 3–6 using the vault
-     tracker (§10), then stop. Charting is one session's work.
+   - **big** — anything else → continue wayfinder **Chart the map** steps 3–6 using the tracker
+     (§10), record the effort via §11 (`## Open`: `/dev <Feature>: plan — map charted`), then
+     stop. Charting is one session's work.
 
 Ask it in the user's question format, e.g. "no fog, change is `orders/services.py` + its test →
 **small**."
 
 ## 4. Small path (same session, straight through)
 
-Records: **one vault topic note only** (§11). No spec or ticket files in the repo.
+Records: **one vault topic note only** (§11). No `.scratch/` files.
 
-1. Write the topic note: decisions + why under `## Decisions`; `## Open` bullet
-   `/dev <Feature>: small — implementing`. Commit the vault.
+1. Record via §11: decisions + why; `## Open` bullet `/dev <Feature>: small — implementing`.
 2. Invoke `dev-build` with the agreed outcome as the ticket (no `tickets.md`): it records the
    fixed point, implements test-first via `implementer`, runs `dev-review`, fixes, commits.
-3. Update the note: move the outcome from `## Open` into `## Decisions`/`## Findings`, link the
-   commit (`<repo>@<sha>`) or the PR URL. Commit the vault. Report the commit/PR and note path.
+3. Record via §11: the outcome moves from `## Open` into `## Decisions`/`## Findings`, linking
+   the commit (`<repo>@<sha>`) or the PR URL. Report the commit/PR and note path.
 
 ## 5. Plan stage (big) — one decision ticket per session
 
-1. Read `~/.claude/skills/wayfinder/SKILL.md`; follow **Work through the map** with the vault
-   tracker (§10). The map's `## Notes` already points wayfinder at it.
+1. Read `~/.claude/skills/wayfinder/SKILL.md`; follow **Work through the map** with the tracker
+   (§10). The map's `## Notes` already points wayfinder at it.
 2. Resolve **one** ticket (research tickets excepted, as wayfinder allows). Record the answer,
-   update the map, graduate fog. Commit the vault.
-3. If no open tickets remain and `## Not yet specified` is empty → set the map `status: done`;
-   continue to §6 if budget allows, else stop.
+   update the map, graduate fog. Record the decision + why via §11.
+3. If no open tickets remain and `## Not yet specified` is empty → the map is done; continue to
+   §6 if budget allows, else stop.
 4. Otherwise stop and hand over (§12).
 
 ## 6. Spec stage (big)
 
 1. Read `~/.claude/skills/to-spec/SKILL.md` and follow it, with these overrides:
    - Source = the map + the decision tickets it links (zoom as needed); no interview.
-   - Publish to `<repo>/docs/dev/<slug>/spec.md`, not an issue tracker. Header:
+   - Publish to `<repo>/.scratch/<slug>/spec.md`. Header:
      ```
      Status: draft
-     Decisions: <vault>/Dev/<Feature>/Map.md
+     Decisions: map.md
      ```
-   - State **what** gets built. Decision rationale stays in the vault tickets; link them,
-     don't copy them.
-2. Topic note `## Links` gets the spec path; `## Open` bullet → `spec draft, awaiting approval`.
-   Commit the vault.
+   - State **what** gets built. Decision rationale stays in the decision tickets (`issues/`);
+     link them, don't copy them.
+2. Record via §11: `## Links` gets the spec path; `## Open` → `spec draft, awaiting approval`.
 3. **Ask the user to approve the spec.** Approved → `Status: approved`, continue to §7. Changes
    requested → edit, ask again. Never split tickets from an unapproved spec.
 
 ## 7. Tickets stage (big)
 
 1. Invoke `dev-tickets` with the spec path. It quizzes the user on the breakdown, then writes
-   `<repo>/docs/dev/<slug>/tickets.md` — every ticket with `Status: open`, `Blocked by:`, and
+   `<repo>/.scratch/<slug>/tickets.md` — every ticket with `Status: open`, `Blocked by:`, and
    acceptance criteria; header links back to `spec.md`.
-2. Topic note `## Open` bullet → `tickets ready, N open`. Commit the vault.
+2. Record via §11: `## Open` → `tickets ready, N open`.
 3. Stop and hand over (§12). Building starts in a fresh session.
 
 ## 8. Build stage (big) — one ticket per session
@@ -119,7 +120,7 @@ Records: **one vault topic note only** (§11). No spec or ticket files in the re
    `dev-tdd`), runs `dev-review` as a mandatory gate, loops fixes, runs the repo's full
    gate, and commits — directly (`Status: done`) or through a branch + PR (`Status: review`), as
    the repo's rules decide.
-5. Topic note `## Open` bullet → `N of M tickets done`. Commit the vault.
+5. Record via §11: `## Open` → `N of M tickets done`, plus any decision the build settled.
 6. Stop and hand over (§12). Never take a second ticket in the same session.
 
 Why fresh sessions and not subagents: the orchestrator writes a subagent's brief from its own
@@ -127,57 +128,40 @@ context, so stale or abandoned details leak in. A fresh session reads only the f
 
 ## 9. Done
 
-1. Set the map `status: done` (big path).
-2. Topic note: remove the `## Open` bullet; add the outcome under `## Decisions`/`## Findings`,
-   linking spec, tickets, and the commits / PRs. Commit the vault.
-3. Report: feature, commits, note path. Nothing more.
+1. Record via §11: drop the `## Open` bullet; outcome under `## Decisions`/`## Findings`,
+   linking the commits / PRs.
+2. Report: feature, commits, note path. Nothing more.
 
-## 10. Vault tracker (wayfinding operations)
+## 10. Tracker (wayfinding operations)
 
-Wayfinder's tracker for `/dev` maps. When charting, write this line into the map's `## Notes`:
-`Tracker: vault layout from the /dev skill §10 (~/.claude/skills/dev/SKILL.md).`
+Wayfinder's tracker is Matt's local markdown tracker (wayfinder's default):
+`~/.agents/skills/setup-matt-pocock-skills/issue-tracker-local.md`. Read it there; its layout is
+not restated here. When charting, write this line into the map's `## Notes`:
+`Tracker: local markdown (issue-tracker-local.md) + /dev §10 overrides.`
 
-- **Folder**: `<vault>/Dev/<Feature>/`.
-- **Map**: `Map.md` — frontmatter `tags: [dev, …]`, `status: open|done`; body is wayfinder's
-  map body (Destination / Notes / Decisions so far / Not yet specified / Out of scope).
-- **Ticket**: one file per decision ticket, `NN-<slug>.md`, numbered from `01`. Frontmatter:
-  ```
-  tags: [dev, …]
-  type: research|prototype|grilling|task
-  status: open|claimed|resolved|out-of-scope
-  blocked-by: [NN, NN]
-  ```
-  Body: `# <Ticket title>`, then `## Question`.
-- **Links**: Obsidian wikilinks by title — `[[NN-<slug>|<Ticket title>]]`. Refer by name, never
-  bare number.
-- **Blocking / frontier**: unblocked when every `blocked-by` ticket is `resolved`. Frontier =
-  `open` + unblocked; lowest number wins.
-- **Claim**: set `status: claimed`, save, before any work.
-- **Resolve**: append `## Answer` (dated, with sources), set `status: resolved`, add a gist +
-  wikilink to the map's `## Decisions so far`.
-- **Research tickets**: the `/research` subagent writes findings into the ticket's `## Answer`,
-  not a `research/<name>` branch — the vault is the store.
-- **Out of scope**: set `status: out-of-scope`, one line in the map's `## Out of scope`.
-- Commit the vault after every write (§11).
+Overrides:
 
-## 11. Vault topic note
+- **Build tickets** (after the spec) go in one `.scratch/<slug>/tickets.md` (`dev-tickets`), not
+  one file per ticket.
+- **Research**: findings go in `.scratch/<slug>/research/<name>.md`, linked from the ticket's
+  `## Answer` — no `research/<name>` branch.
+- **Local-only**: `.scratch/` is never committed, never `git add -f`'d.
 
-`<vault>/<Feature>.md`, same rules as `/note` and the vault's own conventions:
+## 11. Vault topic note (via `note`)
 
-- `tags:` frontmatter (reuse existing tags); sections `## Decisions`, `## Findings`, `## Open`,
-  `## Links`. Every bullet dated `YYYY-MM-DD` with its source.
-- Big path: `## Links` holds `[[Dev/<Feature>/Map|Map]]` and the repo spec/tickets paths.
-- New note → `- Up: [[<Hub>]]` under `## Links`, listed in that hub; create the hub and add it to
-  `Index.md` if missing.
-- No customer PII, secrets, tokens, or raw query rows. Mark assumptions `(assumed)`.
-- Commit: `git -C <vault> add -A && git -C <vault> commit -m "<Feature>: <what changed>"`. Local
-  git, no remote; never push.
-- No fact stored twice: vault holds decisions and why; repo holds spec, tickets, code. Each links
-  to the other.
+Invoke the `note` skill (Skill tool) for every vault write; it owns the vault, the note rules and
+the vault commit. Pass what to record:
+
+- each decision + one-line why, with its source (decision ticket path, commit, PR);
+- the `## Open` stage line `/dev <Feature>: <stage state>`;
+- links: `<repo>/.scratch/<slug>/` (map, spec, tickets), commits / PRs.
+
+The vault holds decisions + why; `.scratch/` holds the detail; the repo holds code. No fact
+stored twice.
 
 ## 12. Session hand-over
 
-At every stop: everything is already in files (vault committed, repo docs saved). Hand over per
+At every stop: everything is already in files (`.scratch/` saved, vault committed by `note`). Hand over per
 the global **Fresh sessions** rule; the next-session command is always:
 
 ```

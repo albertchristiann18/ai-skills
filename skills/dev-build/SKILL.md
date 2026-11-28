@@ -10,7 +10,7 @@ main session; you do NOT write code yourself — you delegate to `implementer`.
 
 **Input**, one of:
 
-- **Big path**: `<slug> <ticket title>` — the ticket in `<repo>/docs/dev/<slug>/tickets.md`,
+- **Big path**: `<slug> <ticket title>` — the ticket in `<repo>/.scratch/<slug>/tickets.md`,
   already `Status: claimed` by /dev.
 - **Small path**: the outcome /dev agreed with the user, passed inline as the ticket. No
   `tickets.md`; skip every step that reads or writes it.
@@ -26,7 +26,7 @@ itself. Never touch two repos in one invocation.
 - Check blockers: any `Blocked by:` ticket not `done` → stop and tell the user (a `review` ticket
   isn't done until its PR is merged). Ticket not found →
   stop.
-- Read `<repo>/docs/dev/<slug>/spec.md` — especially any **contract** (endpoint +
+- Read `<repo>/.scratch/<slug>/spec.md` — especially any **contract** (endpoint +
   request/response shape) the implementer must honour verbatim, and its Testing Decisions (the
   agreed seams).
 - Read the target repo's domain doc (`CONTEXT.md`, or via `CONTEXT-MAP.md`) plus any ADRs the
@@ -102,9 +102,8 @@ Only when the review is clean:
      base, body = the three `dev-review` reports. Never merge it. Big path: set the ticket
      `Status: review` and add `**PR:** <url>` in `tickets.md`.
    - **Direct**: big path: set the ticket `Status: done` in `tickets.md`.
-4. Commit `tickets.md` and do any other post-commit steps (gitlink bump, product tracker) **only
-   if the repo's rules ask for them**. Rules that forbid commits outside the target repo win:
-   then `tickets.md` is updated on disk only.
+4. `tickets.md` lives in `.scratch/` (local-only): update it on disk, never commit it. Do other
+   post-commit steps (gitlink bump, product tracker) **only if the repo's rules ask for them**.
 5. Present: the three `dev-review` reports, files changed, commit SHA(s), PR URL (PR mode).
    PR mode: the user reviews and merges.
 

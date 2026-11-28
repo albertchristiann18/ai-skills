@@ -67,7 +67,7 @@ Superseded 2026-11-29 — see "Scratch + note taker" below. Same for julo and pe
 - Global hook keeps `if: Bash(git *)`: git is approved by its explicit subcommand list; non-git commands go through each repo's allow rules. mini-erp dropped `Bash(find:*)` and `Bash(sed:*)` (they let `find -delete` / `sed -i` through unprompted); `find`/`sed` now prompt unless in a git chain the hook approves.
 - In-progress state for the small path: topic note `## Open` bullet starting `/dev <Feature>: small`.
 
-## Scratch + note taker (decided 2026-11-29)
+## Scratch + note taker (decided + built 2026-11-29)
 
 Storage (julo and personal alike):
 - Repo `.scratch/<slug>/`: `map.md`, `issues/NN-<slug>.md`, `research/`, `spec.md`, `tickets.md`. Local-only; `.scratch/` in global `~/.config/git/ignore`. No allow rules for `.scratch/`.
@@ -97,9 +97,18 @@ Skills cleanup:
 - `setup-matt-pocock-skills` unchanged (its local tracker already matches).
 - All julo repos' `.claude/` left as is; nothing promoted to global (incl. omnichannel hooks/agents/workflows).
 
+Build notes (2026-11-29):
+- `note` skill moved from `~/.claude/skills/note/` into `ai-skills/skills/note/` (symlinked), per the single-store rule.
+- Map "done" is derived (no open `issues/` ticket, empty `## Not yet specified`); no map status line.
+- Research override in §10: findings in `.scratch/<slug>/research/`, no `research/<name>` branch.
+- mini-erp: stale `/deliver` refs renamed to `/dev` in the same pass.
+
 ## Pending (next sessions)
 
-- **Build "Scratch + note taker"** per the section above.
+- **User to add** global `settings.json` vault `additionalDirectories` + Edit/Write allows (auto-mode classifier blocked Claude; snippet in README Install).
+- **Review + commit** the 5 backfill note drafts into `~/personal/information/` (+ hubs `Mini ERP`, `Claude Setup`, `Index.md`).
+- **Next backend PR:** mini-erp-backend `docs/adr/0001-accrual-basis-for-v1.md:23-24` `scratch/` → `.scratch/`.
+- **User to commit:** mini-erp-project outer repo 2026-11-29 changes (`.scratch/` refs, `/dev` rename, `explore.md` removed).
 - **User to run:** `rm -r ~/personal/mini-erp-project/information` (stray empty Obsidian vault; auto-mode classifier blocked Claude).
 - **User to commit:** mini-erp-project outer repo `.claude/` changes from 2026-11-28 (skills/hooks removed, `/dev` docs, `find`/`sed` allow rules dropped).
 - **First real run:** restart Claude Code (ponytail activates; verify `~/.claude/ponytail-modes/` exists), then `/dev <small feature>` in mini-erp-project.

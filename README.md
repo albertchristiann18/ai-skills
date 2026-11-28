@@ -24,6 +24,7 @@ symlinks into this repo; other repos get nothing added.
 **Skills** (`skills/`)
 - `dev` — `/dev <Feature>`: plan → spec → tickets → build → review, resuming from files. Design: `docs/dev-design.md`.
 - `dev-tickets`, `dev-tdd`, `dev-review`, `dev-build` — the stages `/dev` calls.
+- `note` — curated topic notes in the vault (by repo location); sole copy of the note rules. `/dev` records through it.
 - `interface-design`, `shadcn` — UI work.
 
 `/dev` also uses Matt Pocock's global skills (`wayfinder`, `to-spec`, `research`, `grilling`, `domain-modeling`): `npx skills add mattpocock/skills -g`.
@@ -36,17 +37,22 @@ mkdir -p ~/.claude/agents ~/.claude/rules ~/.claude/hooks ~/.claude/skills
 for f in explorer implementer; do ln -s $REPO/agents/$f.md ~/.claude/agents/$f.md; done
 for f in model-routing shell-and-git code-reuse context-files; do ln -s $REPO/rules/$f.md ~/.claude/rules/$f.md; done
 for f in require-sonnet-for-code.sh git-read-autoapprove.py no-cd-guard.py; do ln -s $REPO/hooks/$f ~/.claude/hooks/$f; done
-for s in dev dev-tickets dev-tdd dev-review dev-build interface-design shadcn; do ln -s $REPO/skills/$s ~/.claude/skills/$s; done
+for s in dev dev-tickets dev-tdd dev-review dev-build note interface-design shadcn; do ln -s $REPO/skills/$s ~/.claude/skills/$s; done
 ```
 
 Vaults `/dev` writes decisions to (local git, no remote): `~/julo/information/` for `~/julo/*`
 repos, `~/personal/information/` for `~/personal/*` repos. Create a missing one with an `Index.md`
 and `git init`.
 
+Effort detail lives in each repo's `.scratch/<slug>/`, local-only: `echo .scratch/ >> ~/.config/git/ignore`.
+
 Then add to `~/.claude/settings.json` (merge into existing `hooks` / `permissions`):
 
 ```json
 "permissions": {
+  "additionalDirectories": ["~/julo/information", "~/personal/information"],
+  "allow": ["Edit(~/julo/information/**)", "Write(~/julo/information/**)",
+            "Edit(~/personal/information/**)", "Write(~/personal/information/**)"],
   "ask":  ["Bash(git commit:*)", "Bash(git add:*)", "Bash(git push:*)"],
   "deny": ["Bash(cd:*)", "Bash(git reset --hard:*)", "Bash(git clean:*)", "Bash(git rebase:*)",
            "Bash(git branch -D:*)", "Bash(git rm:*)", "Bash(git filter-branch:*)"]
