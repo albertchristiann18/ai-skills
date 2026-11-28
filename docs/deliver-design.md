@@ -66,6 +66,13 @@ Status: built (2026-11-28). Not yet run on a real feature.
 - Global hook keeps `if: Bash(git *)`: git is approved by its explicit subcommand list; non-git commands go through each repo's allow rules. mini-erp dropped `Bash(find:*)` and `Bash(sed:*)` (they let `find -delete` / `sed -i` through unprompted); `find`/`sed` now prompt unless in a git chain the hook approves.
 - In-progress state for the small path: topic note `## Open` bullet starting `/deliver <Feature>: small`.
 
+## Pending (next sessions)
+
+- **Scratch + note taker (own session):** mini-erp `scratch/` = map of past discussions (old PRDs, wayfinder maps). Decide how it moves into `~/personal/information/`, and add a note taker for the personal vault. Note: global `/note` skill is hardcoded to `~/julo/information/` and `~/julo/CLAUDE.md` rules — needs generalising (vault by repo location, like `/deliver` §1) or a personal twin.
+- **User to run:** `rm -r ~/personal/mini-erp-project/information` (stray empty Obsidian vault; auto-mode classifier blocked Claude).
+- **User to commit:** mini-erp-project outer repo `.claude/` changes from 2026-11-28 (skills/hooks removed, `/deliver` docs, `find`/`sed` allow rules dropped).
+- **First real run:** restart Claude Code (ponytail activates; verify `~/.claude/ponytail-modes/` exists), then `/deliver <small feature>` in mini-erp-project.
+
 ## Next steps (build)
 
 1. ✅ Build `skills/deliver/SKILL.md` per this doc (< 500 lines); symlink to `~/.claude/skills/deliver`.
