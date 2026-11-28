@@ -106,7 +106,7 @@ Build notes (2026-11-29):
 ## Pending (next sessions)
 
 - **User to add** global `settings.json` vault `additionalDirectories` + Edit/Write allows (auto-mode classifier blocked Claude; snippet in README Install).
-- **Review + commit** the 5 backfill note drafts into `~/personal/information/` (+ hubs `Mini ERP`, `Claude Setup`, `Index.md`).
+- **Optional:** untrack `.obsidian/workspace.json` in `~/personal/information/` (swept in by a parallel session's `add -A`, commit `2edd87a`).
 - **Next backend PR:** mini-erp-backend `docs/adr/0001-accrual-basis-for-v1.md:23-24` `scratch/` → `.scratch/`.
 - **User to commit:** mini-erp-project outer repo 2026-11-29 changes (`.scratch/` refs, `/dev` rename, `explore.md` removed).
 - **User to run:** `rm -r ~/personal/mini-erp-project/information` (stray empty Obsidian vault; auto-mode classifier blocked Claude).
