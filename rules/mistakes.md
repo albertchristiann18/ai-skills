@@ -1,0 +1,30 @@
+# Mistakes log
+
+Every mistake — Claude's or the user's — is recorded once, with what to do instead, so it doesn't repeat. This file loads every session.
+
+## When to add
+
+- The user corrects Claude; Claude retracts a claim; a command fails from a wrong assumption; a rule was broken; or the user's own setup or process caused a problem (wrong config, missed step, risky approval).
+- Add it in the same turn the mistake is recognised, without asking. Tell the user in one line: `logged mistake: <title>`.
+
+## Where
+
+- Generic and personal-repo lessons → this file. **ai-skills is a public repo**: no company names, internal hosts, repos, services, tables, tickets, people, secrets or PII here.
+- Anything JULO-specific → `/Users/jtf01644/julo/information/Mistakes.md` (private vault, loaded by `~/julo/CLAUDE.md`).
+- Unsure which → ask.
+
+## Entry format
+
+`- YYYY-MM-DD [claude|user] <what went wrong, one line> → **Do instead:** <the rule>. Fix: <rule/skill path changed, or "here">`
+
+## Keep it working
+
+- If the lesson belongs in an existing rule or skill, edit that file too (a "Past incident YYYY-MM-DD" line) and point `Fix:` at it.
+- Search before adding. Same mistake again → append `(repeat YYYY-MM-DD)` to the entry and strengthen the fix (harder rule, hook), and say so — a repeat means the fix didn't work.
+- Over ~40 entries → fold the oldest into the rules they point at and drop them here.
+- Commit with other ai-skills changes; never push without the user's yes.
+
+## Log
+
+- 2026-11-28 [claude] Opus main session read and diffed across two repos itself → **Do instead:** multi-file reads go to the `explorer` subagent. Fix: `rules/model-routing.md` step 1.
+- 2026-11-29 [claude] `git commit -am "<msg>" -- <path>` failed (`-a` can't take a pathspec) → **Do instead:** `git -C <repo> add <path> && git -C <repo> commit -m "<msg>"`. Fix: here.
