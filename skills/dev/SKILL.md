@@ -111,11 +111,16 @@ Records: **one vault topic note only** (§11). No `.scratch/` files.
 ## 8. Build stage (big) — one ticket per session
 
 1. Refresh PR tickets: for each `Status: review` ticket, `gh pr view <PR url> --json state` —
-   `MERGED` → set `Status: done`; still open → it stays `review`.
+   `MERGED` → set `Status: done`; still open → it stays `review`. A ticket with `**Stacked on:**`
+   whose parent just merged → `gh pr edit <its PR url> --base <repo base>`, drop its
+   `Stacked on:` line; if the parent was squash-merged, `git merge origin/<base>` into the stacked
+   branch and push (never rebase) so the parent's commits leave its diff.
 2. Pick the **frontier**: first ticket in `tickets.md` that is `open` with every `Blocked by:`
-   ticket `done`. None takeable (blocked, claimed, or waiting on an unmerged PR) → stop and say
-   which tickets or PRs block.
-3. Set it `Status: claimed`, save.
+   ticket `done` — or **stackable**: every blocker `done` except exactly one in `review`, in the
+   **same repo**. Decide this yourself; don't ask. Stackable → stack on that blocker's PR and say
+   so in the stage line. Two+ blockers in review, a review blocker in another repo, or a blocker
+   still `open`/`claimed` → it waits. None takeable → stop and say which tickets or PRs block.
+3. Set it `Status: claimed`; if stacking, add `**Stacked on:** PR #<n> (\`<blocker branch>\`)`. Save.
 4. Invoke `dev-build <slug> <ticket title>`. It implements via `implementer` (test-first per
    `dev-tdd`), runs `dev-review` as a mandatory gate, loops fixes, runs the repo's full
    gate, and commits — directly (`Status: done`) or through a branch + PR (`Status: review`), as

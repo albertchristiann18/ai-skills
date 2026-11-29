@@ -24,8 +24,10 @@ itself. Never touch two repos in one invocation.
 - Read the ticket. Note its `**Repo:**` value if the workspace has nested repos; missing → stop
   and ask which repo it targets.
 - Check blockers: any `Blocked by:` ticket not `done` → stop and tell the user (a `review` ticket
-  isn't done until its PR is merged). Ticket not found →
-  stop.
+  isn't done until its PR is merged). Exception: a ticket with `**Stacked on:** PR #<n>
+  (\`<branch>\`)` may have that one blocker in `review` — **stacked**: below, `<base>` is that
+  branch (cut from `origin/<branch>`, `gh pr create --base <branch>`, body starts
+  `Stacked on #<n>`). Ticket not found → stop.
 - Read `<repo>/.scratch/<slug>/spec.md` — especially any **contract** (endpoint +
   request/response shape) the implementer must honour verbatim, and its Testing Decisions (the
   agreed seams).
