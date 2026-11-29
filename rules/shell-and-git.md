@@ -11,7 +11,7 @@
 
 - **Auto-approved:** read-only git (`status`, `log`, `diff`, `show`, `ls-files`, `blame`, …), alone or in read-only chains, via `~/.claude/hooks/git-read-autoapprove.py`.
 - **Prompts:** `commit`, `add`, `push`.
-- **Hard-blocked:** `reset --hard`, `clean`, `rebase`, `branch -D`, `rm`, `filter-branch`, and `cd`.
+- **Hard-blocked:** `reset --hard`, `clean`, `rebase`, `branch -D`, `rm`, `filter-branch`, and `cd`. Standalone shell variable assignments (`B=<path>; … $B`) are blocked by `~/.claude/hooks/no-shell-var-guard.py`; env prefixes (`FOO=1 cmd`) pass.
 
 Never accept "don't ask again for `git *`" — it auto-approves destructive commands not in `deny` (e.g. `git checkout -- <file>`).
 
