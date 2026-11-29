@@ -25,10 +25,10 @@ By the working directory's location:
   its note in the same turn, so the next lookup hits the vault.
 - **Write on your own** whenever something is decided, confirmed, or found (root cause, data
   impact, config fact, deferred follow-up). Don't wait to be asked; `/note` forces a write.
-- **One note per subject**, named in Title Case by what it is (`Lupa PIN OTP.md`, `SendGrid.md`).
+- **One note per subject**, named in Title Case by what it is.
   Never name or title a note by Jira key; keys appear only inside source refs. Append to an
   existing note; never make a duplicate.
-- **Hubs** group subjects (`OTP`, `Mini ERP`, `Claude Setup`, ...). Each note ends with
+- **Hubs** group subjects. Each note ends with
   `- Up: [[<Hub>]]` under `## Links`; each hub lists its notes as `- [[<Topic>]] — <one line>`.
   Make a hub only once it has a note. `Index.md` lists hubs only.
 - **Shape**: `tags:` frontmatter (lowercase kebab: squad, repo/service, system, area, e.g.
