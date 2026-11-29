@@ -28,4 +28,6 @@ Every mistake — Claude's or the user's — is recorded once, with what to do i
 
 - 2026-11-28 [claude] Opus main session read and diffed across two repos itself → **Do instead:** multi-file reads go to the `explorer` subagent. Fix: `rules/model-routing.md` step 1.
 - 2026-11-29 [claude] `git commit -am "<msg>" -- <path>` failed (`-a` can't take a pathspec) → **Do instead:** `git -C <repo> add <path> && git -C <repo> commit -m "<msg>"`. Fix: here.
+- 2026-11-29 [claude] Ran commit + push for a new change on the strength of an earlier push approval; auto mode blocked it → **Do instead:** each new change needs its own yes before push; ask first. Fix: here.
 - 2026-11-29 [claude] Wrote a rule banning company names in ai-skills, then used the company's folder name in the same files and pushed → **Do instead:** before committing a new rule, re-read every touched file against that rule's own constraints. Fix: here; constraint reworded to "company internals".
+- 2026-11-29 [claude] Answers too long: headings, file lists, commit hashes and repeated context the user didn't need → **Do instead:** ~4 short sentences; full detail stays in the file; left-out decisions asked one per reply; never omit silently ("a, plus 2 more in the file"). Fix: `~/.claude/CLAUDE.md` "Short reply, full file".
