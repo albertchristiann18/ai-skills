@@ -10,7 +10,7 @@ Every mistake — Claude's or the user's — is recorded once, with what to do i
 ## Where
 
 - Generic and personal-repo lessons → this file. **ai-skills is a public repo**: no company internals here — hosts, repos, services, tables, tickets, people, secrets or PII. Local vault folder paths are fine.
-- Anything JULO-specific → `/Users/jtf01644/julo/information/Mistakes.md` (private vault, loaded by `~/julo/CLAUDE.md`).
+- Anything JULO-specific → `~/julo/information/Mistakes.md` (private vault, loaded by `~/julo/CLAUDE.md`).
 - Unsure which → ask.
 
 ## Entry format
