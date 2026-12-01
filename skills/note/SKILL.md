@@ -59,13 +59,16 @@ By the working directory's location:
 
 ## Steps
 
-1. Resolve the vault (above). Pick the subject from the args or the current work.
+1. Resolve the vault (above), then get the latest copy:
+   `git -C <vault> pull --rebase --autostash`. Pick the subject from the args or the current work.
 2. Read `<vault>/<Topic>.md` if it exists; else create it in the shape above.
 3. Add what this session settled since the note was last updated. Merge into existing bullets
    instead of repeating them; strike or update facts that changed.
 4. New note → `- Up: [[<Hub>]]` under `## Links`, listed in that hub (create the hub and add it
    to `Index.md` if missing).
-5. Commit in the vault, then push to its private backup repo (`origin`, set up by the user):
-   `git -C <vault> add -A && git -C <vault> commit -m "<Topic>: <what changed>" && git -C <vault> push`.
-   Push fails → say so with the error; the commit stays local.
+5. Commit in the vault, pull again (catches commits pushed while writing), then push to its
+   private backup repo (`origin`, set up by the user):
+   `git -C <vault> add -A && git -C <vault> commit -m "<Topic>: <what changed>" && git -C <vault> pull --rebase && git -C <vault> push`.
+   Rebase conflict → `git -C <vault> rebase --abort`, then stop and show the conflicting files;
+   never resolve by guessing. Pull or push fails → say so with the error; the commit stays local.
 6. Reply with the note path and the bullets added, nothing more.
