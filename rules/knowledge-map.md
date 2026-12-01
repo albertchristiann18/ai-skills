@@ -9,7 +9,7 @@ Each kind of information has exactly one home. Never keep a second copy; link to
 | Mistakes (Claude's and the user's) + what to do instead | `rules/mistakes.md`; JULO-specific → `/Users/jtf01644/julo/information/Mistakes.md` |
 | Repo-specific conventions | that repo's `CLAUDE.md` / `.claude/rules/` |
 | Topic knowledge: decisions, findings, in-progress state | notes vault via the `note` skill — `/Users/jtf01644/personal/information/` or `/Users/jtf01644/julo/information/` |
-| Working drafts of one effort | `.scratch/<effort>/` |
+| Working drafts of one effort | `<repo>/.scratch/<effort>/`, a symlink to `<vault>/plans/<repo>/` so drafts are backed up with the vault |
 | Personal reporting/commit style | `~/.claude/CLAUDE.md` |
 
 ## Vault first

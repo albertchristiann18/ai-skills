@@ -44,7 +44,7 @@ Vaults `/dev` writes decisions to (local git, no remote): `~/julo/information/` 
 repos, `~/personal/information/` for `~/personal/*` repos. Create a missing one with an `Index.md`
 and `git init`.
 
-Effort detail lives in each repo's `.scratch/<slug>/`, local-only: `echo .scratch/ >> ~/.config/git/ignore`.
+Effort detail lives in each repo's `.scratch/<slug>/`, a symlink to `<vault>/plans/<repo>/`, so it is committed and pushed with the notes vault. Code repos ignore it: `echo .scratch >> ~/.config/git/ignore` (no trailing slash, or the symlink is not matched).
 
 Then add to `~/.claude/settings.json` (merge into existing `hooks` / `permissions`):
 

@@ -22,6 +22,7 @@ Model routing (`rules/model-routing.md`) holds throughout: this session plans an
 - **Repo** = `git rev-parse --show-toplevel` of the working directory. Repo-specific commands
   (test, lint, types, commit rules) come from that repo's own `CLAUDE.md` / `.claude/rules/`.
 - **Scratch** = `<repo>/.scratch/<slug>/` — map, decision tickets, research, spec, build tickets.
+  `.scratch` is a symlink to `<vault>/plans/<repo>/`; missing → create it first: `mkdir -p <vault>/plans/<repo> && ln -s <vault>/plans/<repo> <repo>/.scratch`.
   Local-only (global git ignore); never committed.
 - **Vault** = resolved as the `note` skill does (by repo location). Every vault write goes
   through `note` (§11).
