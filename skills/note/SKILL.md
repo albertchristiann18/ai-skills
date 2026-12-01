@@ -62,6 +62,7 @@ By the working directory's location:
    instead of repeating them; strike or update facts that changed.
 4. New note → `- Up: [[<Hub>]]` under `## Links`, listed in that hub (create the hub and add it
    to `Index.md` if missing).
-5. Commit in the vault (local git, no remote; never add one, never push):
-   `git -C <vault> add -A && git -C <vault> commit -m "<Topic>: <what changed>"`.
+5. Commit in the vault, then push to its private backup repo (`origin`, set up by the user):
+   `git -C <vault> add -A && git -C <vault> commit -m "<Topic>: <what changed>" && git -C <vault> push`.
+   Push fails → say so with the error; the commit stays local.
 6. Reply with the note path and the bullets added, nothing more.
