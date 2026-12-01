@@ -5,8 +5,11 @@ description: Write or update a curated topic note in the Obsidian vault for the 
 
 # note
 
-The vault is a curated knowledge base, opened in Obsidian. Not a transcript. These are the only
+The vault is a curated knowledge base, read in Obsidian. Not a transcript. These are the only
 copy of the note rules; repo `CLAUDE.md` files just point here.
+
+Every note change goes through this skill, which commits and pushes the vault. There is no timed
+auto-sync, and notes are not edited in Obsidian.
 
 ## Vault
 
