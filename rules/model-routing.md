@@ -9,6 +9,7 @@ Each kind of work runs on a fixed model. The main session (Opus) plans and orche
 ## Steps
 
 1. Exploration beyond a known single file → spawn `explorer`. Use it instead of the built-in `Explore` agent. Reading one file whose path you already know can be done directly.
+   Past incident 2026-12-02: Before running a source search, workbook inspection, or test during a delegated build, route exploration to the explorer and test execution to the implementer. Ask the assigned agent for missing evidence instead of repeating its commands in the main session.
    - Exploration includes shell reads: `cat`/`grep`/`find`/`diff`/`ls -R`/`git show` over several files, comparing two folders or repos, surveying what a repo contains. Bash doesn't make it exempt.
    - Main session may read directly only: one known file it is about to edit or quote, or a command's own output (status, test result), or a vault lookup — `grep -ril` for filenames plus up to 2 notes (`rules/knowledge-map.md`, "Vault first").
    - Several unknowns? One `explorer` call with all the questions, not a string of direct reads.
