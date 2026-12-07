@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""PreToolUse hook: require an Agent call to show its model, exactly once.
+"""PreToolUse hook: forbid a `[model]` tag in an Agent call's description.
 
-Rule (~/.claude/rules/model-routing.md step 6): the subagent's model must be
-visible in the agent panel. Either pass the `model` parameter (the panel shows
-it) or start the `description` with the model in square brackets, e.g.
-`[haiku] Find callers`. Passing both is denied (duplicate). Fork included.
+Rule (~/.claude/rules/model-routing.md step 6): the Claude Code agent panel
+always shows the subagent's model (e.g. `(haiku-5-5)`), with or without the
+`model` parameter, so a description starting with `[haiku] ...` only
+duplicates it. Such a description is denied; everything else is allowed
+(the `model` parameter no longer matters). Fork included.
 
 On malformed stdin the hook prints nothing and exits 0 (fail open).
 """
@@ -14,15 +15,9 @@ import sys
 
 TAG = re.compile(r"^\[[A-Za-z0-9][A-Za-z0-9.\-]*\] \S")
 
-NO_MODEL = (
-    "Agent description must start with the subagent's model in brackets, "
-    "e.g. \"[haiku] Find inbox callers\", unless you pass the model parameter. "
-    "See ~/.claude/rules/model-routing.md step 6."
-)
-BOTH = (
-    "The model parameter is set, so the agent panel already shows the model; "
-    "drop the [tag] from the description. "
-    "See ~/.claude/rules/model-routing.md step 6."
+REASON = (
+    "The agent panel already shows the model; drop the [tag] from the "
+    "description. See ~/.claude/rules/model-routing.md step 6."
 )
 
 
@@ -35,22 +30,15 @@ def main() -> int:
         return 0
     tool_input = data.get("tool_input")
     if not isinstance(tool_input, dict):
-        tool_input = {}
+        return 0
     description = tool_input.get("description", "")
-    model = tool_input.get("model")
-    has_tag = isinstance(description, str) and bool(TAG.match(description))
-    has_model = isinstance(model, str) and bool(model)
-    if has_model == has_tag and has_model:
-        reason = BOTH
-    elif not has_model and not has_tag:
-        reason = NO_MODEL
-    else:
+    if not (isinstance(description, str) and TAG.match(description)):
         return 0
     print(json.dumps({
         "hookSpecificOutput": {
             "hookEventName": "PreToolUse",
             "permissionDecision": "deny",
-            "permissionDecisionReason": reason,
+            "permissionDecisionReason": REASON,
         }
     }))
     return 0

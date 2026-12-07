@@ -6,6 +6,10 @@ import subprocess
 import sys
 
 HOOK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "require-agent-model-tag.py")
+REASON = (
+    "The agent panel already shows the model; drop the [tag] from the "
+    "description. See ~/.claude/rules/model-routing.md step 6."
+)
 
 
 def run(stdin: str) -> str:
@@ -22,30 +26,22 @@ def reason(stdin: str) -> str:
     return out["permissionDecisionReason"]
 
 
-# tag only: allowed
-for ok in ("[haiku] Find callers", "[sonnet-5.5] Add test", "[opus] Plan"):
+# tagged: denied, with and without the model parameter
+for tagged in ("[haiku] Find callers", "[sonnet-5.5] Add test", "[opus] Plan"):
+    assert reason(agent(tagged)) == REASON, tagged
+    assert reason(agent(tagged, model="haiku")) == REASON, tagged
+assert reason(agent("[haiku] Find x", subagent_type="fork")) == REASON
+
+# untagged: allowed, with and without the model parameter, incl. empty/missing description
+for ok in ("Find callers", "[haiku]Find", "[haiku] ", "[] Find x", "[.x] Find x", " [haiku] Find x", ""):
     assert run(agent(ok)) == "", ok
-
-# model only: allowed (untagged description, incl. empty/missing)
-assert run(agent("Find callers", model="haiku")) == ""
-assert run(agent("", model="haiku")) == ""
+    assert run(agent(ok, model="haiku")) == "", ok
 assert run(json.dumps({"tool_name": "Agent", "tool_input": {"model": "haiku"}})) == ""
-
-# neither: denied with the "unless you pass the model parameter" reason
-for bad in ("Find callers", "[haiku]Find", "[haiku] ", "[] Find x", "[.x] Find x", " [haiku] Find x", ""):
-    assert "unless you pass the model parameter" in reason(agent(bad)), bad
-assert "unless you pass the model parameter" in reason(json.dumps({"tool_name": "Agent", "tool_input": {}}))
-# empty / non-string model counts as no model
-assert "unless you pass the model parameter" in reason(agent("Find x", model=""))
-assert "unless you pass the model parameter" in reason(agent("Find x", model=None))
-# fork is not exempt
-assert "unless you pass the model parameter" in reason(agent("Find x", subagent_type="fork"))
-
-# both: denied with the "drop the [tag]" reason
-assert "drop the [tag]" in reason(agent("[haiku] Find callers", model="haiku"))
+assert run(json.dumps({"tool_name": "Agent", "tool_input": {}})) == ""
 
 # non-Agent tools and bad stdin are ignored
 assert run(json.dumps({"tool_name": "Bash", "tool_input": {"command": "ls"}})) == ""
+assert run(json.dumps({"tool_name": "Bash", "tool_input": {"description": "[haiku] x"}})) == ""
 assert run("") == ""
 assert run("not json") == ""
 print("ok")
