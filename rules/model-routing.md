@@ -19,7 +19,7 @@ Each kind of work runs on a fixed model. The main session (Opus) plans and orche
 3. Every code change → spawn `implementer` with the plan, exact files, and how to verify. Never edit source code from the main session, however small. A code change means editing, creating, or deleting a source-code file (Python, Go, JS/TS, SQL, shell, and the like) through Edit, Write, NotebookEdit, or a shell command.
 4. Docs (`.md`, `.txt`, ...), config, memory, rules, notes and scratchpad files may be written from the main session.
 5. Tests: `implementer` writes them; `explorer` runs them (red/green runs, full gate) and returns pass/fail plus the failing output. A red result goes back to `implementer` with that output.
-6. Every Agent call's `description` starts with the subagent's model in brackets, e.g. `[sonnet-5.5] Add test to inbox services`, `[haiku] Find inbox callers`. The agent panel shows only name + description, so this is how the model becomes visible (user decision 2026-12-07).
+6. Every Agent call's `description` starts with the subagent's model in brackets, e.g. `[sonnet-5.5] Add test to inbox services`, `[haiku] Find inbox callers`. The agent panel shows only name + description, so this is how the model becomes visible (user decision 2026-12-07). Enforced by `~/.claude/hooks/require-agent-model-tag.py`.
 7. If the session itself is on Sonnet 5.5, it may edit code directly; still use `explorer` for exploration and test runs.
 
 Enforced by `~/.claude/hooks/require-sonnet-for-code.sh` (blocks source-code Edit/Write unless the acting model is Sonnet 5.5).
