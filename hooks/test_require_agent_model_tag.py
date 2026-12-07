@@ -16,18 +16,35 @@ def agent(description, **extra):
     return json.dumps({"tool_name": "Agent", "tool_input": {"description": description, **extra}})
 
 
+def reason(stdin: str) -> str:
+    out = json.loads(run(stdin))["hookSpecificOutput"]
+    assert out["permissionDecision"] == "deny"
+    return out["permissionDecisionReason"]
+
+
+# tag only: allowed
 for ok in ("[haiku] Find callers", "[sonnet-5.5] Add test", "[opus] Plan"):
     assert run(agent(ok)) == "", ok
 
+# model only: allowed (untagged description, incl. empty/missing)
+assert run(agent("Find callers", model="haiku")) == ""
+assert run(agent("", model="haiku")) == ""
+assert run(json.dumps({"tool_name": "Agent", "tool_input": {"model": "haiku"}})) == ""
+
+# neither: denied with the "unless you pass the model parameter" reason
 for bad in ("Find callers", "[haiku]Find", "[haiku] ", "[] Find x", "[.x] Find x", " [haiku] Find x", ""):
-    out = json.loads(run(agent(bad)))
-    assert out["hookSpecificOutput"]["permissionDecision"] == "deny", bad
-
+    assert "unless you pass the model parameter" in reason(agent(bad)), bad
+assert "unless you pass the model parameter" in reason(json.dumps({"tool_name": "Agent", "tool_input": {}}))
+# empty / non-string model counts as no model
+assert "unless you pass the model parameter" in reason(agent("Find x", model=""))
+assert "unless you pass the model parameter" in reason(agent("Find x", model=None))
 # fork is not exempt
-assert json.loads(run(agent("Find x", subagent_type="fork")))["hookSpecificOutput"]["permissionDecision"] == "deny"
-# missing description is denied
-assert "deny" in run(json.dumps({"tool_name": "Agent", "tool_input": {}}))
+assert "unless you pass the model parameter" in reason(agent("Find x", subagent_type="fork"))
 
+# both: denied with the "drop the [tag]" reason
+assert "drop the [tag]" in reason(agent("[haiku] Find callers", model="haiku"))
+
+# non-Agent tools and bad stdin are ignored
 assert run(json.dumps({"tool_name": "Bash", "tool_input": {"command": "ls"}})) == ""
 assert run("") == ""
 assert run("not json") == ""
