@@ -1,85 +1,12 @@
 # Mistakes
 
-Keep actionable prevention rules here. This file loads every session, so
-every active model reads it. Detailed incident history is loaded only when
-needed.
+Actionable prevention rules; this file loads every session.
 
-## Models
-
-- Opus main session determines whether a mistake occurred and decides
-  any new lesson or change to policy.
-- Haiku explorer searches detailed history for relevant incidents and
-  duplicates. Do not launch it merely to reread this already-loaded file.
-- A general-purpose Sonnet agent records established lessons and updates
-  existing incident metadata. It may read its known target files to edit
-  them safely.
-
-Give workers only the incident, established lesson, relevant paths and
-safe evidence. Do not pass the whole transcript. Unresolved judgment
-returns to the main session.
-
-Hook/source-code fixes still use implementer and the normal repo gates.
-
-## Locations
-
-Resolve `<information>` for the affected checkout using the shared knowledge map.
-
-- Generic and personal-repo prevention rules: this file.
-- Generic incident history:
-  ~/personal/ai-skills/references/mistakes-history.md
-- Company-specific prevention rules:
-  <information>/Mistakes.md
-- Company-specific incident history:
-  <information>/Mistakes History.md
-
-ai-skills is public. Do not put company internals, hosts, services,
-repositories, tables, tickets, people, secrets or PII there. Local vault
-folder paths are allowed. If the correct destination is unclear, ask.
-
-Keep history outside automatically loaded rules directories. Do not
-automatically import it from CLAUDE.md or another rule.
-
-Private vault changes use /note maintenance with exact paths and
-established changes. Preserve the special files' formats; do not create
-an extra topic note merely because a mistake was logged.
-
-## Recording
-
-1. Record an actual mistake in the same turn it is recognised: a
-   correction, retracted claim, command failure caused by a wrong
-   assumption, broken rule or verified setup/process error.
-
-2. Check the active rules first. If the matching history entry is not
-   known, use one bounded Haiku search before adding anything.
-
-3. For a new lesson, Opus establishes the correction. Sonnet records a
-   concise history entry and updates the canonical rule only when needed.
-   Reference that rule instead of copying the incident into several files.
-
-4. For a known repeat, update the existing entry's occurrence count and
-   last-seen date once per distinct incident. Add narrative only for new
-   evidence, consequences or a changed remedy. Use `unknown` for an
-   uncounted historical total; never invent a count.
-
-5. Batch related updates. Do not spawn a writer for each sentence.
-   Unchanged information is a no-op.
-
-6. Report one line after a successful update:
-   `logged mistake: <title>`
-   or
-   `updated mistake: <title>`
-
-History entries contain a title, actor, dates, concise incident, corrective
-rule/reference, safe evidence, occurrence count and current status.
-Do not mark a repair verified without verification.
-
-Keep this file under roughly 800 words. Move incident detail to history,
-not into another automatically loaded rule.
-
-Commit generic updates with the related ai-skills work. Push only when
-the user has authorized those changes; approval for a different earlier
-change is insufficient. Private vault backup follows /note's existing
-authorization.
+When a mistake is recognised (a correction, retracted claim, failure from a
+wrong assumption, broken rule or verified process error), record it in the
+same turn: read and follow `~/personal/ai-skills/references/mistakes-process.md`
+(who records it, where it goes, entry format). Company-specific mistakes go to
+`<information>/Mistakes.md`, never into ai-skills (public repo).
 
 ## Current prevention rules
 
@@ -88,8 +15,9 @@ authorization.
   main-Sonnet exception in rules/model-routing.md. Running tests and
   build verification use Haiku explorer. Ask the assigned agent
   for missing evidence instead of repeating its work. Review sub-agents
-  (e.g. dev-review axes) run as explorer; never spawn general-purpose
-  without an explicit model. No `[model]` tag in Agent descriptions
+  (e.g. dev-review axes) run as `reviewer` (Opus), the only Opus
+  subagent; their test runs go to explorer. Doc and note writes use
+  `writer` (Sonnet). Never spawn general-purpose. No `[model]` tag in Agent descriptions
   (`rules/model-routing.md` step 6). Every explorer brief for code names
   the repo's graph directory and asks for graph-first lookup
   (`rules/knowledge-map.md` step 5).

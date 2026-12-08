@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""PreToolUse hook: forbid a `[model]` tag in an Agent call's description.
+"""PreToolUse hook for Agent calls: forbid a `[model]` tag in the description,
+and forbid catch-all agents (subagent_type missing/empty, `general-purpose`
+or `claude`, case-insensitive) so nothing silently runs on the main Opus model.
 
 Rule (~/.claude/rules/model-routing.md step 6): the Claude Code agent panel
 always shows the subagent's model (e.g. `(haiku-5-5)`), with or without the
@@ -20,6 +22,17 @@ REASON = (
     "description. See ~/.claude/rules/model-routing.md step 6."
 )
 
+# Missing/empty subagent_type also means a catch-all agent (checked in main).
+CATCH_ALL = {"", "general-purpose", "claude"}
+CATCH_ALL_REASON = (
+    "General-purpose/catch-all agents are blocked: they inherit the main "
+    "session's Opus model. Use `explorer` (Haiku) to read, search, or run "
+    "tests/builds; `implementer` (Sonnet) to change code; `reviewer` (Opus) "
+    "for code review; `writer` (Sonnet) to write docs, notes or files (also "
+    "for skills like graphify that ask for general-purpose to write files). "
+    "See ~/.claude/rules/model-routing.md."
+)
+
 
 def main() -> int:
     try:
@@ -32,13 +45,20 @@ def main() -> int:
     if not isinstance(tool_input, dict):
         return 0
     description = tool_input.get("description", "")
-    if not (isinstance(description, str) and TAG.match(description)):
-        return 0
+    if isinstance(description, str) and TAG.match(description):
+        return deny(REASON)
+    subagent_type = tool_input.get("subagent_type")
+    if not isinstance(subagent_type, str) or subagent_type.strip().lower() in CATCH_ALL:
+        return deny(CATCH_ALL_REASON)
+    return 0
+
+
+def deny(reason: str) -> int:
     print(json.dumps({
         "hookSpecificOutput": {
             "hookEventName": "PreToolUse",
             "permissionDecision": "deny",
-            "permissionDecisionReason": REASON,
+            "permissionDecisionReason": reason,
         }
     }))
     return 0
