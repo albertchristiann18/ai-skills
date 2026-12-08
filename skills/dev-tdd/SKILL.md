@@ -3,6 +3,8 @@ name: dev-tdd
 description: Test-driven development for /dev builds. Use when building a feature or fixing a bug test-first, when the user mentions "red-green-refactor", or when a /dev implementer brief says to work test-first.
 ---
 
+When this work uses notes, plans, or a graph, use `<information>` resolved for the active checkout through `~/.claude/rules/knowledge-map.md`.
+
 # Test-Driven Development
 
 TDD is the red → green loop. This skill is the reference that makes that loop produce tests worth keeping: what a good test is, where tests go, the anti-patterns, and the rules of the loop. Every section applies on every cycle — consult them before and during the loop, not after.

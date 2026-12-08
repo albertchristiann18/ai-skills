@@ -5,6 +5,8 @@ user-invocable: false
 allowed-tools: Bash(npx shadcn@latest *), Bash(pnpm dlx shadcn@latest *), Bash(bunx --bun shadcn@latest *)
 ---
 
+When this work uses notes, plans, or a graph, use `<information>` resolved for the active checkout through `~/.claude/rules/knowledge-map.md`.
+
 # shadcn/ui
 
 A framework for building ui, components and design systems. Components are added as source code to the user's project via the CLI.

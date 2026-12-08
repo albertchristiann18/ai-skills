@@ -33,26 +33,31 @@ symlinks into this repo; other repos get nothing added.
 
 ```sh
 REPO=~/personal/ai-skills
-mkdir -p ~/.claude/agents ~/.claude/rules ~/.claude/hooks ~/.claude/skills
+mkdir -p ~/.claude/agents ~/.claude/rules ~/.claude/hooks ~/.claude/skills ~/.local/bin ~/.config/ai-skills
+ln -s "$REPO/scripts/resolve-information" ~/.local/bin/resolve-information
 for f in explorer implementer; do ln -s $REPO/agents/$f.md ~/.claude/agents/$f.md; done
-for f in model-routing shell-and-git code-reuse context-files; do ln -s $REPO/rules/$f.md ~/.claude/rules/$f.md; done
+for f in model-routing shell-and-git code-reuse context-files knowledge-map; do ln -s $REPO/rules/$f.md ~/.claude/rules/$f.md; done
 for f in require-sonnet-for-code.sh git-read-autoapprove.py no-cd-guard.py; do ln -s $REPO/hooks/$f ~/.claude/hooks/$f; done
 for s in dev dev-tickets dev-tdd dev-review dev-build note interface-design shadcn; do ln -s $REPO/skills/$s ~/.claude/skills/$s; done
 ```
 
-Vaults `/dev` writes decisions to (local git, no remote): `~/julo/information/` for `~/julo/*`
-repos, `~/personal/information/` for `~/personal/*` repos. Create a missing one with an `Index.md`
-and `git init`.
+Create `~/.config/ai-skills/information-roots.json` locally with workspace roots mapped to existing information directories. Paths may be absolute or home-relative. Example:
 
-Effort detail lives in each repo's `.scratch/<slug>/`, a symlink to `<vault>/plans/<repo>/`, so it is committed and pushed with the notes vault. Code repos ignore it: `echo .scratch >> ~/.config/git/ignore` (no trailing slash, or the symlink is not matched).
+```json
+{
+  "~/workspaces/group-a": "~/workspaces/group-a/information",
+  "~/workspaces/group-b": "~/workspaces/group-b/information"
+}
+```
 
-Then add to `~/.claude/settings.json` (merge into existing `hooks` / `permissions`):
+`~/.local/bin/resolve-information "<checkout-root>"` prints `<information>`. Plans live at `<information>/development_planning/<scope>/` and graphs at `<information>/graphify-out/<repo-name>/`. See `~/.claude/rules/knowledge-map.md` for scope naming.
+
+Then add to `~/.claude/settings.json` (merge into existing `hooks` / `permissions`; substitute the resolved directory):
 
 ```json
 "permissions": {
-  "additionalDirectories": ["~/julo/information", "~/personal/information"],
-  "allow": ["Edit(~/julo/information/**)", "Write(~/julo/information/**)",
-            "Edit(~/personal/information/**)", "Write(~/personal/information/**)"],
+  "additionalDirectories": ["<information>"],
+  "allow": ["Edit(<information>/**)", "Write(<information>/**)"],
   "ask":  ["Bash(git commit:*)", "Bash(git add:*)", "Bash(git push:*)"],
   "deny": ["Bash(cd:*)", "Bash(git reset --hard:*)", "Bash(git clean:*)", "Bash(git rebase:*)",
            "Bash(git branch -D:*)", "Bash(git rm:*)", "Bash(git filter-branch:*)"]
