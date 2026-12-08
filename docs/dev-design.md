@@ -26,7 +26,7 @@ Status: built (2026-11-28). Not yet run on a real feature.
 
 ## Where records live
 
-Superseded 2026-11-29 — see "Scratch + note taker" below. Same for julo and personal:
+Superseded 2026-11-29 — see "Scratch + note taker" below. Same for work and personal:
 
 - **Detail** (wayfinder map, decision tickets, research, spec, build tickets) → repo `.scratch/<slug>/`, local-only, never committed.
 - **Curated record** → `<vault>/<Feature>.md`: dated decision bullets (choice + one-line why) linking to `.scratch/<slug>/`. The vault note is the final record (no ADRs).
@@ -71,10 +71,10 @@ Superseded 2026-11-29 — see "Scratch + note taker" below. Same for julo and pe
 
 ## Scratch + note taker (decided + built 2026-11-29)
 
-Storage (julo and personal alike):
+Storage (work and personal alike):
 - Repo `.scratch/<slug>/`: `map.md`, `issues/NN-<slug>.md`, `research/`, `spec.md`, `tickets.md`. Local-only; `.scratch/` in global `~/.config/git/ignore`. No allow rules for `.scratch/`.
 - Vault topic note `<vault>/<Feature>.md` = curated decisions + links to `.scratch/<slug>/`. `<vault>/Dev/` and repo `docs/dev/` are dropped. No ADRs.
-- Why: julo repos already keep maps in untracked `.scratch/` (Matt's convention); in-repo detail needs no permissions and sits beside the code; the vault stays curated, not a transcript.
+- Why: work repos already keep maps in untracked `.scratch/` (Matt's convention); in-repo detail needs no permissions and sits beside the code; the vault stays curated, not a transcript.
 
 `/dev` changes:
 - §2 stage from `.scratch/<slug>/map.md`; §6/§7 + `dev-tickets`/`dev-build` write `.scratch/<slug>/spec.md` and `tickets.md`.
@@ -91,13 +91,13 @@ Migration:
 - `global-skills-layer` → `~/personal/ai-skills/.scratch/global-skills-layer/` (it plans the laptop-wide skill layer, not mini-erp).
 - mini-erp-backend `docs/adr/0001-accrual-basis-for-v1.md:23-24` paths → `.scratch/` in the next backend PR.
 - Backfill 5 notes in `~/personal/information/` (subagents draft, user reviews before commit): Frontend Refactor, Money Decimal, Backend Refactor, PnL Report under hub `Mini ERP`; Global Skills Layer under hub `Claude Setup`. `pnl-report` is live (map 32/34 resolved) — `/dev` resumes it at the plan stage.
-- julo: 26 `.scratch/` efforts all already have vault notes — no backfill.
+- work: 26 `.scratch/` efforts all already have vault notes — no backfill.
 
 Skills cleanup:
 - Delete global `obsidian-vault` (Matt's personal skill, WSL path `/mnt/d/...`; overlaps `/note`) via the skills CLI so the lockfile drops it.
 - Delete mini-erp `.claude/agents/explore.md` (shadows built-in `Explore`; duplicates global `explorer`).
 - `setup-matt-pocock-skills` unchanged (its local tracker already matches).
-- All julo repos' `.claude/` left as is; nothing promoted to global (incl. omnichannel hooks/agents/workflows).
+- All work repos' `.claude/` left as is; nothing promoted to global (incl. their hooks/agents/workflows).
 
 Build notes (2026-11-29):
 - `note` skill moved from `~/.claude/skills/note/` into `ai-skills/skills/note/` (symlinked), per the single-store rule.
