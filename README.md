@@ -45,8 +45,8 @@ Create `~/.config/ai-skills/information-roots.json` locally with workspace roots
 
 ```json
 {
-  "~/workspaces/group-a": "~/workspaces/group-a/information",
-  "~/workspaces/group-b": "~/workspaces/group-b/information"
+  "~/workspaces/group-a": "~/knowledge-base/group-a",
+  "~/workspaces/group-b": "~/knowledge-base/group-b"
 }
 ```
 

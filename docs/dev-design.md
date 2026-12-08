@@ -30,7 +30,7 @@ Superseded 2026-11-29 — see "Scratch + note taker" below. Same for work and pe
 
 - **Detail** (wayfinder map, decision tickets, research, spec, build tickets) → repo `.scratch/<slug>/`, local-only, never committed.
 - **Curated record** → `<vault>/<Feature>.md`: dated decision bullets (choice + one-line why) linking to `.scratch/<slug>/`. The vault note is the final record (no ADRs).
-- Vault chosen by repo location: `~/julo/*` → `~/julo/information/`; `~/personal/*` → `~/personal/information/`.
+- Vault chosen by repo location: `~/julo/*` → `~/knowledge-base/julo/`; `~/personal/*` → `~/knowledge-base/personal/`.
 - **Code** → repo (git).
 
 ## Stage skills after planning
@@ -84,13 +84,13 @@ Storage (work and personal alike):
 `/note` changes:
 - Generalised: vault by repo location (as `/dev` §1). Note rules move from `~/julo/CLAUDE.md` (lines 57–85) into `/note` SKILL.md — one copy.
 - `~/julo/CLAUDE.md` keeps only the trigger ("check the topic note before work, update on your own") + pointer to `/note`. New `~/personal/CLAUDE.md` gets the same trigger + pointer.
-- Global `settings.json`: `additionalDirectories` + Edit/Write allow for `~/julo/information/**` and `~/personal/information/**`.
+- Global `settings.json`: `additionalDirectories` + Edit/Write allow for `~/knowledge-base/julo/**` and `~/knowledge-base/personal/**`.
 
 Migration:
 - mini-erp: `scratch/` → `.scratch/`; update refs (`.claude/CLAUDE.md`, `rules/*`, `CONTEXT.md`, `GUIDELINE.md`, `docs/agents/issue-tracker.md` keeps repo-only rules, `tickets.md`, `PRODUCT.md`); `settings.json` `scratch/**` → `.scratch/**`; drop the `.git/info/exclude` line.
 - `global-skills-layer` → `~/personal/ai-skills/.scratch/global-skills-layer/` (it plans the laptop-wide skill layer, not mini-erp).
 - mini-erp-backend `docs/adr/0001-accrual-basis-for-v1.md:23-24` paths → `.scratch/` in the next backend PR.
-- Backfill 5 notes in `~/personal/information/` (subagents draft, user reviews before commit): Frontend Refactor, Money Decimal, Backend Refactor, PnL Report under hub `Mini ERP`; Global Skills Layer under hub `Claude Setup`. `pnl-report` is live (map 32/34 resolved) — `/dev` resumes it at the plan stage.
+- Backfill 5 notes in `~/knowledge-base/personal/` (subagents draft, user reviews before commit): Frontend Refactor, Money Decimal, Backend Refactor, PnL Report under hub `Mini ERP`; Global Skills Layer under hub `Claude Setup`. `pnl-report` is live (map 32/34 resolved) — `/dev` resumes it at the plan stage.
 - work: 26 `.scratch/` efforts all already have vault notes — no backfill.
 
 Skills cleanup:
@@ -108,7 +108,7 @@ Build notes (2026-11-29):
 ## Pending (next sessions)
 
 - **User to add** global `settings.json` vault `additionalDirectories` + Edit/Write allows (auto-mode classifier blocked Claude; snippet in README Install).
-- **Optional:** untrack `.obsidian/workspace.json` in `~/personal/information/` (swept in by a parallel session's `add -A`, commit `2edd87a`).
+- **Optional:** untrack `.obsidian/workspace.json` in `~/knowledge-base/personal/` (swept in by a parallel session's `add -A`, commit `2edd87a`).
 - **Next backend PR:** mini-erp-backend `docs/adr/0001-accrual-basis-for-v1.md:23-24` `scratch/` → `.scratch/`.
 - **User to commit:** mini-erp-project outer repo 2026-11-29 changes (`.scratch/` refs, `/dev` rename, `explore.md` removed).
 - **User to run:** `rm -r ~/personal/mini-erp-project/information` (stray empty Obsidian vault; auto-mode classifier blocked Claude).
@@ -121,7 +121,7 @@ Build notes (2026-11-29):
 2. ✅ Build `dev-tickets`, `dev-tdd`, `dev-review`, `dev-build` from the mini-erp copies in `.claude/skills/`, removing mini-erp parts; symlink each.
 3. ✅ Delete the mini-erp skills; update mini-erp `.claude/CLAUDE.md` and `GUIDELINE.md` to point at `/dev`. (First done on the stale ai-skills copy; redone 2026-11-28 in `~/personal/mini-erp-project/`, left uncommitted there — Albert commits the outer repo.)
 4. ✅ Tell `wayfinder` (via the map's Notes) to use the vault markdown layout above as its tracker.
-5. ✅ Create `~/personal/information/` (git init, `Index.md`) for personal repos.
+5. ✅ Create `~/knowledge-base/personal/` (git init, `Index.md`) for personal repos.
 6. ✅ (redone in mini-erp-project) Fix mini-erp `.claude/rules/*` and agents that still reference `.claude/hooks/*.py` (now global in `~/.claude/hooks/`).
 7. ✅ Update `README.md` install list (new rules, hooks, skills; Bash hook wiring in `settings.json`).
 8. ✅ Commit + push ai-skills (`9b88fcd`). Note: `git rebase` is now globally denied.
