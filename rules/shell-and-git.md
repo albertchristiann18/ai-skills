@@ -15,4 +15,10 @@
 
 Never accept "don't ask again for `git *`" — it auto-approves destructive commands not in `deny` (e.g. `git checkout -- <file>`).
 
+## Finalized changes to skills and information
+
+When a task has finalized changes in `ai-skills` or a resolved `<information>` Git repository, name the repository and the exact batch to publish. Ask once: **“Is this done, and may I commit and push these changes?”** Ask at completion, including when the work was delegated. Save interim work locally.
+
+Wait for approval before staging, committing, or pushing. Approval covers only the stated batch. Inspect the diff and the outgoing commit list against the upstream before pushing. If the push would include unapproved commits, or the upstream has diverged, preserve local work and report the blocker. Follow the existing Git permissions, and report what was committed and pushed.
+
 A repo may add its own `.claude/rules/shell-and-git.md` with repo-specific paths; that adds to this rule, it doesn't replace it.
