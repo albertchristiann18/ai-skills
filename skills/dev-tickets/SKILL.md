@@ -1,6 +1,6 @@
 ---
 name: dev-tickets
-description: Break an approved /dev spec into tracer-bullet tickets, each declaring its blocking edges, written to .scratch/<slug>/tickets.md. Invoked by /dev at the tickets stage; also when the user asks to split a /dev spec into tickets.
+description: Break an approved /dev spec into tracer-bullet tickets, each declaring its blocking edges, saved as tickets.md in the vault planning scope. Invoked by /dev at the tickets stage; also when the user asks to split a /dev spec into tickets.
 ---
 
 # Dev Tickets
@@ -9,9 +9,11 @@ Break a spec into a set of **tickets** — tracer-bullet vertical slices, each d
 
 ## Process
 
+Resolve `<information>` and the planning scope using `~/.claude/rules/knowledge-map.md` before discovering or writing planning files.
+
 ### 1. Gather context
 
-Read the spec passed as the argument (`<repo>/.scratch/<slug>/spec.md`) in full. Refuse if its header isn't `Status: approved` — /dev never splits an unapproved spec.
+Read the spec passed as the argument (`<information>/development_planning/<slug>/spec.md`) in full. Refuse if its header isn't `Status: approved` — /dev never splits an unapproved spec.
 
 ### 2. Explore the codebase (optional)
 
@@ -55,7 +57,7 @@ Iterate until the user approves the breakdown.
 
 ### 5. Write the tickets file
 
-Write `<repo>/.scratch/<slug>/tickets.md`: all tickets in dependency order (blockers first), each with its "Blocked by" listing the titles it depends on, every ticket `Status: open`. Use the template below.
+Write `<information>/development_planning/<slug>/tickets.md`: all tickets in dependency order (blockers first), each with its "Blocked by" listing the titles it depends on, every ticket `Status: open`. Use the template below.
 
 <tickets-file-template>
 

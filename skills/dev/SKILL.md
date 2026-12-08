@@ -1,185 +1,388 @@
 ---
 name: dev
-description: One entry point for building a feature end to end — plan (wayfinder) → spec → tickets → implement → code review — resuming from files each session. Use when the user types /dev [feature].
+description: Build a feature through planning, an approved spec, tickets, implementation and review. Resume from saved files and work on one decision or build ticket per session. Use when the user types /dev [feature].
 disable-model-invocation: true
 ---
 
 # /dev
 
-Drive one feature from loose idea to reviewed, committed code. Stages run in order and **no stage
-starts before the previous one is done**:
+Stages:
 
-plan → spec → **user approves spec** → tickets → build (one ticket per session) → done.
+plan → spec → user approves spec → tickets → build → done.
 
-`/dev` is **stateless**: every invocation works out the stage from files (`.scratch/` + vault), does
-that stage's work, and stops at the stage's session boundary. Nothing lives only in the transcript.
+Small work uses §4. No stage starts before its prerequisites are complete.
+Resume from files; never depend on transcript-only state.
 
-Model routing (`rules/model-routing.md`) holds throughout: this session plans and writes docs;
-`explorer` explores; `implementer` makes every source-code change.
+Follow rules/model-routing.md:
 
-## 1. Resolve the context
+- Main Opus plans, makes decisions and reviews results.
+- Haiku explorer gathers context and evidence.
+- Sonnet implementer changes source code and writes tests.
+- Haiku explorer runs tests and build verification, and returns the output.
+- The main-Sonnet exception remains as defined in that rule.
 
-- **Repo** = `git rev-parse --show-toplevel` of the working directory. Repo-specific commands
-  (test, lint, types, commit rules) come from that repo's own `CLAUDE.md` / `.claude/rules/`.
-- **Scratch** = `<repo>/.scratch/<slug>/` — map, decision tickets, research, spec, build tickets.
-  `.scratch` is a symlink to `<vault>/plans/<repo>/`; missing → create it first: `mkdir -p <vault>/plans/<repo> && ln -s <vault>/plans/<repo> <repo>/.scratch`.
-  Local-only (global git ignore); never committed.
-- **Vault** = resolved as the `note` skill does (by repo location). Every vault write goes
-  through `note` (§11).
-- **Feature**: `$ARGUMENTS`, in two spellings — `<Feature>` (Title Case, vault) and `<slug>`
-  (kebab-case, `.scratch/`). Never a Jira key.
-  - No argument → list in-progress efforts: `<repo>/.scratch/*/` not done per §2, plus
-    `## Open` bullets starting `/dev` in topic notes. One → resume it. Several → ask which.
-    None → ask for the idea (new effort).
+Batch related unknowns into one explorer request. Ask the assigned agent
+for missing evidence instead of repeating its searches or tests.
 
-## 2. Work out the stage
+Requires Matt Pocock's skills installed globally (`npx skills add mattpocock/skills -g`):
+§3, §5 and §6 read the installed `wayfinder` and `to-spec` skills, and §10 reads
+`setup-matt-pocock-skills`. The paths below are that installer's defaults.
 
-Check top to bottom; the first row that matches is the stage.
+Load a stage's skill only when entering that stage. Curated note lookups
+and writes follow /note's Haiku/Sonnet routing.
 
-`S` = `<repo>/.scratch/<slug>/`. A decision ticket is open unless `Status: resolved` or
-`out-of-scope`.
+## 1. Resolve context
 
-| Files say | Stage |
+- Repo: `git rev-parse --show-toplevel`.
+- Commands, gates and commit/PR rules: the repo's CLAUDE.md and
+  .claude/rules/.
+- Information directory: resolve `<information>` with `~/.local/bin/resolve-information "<checkout-root>"`. See `~/.claude/rules/knowledge-map.md` if no route resolves.
+- Feature: Title Case name and kebab-case slug, never a Jira key.
+- Planning directory S: `<information>/development_planning/<slug>/`. Follow the scope naming rules in `~/.claude/rules/knowledge-map.md`.
+
+Use explorer for the relevant vault lookup and saved-state discovery.
+Return paths, stage evidence, unresolved items and gaps, not full files.
+
+Without an argument, list unfinished planning scopes and `/dev` entries
+under Open in topic notes. One → resume it. Several → ask which.
+None → ask for the idea.
+
+### Development planning
+
+Create the scope directory only for confirmed big work. Small work uses the topic note.
+Resolve its location using `~/.claude/rules/knowledge-map.md`. Write directly to the vault;
+planning files are working records managed by this workflow and do not trigger /note.
+
+## 2. Determine the stage
+
+When build tickets exist, refresh their PR state once per invocation
+using §8.1, then apply the complete table below.
+
+First matching row wins:
+
+| Saved state | Stage |
 |---|---|
-| Nothing exists for this feature | **New** (§3) |
-| Topic note `## Open` has `/dev … small` bullet | **Small**, resume where the bullet says (§4) |
-| `S/issues/` has an open ticket, or `S/map.md` `## Not yet specified` is non-empty | **Plan** (§5) |
-| Map done, no `S/spec.md` | **Spec** (§6) |
-| `spec.md` has `Status: draft` | **Approve** (§6) |
-| `spec.md` `Status: approved`, no `S/tickets.md` | **Tickets** (§7) |
-| `tickets.md` has a ticket not `done` | **Build** (§8) |
-| Every ticket `done` (after the PR refresh in §8) | **Done** (§9) |
+| Active `/dev <Feature>: small` Open entry | Small (§4) |
+| Completed small effort, no active Open entry | Done (§9) |
+| Map has `Status: charting` | Plan: finish charting (§3) |
+| No saved records for this feature | New (§3) |
+| Open decision ticket or non-empty map Not yet specified | Plan (§5) |
+| Planning complete; spec absent or `Status: needs-update` | Spec (§6) |
+| Spec has `Status: draft` | Finish/review draft and request approval (§6) |
+| Spec approved; tickets absent, draft or for an older spec revision | Tickets (§7) |
+| Current ticket set ready; any ticket not done | Build (§8) |
+| Planning complete, current spec approved, current tickets ready and all done, no pending maintenance | Done (§9) |
 
-Say the stage in one line before acting ("Plan — 3 open tickets, taking *<name>*").
+A decision ticket is open unless its status is `resolved` or `out-of-scope`.
 
-## 3. New effort
+Do not infer approval from the existence of tickets. Conflicting or
+incomplete records require recovery from the saved evidence before
+advancing; never silently restart the effort or reset ticket statuses.
 
-1. Read `~/.claude/skills/wayfinder/SKILL.md` and follow **Chart the map** steps 1–2 only: name
-   the destination, then map the frontier breadth-first. (Wayfinder can't be invoked via the
-   Skill tool; read and follow it.)
-2. **Propose a size** from that outcome; the user confirms or overrides:
-   - **small** — no fog, ~1–2 files, fits this session → §4.
-   - **big** — anything else → continue wayfinder **Chart the map** steps 3–6 using the tracker
-     (§10), record the effort via §11 (`## Open`: `/dev <Feature>: plan — map charted`), then
-     stop. Charting is one session's work.
+For older files without revision/readiness headers, verify the existing
+approval and completeness evidence once before adding those headers.
 
-Ask it in the user's question format, e.g. "no fog, change is `orders/services.py` + its test →
-**small**."
+Say the stage in one line before acting.
 
-## 4. Small path (same session, straight through)
+## 3. New effort and initial charting
 
-Records: **one vault topic note only** (§11). No `.scratch/` files.
+Start from the user's goal, existing vault knowledge and a bounded
+explorer check where needed to establish scope.
 
-1. Record via §11: decisions + why; `## Open` bullet `/dev <Feature>: small — implementing`.
-2. Invoke `dev-build` with the agreed outcome as the ticket (no `tickets.md`): it records the
-   fixed point, implements test-first via `implementer`, runs `dev-review`, fixes, commits.
-3. Record via §11: the outcome moves from `## Open` into `## Decisions`/`## Findings`, linking
-   the commit (`<repo>@<sha>`) or the PR URL. Report the commit/PR and note path.
+Propose:
 
-## 5. Plan stage (big) — one decision ticket per session
+- small: no unresolved design question, roughly 1–2 files, fits this session;
+- big: anything else.
 
-1. Read `~/.claude/skills/wayfinder/SKILL.md`; follow **Work through the map** with the tracker
-   (§10). The map's `## Notes` already points wayfinder at it.
-2. Resolve **one** ticket (research tickets excepted, as wayfinder allows). Record the answer,
-   update the map, graduate fog. Record the decision + why via §11.
-3. If no open tickets remain and `## Not yet specified` is empty → the map is done; continue to
-   §6 if budget allows, else stop.
-4. Otherwise stop and hand over (§12).
+The user confirms or overrides the size. Do not load wayfinder merely
+to classify a known small change.
 
-## 6. Spec stage (big)
+Small → §4.
 
-1. Read `~/.claude/skills/to-spec/SKILL.md` and follow it, with these overrides:
-   - Source = the map + the decision tickets it links (zoom as needed); no interview.
-   - Publish to `<repo>/.scratch/<slug>/spec.md`. Header:
-     ```
-     Status: draft
-     Decisions: map.md
-     ```
-   - State **what** gets built. Decision rationale stays in the decision tickets (`issues/`);
-     link them, don't copy them.
-2. Record via §11: `## Links` gets the spec path; `## Open` → `spec draft, awaiting approval`.
-3. **Ask the user to approve the spec.** Approved → `Status: approved`, continue to §7. Changes
-   requested → edit, ask again. Never split tickets from an unapproved spec.
+Big:
 
-## 7. Tickets stage (big)
+1. Establish the vault planning directory.
+2. Before long work, save the accepted goal and confirmed size in map.md,
+   with `Status: charting` and the next charting step.
+3. Read ~/.claude/skills/wayfinder/SKILL.md and follow Chart the map
+   steps 1–6 with the tracker in §10.
+4. Preserve the checkpoint while charting. On resume, continue from it
+   without repeating the size approval.
+5. When charting is complete, set `Status: charted`, save the map and
+   decision tickets, and capture:
+   `/dev <Feature>: plan — map charted`.
+6. Stop with §12.
 
-1. Invoke `dev-tickets` with the spec path. It quizzes the user on the breakdown, then writes
-   `<repo>/.scratch/<slug>/tickets.md` — every ticket with `Status: open`, `Blocked by:`, and
-   acceptance criteria; header links back to `spec.md`.
-2. Record via §11: `## Open` → `tickets ready, N open`.
-3. Stop and hand over (§12). Building starts in a fresh session.
+## 4. Small path
 
-## 8. Build stage (big) — one ticket per session
+Use one vault topic note. No feature planning files.
 
-1. Refresh PR tickets: for each `Status: review` ticket, `gh pr view <PR url> --json state` —
-   `MERGED` → set `Status: done`; still open → it stays `review`. A ticket with `**Stacked on:**`
-   whose parent just merged → `gh pr edit <its PR url> --base <repo base>`, drop its
-   `Stacked on:` line; if the parent was squash-merged, `git merge origin/<base>` into the stacked
-   branch and push (never rebase) so the parent's commits leave its diff.
-2. Pick the **frontier**: first ticket in `tickets.md` that is `open` with every `Blocked by:`
-   ticket `done` — or **stackable**: every blocker `done` except exactly one in `review`, in the
-   **same repo**. Decide this yourself; don't ask. Stackable → stack on that blocker's PR and say
-   so in the stage line. Two+ blockers in review, a review blocker in another repo, or a blocker
-   still `open`/`claimed` → it waits. None takeable → stop and say which tickets or PRs block.
-3. Set it `Status: claimed`; if stacking, add `**Stacked on:** PR #<n> (\`<blocker branch>\`)`. Save.
-4. Invoke `dev-build <slug> <ticket title>`. It implements via `implementer` (test-first per
-   `dev-tdd`), runs `dev-review` as a mandatory gate, loops fixes, runs the repo's full
-   gate, and commits — directly (`Status: done`) or through a branch + PR (`Status: review`), as
-   the repo's rules decide.
-5. Record via §11: `## Open` → `N of M tickets done`, plus any decision the build settled.
-6. Stop and hand over (§12). Never take a second ticket in the same session.
+On resume, inspect the saved checkpoint before invoking dev-build.
 
-Why fresh sessions and not subagents: the orchestrator writes a subagent's brief from its own
-context, so stale or abandoned details leak in. A fresh session reads only the files.
+If the checkpoint is `small — review`:
+
+- PR OPEN: report the waiting state; do not rebuild completed work.
+  Resume implementation only for an actual requested change.
+- PR MERGED: record completion and remove the Open entry.
+- PR CLOSED without merge: record the blocker and determine the next
+  action; do not mark it done.
+
+Otherwise:
+
+1. Preserve the agreed outcome, decisions and reasons, and:
+   `/dev <Feature>: small — implementing`.
+   Include branch/worktree, fixed point when established, verification
+   state, next step and blocker as needed for recovery.
+
+2. Invoke dev-build with the agreed outcome as the ticket and the saved
+   checkpoint. Explicitly keep the small-path records in the topic note;
+   do not create feature planning files.
+
+3. dev-build implements test-first through implementer, runs mandatory
+   dev-review, fixes findings, runs the required gates, and commits or
+   opens a PR according to repo rules. It returns checkpoint/note changes
+   to /dev for §11.
+
+4. Direct completion → move the outcome into Decisions/Findings, identify
+   `/dev <Feature>` as complete, link `<repo>@<sha>`, and remove Open.
+
+5. Open PR → retain `small — review`, its PR and next step. Interrupted
+   work → retain the actual checkpoint and blocker.
+
+Report the result and note path, then stop.
+
+## 5. Plan stage
+
+Read wayfinder and follow Work through the map with §10.
+
+Resolve at most one decision ticket per session. Research exceptions
+apply only as wayfinder permits.
+
+Update the decision ticket, map and graduated fog as work proceeds.
+Collect the decision, one-line reason and source for §11.
+
+If a decision materially changes an existing spec's scope or acceptance
+criteria, immediately mark that spec `Status: needs-update` and its
+ticket set `Status: draft`. Persist this before any handoff. Citation or
+explanation changes alone do not invalidate approval.
+
+When no decision ticket remains open and Not yet specified is empty,
+re-evaluate the stage. Continue to Spec if it is next and budget permits;
+otherwise checkpoint and stop. Do not start a build ticket in this session.
+
+## 6. Spec stage
+
+Read ~/.claude/skills/to-spec/SKILL.md with these overrides:
+
+- Source: map and linked decision tickets, zooming only as needed.
+- No new interview.
+- Destination: S/spec.md.
+- Header:
+
+  Status: draft
+  Revision: <integer>
+  Decisions: map.md
+
+Describe what gets built. Keep rationale in decision tickets and link it.
+
+For a material revision, increment Revision, preserve relevant history,
+and leave approval pending. Finish an incomplete draft before asking
+the user to approve it.
+
+Capture the spec link and:
+`/dev <Feature>: spec draft, awaiting approval`.
+
+Ask the user to approve the complete spec.
+
+- Approved → save `Status: approved`, then §7.
+- Changes requested → revise and ask again.
+
+Never create or reconcile build tickets against an unapproved spec.
+
+## 7. Tickets stage
+
+Invoke dev-tickets with the approved spec path. Keep its user review of
+the breakdown.
+
+S/tickets.md records:
+
+- Link to spec.md.
+- `Spec revision: <approved revision>`.
+- File-level `Status: draft` while preparing/reconciling.
+- `Status: ready` only when the breakdown review is complete.
+
+Each new ticket has an ID/title, `Status: open`, `Blocked by:` and
+acceptance criteria.
+
+When reconciling existing tickets, preserve their IDs, statuses,
+branch/worktree checkpoints and PR links. Update affected work or add
+remediation tickets; do not recreate all tickets as open.
+
+Capture `tickets ready, N open`, then stop. Building starts in a fresh
+session.
+
+## 8. Build stage
+
+### 8.1 Refresh PR state
+
+Once per invocation, gather current state for review tickets:
+
+`gh pr view <PR url> --json state`
+
+- MERGED → mark done.
+- OPEN → retain review.
+- CLOSED without merge → retain review with an explicit blocker.
+
+If a stacked parent merged, record pending branch/base maintenance for
+the child. Do not modify several child branches during this refresh.
+
+Save the observed state, then return to the full §2 resolver. All tickets
+being done does not bypass planning, current-spec approval or ticket
+readiness.
+
+### 8.2 Resume or select one ticket
+
+First consider existing claimed work.
+
+Record and inspect owner/session, branch/worktree and checkpoint.
+An inactive prior claim for this effort can be resumed by the intended
+fresh session; update its owner. Do not take over another active worker's
+claim. If ownership is unclear, resolve that before editing its work.
+
+Multiple claimed tickets require identifying the intended one; do not
+claim an additional ticket to avoid the ambiguity.
+
+If there is no claimed work to resume:
+
+1. Select a review ticket requiring pending stack maintenance, if any.
+2. Otherwise select the first open ticket whose blockers are all done.
+3. It may instead be stackable when exactly one blocker is an OPEN,
+   unblocked review PR in the same repo and all other blockers are done.
+
+Two or more review blockers, a cross-repo review blocker, an open/claimed
+blocker, a closed unmerged PR, or unresolved stack maintenance prevents
+stacking on that blocker.
+
+Choose an eligible ticket yourself; do not ask the user to choose the
+frontier. If none is eligible, report the blocking tickets/PRs and stop.
+
+Before implementation, set the selected open ticket to claimed. Record
+owner, branch/worktree and next step. When stacking, add:
+
+`Stacked on: PR #<n> (<blocker branch>)`
+
+Say that it is stacked in the stage line.
+
+### 8.3 Perform the selected work
+
+For a normal build or resumed claim:
+
+Invoke `dev-build <slug> <ticket title>` with the saved checkpoint.
+
+It uses implementer, dev-tdd, mandatory dev-review, the repair loop,
+the required repo gate, and the repo's commit/PR rules.
+
+Inspect and continue existing work instead of recreating it. Reuse prior
+verification only when the relevant code/environment are unchanged and
+the applicable gate permits reuse. Main reviews the agent's evidence;
+it does not repeat the agent's execution.
+
+Do not commit with failing gates. Record:
+
+- done for direct completed work;
+- review with the PR URL for an open PR.
+
+For selected stack maintenance:
+
+Delegate branch changes to implementer. Fetch the current base; when a
+squash-merged parent requires integration, merge the base into the child
+branch rather than rebasing it.
+
+Apply the required review and verification gates to changed code before
+finalizing the update. Push only under existing repo/session authorization.
+
+Retarget the child PR to the repo base as required:
+
+`gh pr edit <child PR url> --base <repo base>`
+
+Remove Stacked on only after the required branch, push and PR-base changes
+succeed. Otherwise preserve the pending action and blocker.
+
+Stack maintenance consumes this session's one build-ticket slot.
+
+### 8.4 Checkpoint and stop
+
+Save ticket state, owner, branch/worktree, verification outcome, next
+step and blockers. At a normal handoff, mark the claim available for the
+next session while preserving its claimed status and checkpoint.
+
+Capture material decisions and `N of M tickets done` through §11.
+Then §12.
+
+Never implement or maintain a second build ticket in this session.
 
 ## 9. Done
 
-1. Record via §11: drop the `## Open` bullet; outcome under `## Decisions`/`## Findings`,
-   linking the commits / PRs.
-2. Report: feature, commits, note path. Nothing more.
+Capture the completed outcome with commit/PR links and remove the
+feature's Open entry.
 
-## 10. Tracker (wayfinding operations)
+If the note already accurately records completion, leave it unchanged.
 
-Wayfinder's tracker is Matt's local markdown tracker (wayfinder's default):
-`~/.agents/skills/setup-matt-pocock-skills/issue-tracker-local.md`. Read it there; its layout is
-not restated here. When charting, write this line into the map's `## Notes`:
+Report the feature, commits/PRs and note path.
+
+## 10. Tracker
+
+When using wayfinder, read:
+
+~/.agents/skills/setup-matt-pocock-skills/issue-tracker-local.md
+
+Put this in the map's Notes:
+
 `Tracker: local markdown (issue-tracker-local.md) + /dev §10 overrides.`
 
-Overrides:
+Follow its layout with these overrides:
 
-- **Build tickets** (after the spec) go in one `.scratch/<slug>/tickets.md` (`dev-tickets`), not
-  one file per ticket.
-- **Research**: findings go in `.scratch/<slug>/research/<name>.md`, linked from the ticket's
-  `## Answer` — no `research/<name>` branch.
-- **Local-only**: `.scratch/` is never committed, never `git add -f`'d.
+- Build tickets live together in S/tickets.md.
+- Research lives in S/research/<name>.md and is linked from the decision
+  ticket's Answer. Do not create a research branch.
+- Preserve the charting checkpoint required by §3.
+- Map, specs, research and tickets live in the vault planning directory. Their Git history belongs to the vault.
 
-## 11. Vault topic note (via `note`)
+## 11. Vault checkpoints
 
-Invoke the `note` skill (Skill tool) for every vault write; it owns the vault, the note rules and
-the vault commit. Pass what to record:
+Invoke /note capture with one compact batch containing:
 
-- each decision + one-line why, with its source (decision ticket path, commit, PR);
-- the `## Open` stage line `/dev <Feature>: <stage state>`;
-- links: `<repo>/.scratch/<slug>/` (map, spec, tickets), commits / PRs.
+- Subject and target note when known.
+- Established decisions and one-line reasons.
+- Material new findings, with sources and environment labels.
+- Exact `/dev <Feature>: <state>` Open entry.
+- Next step, blocker, branch/worktree and PR where relevant.
+- Planning, commit and PR links.
 
-The vault holds decisions + why; `.scratch/` holds the detail; the repo holds code. No fact
-stored twice.
+Main Opus owns judgments. /note's Sonnet writer applies the batch.
 
-## 12. Session hand-over
+Nested stage skills return changes to /dev instead of independently
+invoking /note for the same checkpoint.
 
-At every stop: everything is already in files (`.scratch/` saved, vault committed by `note`). Hand over per
-the global **Fresh sessions** rule; the next-session command is always:
+Flush once before a session boundary, approval pause or handoff, and
+before long work when needed for recovery. Do not invoke the writer for
+unchanged facts or after every lookup.
 
-```
-/clear
-/dev <Feature>
-```
+Working planning updates happen directly as needed. Curated notes keep
+decisions and reasons; the planning directory keeps detailed evidence. Link rather than
+duplicate that detail.
 
-## Never
+A failed sync must be reported with the local recovery state. Never
+claim a note was committed or backed up when that step failed.
 
-- Start a stage before the previous one is done, or split tickets from an unapproved spec.
-- Resolve more than one decision ticket (research excepted) or build more than one ticket per
-  session.
-- Edit source code from this session — `implementer` does it.
-- Skip `dev-review`, or commit on red.
-- Keep state only in the transcript.
+## 12. Handoff
+
+Ensure the work needed for recovery is saved before presenting a fresh
+session as ready. If saving is blocked, report what remains unsaved.
+A failed push may still leave a usable local commit; say so accurately.
+
+Hand over in the shape of the global Fresh sessions rule (`~/.claude/CLAUDE.md`).
+Its next-session command is `/dev <Feature>`.
+
+Never skip approval or review gates, commit on red, hide state only in
+the transcript, or continue to a second decision/build ticket.

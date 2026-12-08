@@ -12,10 +12,13 @@ from datetime import datetime
 from pathlib import Path
 
 
-DB_PATH = "/Users/jtf01644/.codex/state_5.sqlite"
-# shortcut: "running" is a heuristic (child touched in the last N seconds); Codex exposes no real
-# run state for children, upgrade if the snapshot gains a subagent field.
+DB_PATH = os.path.expanduser("~/.codex/state_5.sqlite")
+# shortcut: without hook markers, "running" is a guess (child touched in the last N seconds); with the
+# SubagentStart/Stop hook (codex-subagent-hook.py) the marker dir is the truth. A crashed Codex leaves
+# stale markers, so they expire after MARKER_MAX_AGE_S; upgrade if the snapshot gains a subagent field.
 SUBAGENT_WINDOW_S = 30
+MARKER_DIR = os.path.expanduser("~/.codex/statusline-agents")
+MARKER_MAX_AGE_S = 6 * 3600
 URI = "ui://claude-style-statusline/footer"
 TOOL = {
     "name": "statusline",
@@ -86,21 +89,57 @@ MAX_AGENT_ROWS = 5
 TASK_MAX = 50
 
 
-def running_subagents(thread_id, now):
-    """Recently active open children of this thread as dicts (SUBAGENT_COLS), oldest first; [] on any failure."""
+def kid_rows(from_where, params):
+    """Thread rows as dicts (SUBAGENT_COLS), oldest first; `from_where` must alias threads as t. [] on any failure."""
     try:
         with closing(sqlite3.connect(f"{Path(DB_PATH).as_uri()}?mode=ro", uri=True, timeout=0.2)) as db:
             rows = db.execute(
                 "select t.agent_nickname, t.agent_role, t.title, t.first_user_message, t.created_at_ms, "
-                "t.tokens_used, t.id, t.model, t.reasoning_effort from thread_spawn_edges e "
-                "join threads t on t.id = e.child_thread_id "
-                "where e.parent_thread_id = ? and e.status = 'open' and t.updated_at_ms >= ? "
-                "order by t.created_at_ms, t.id",
-                (thread_id, int((now - SUBAGENT_WINDOW_S) * 1000)),
+                f"t.tokens_used, t.id, t.model, t.reasoning_effort {from_where} order by t.created_at_ms, t.id",
+                params,
             ).fetchall()
     except Exception:
         return []
     return [dict(zip(SUBAGENT_COLS, r)) for r in rows]
+
+
+def marker_agents(thread_id, now):
+    """Subagents the SubagentStart/Stop hook says are running for this thread; None when the marker dir is absent."""
+    if not os.path.isdir(MARKER_DIR):
+        return None
+    marks = []
+    for name in os.listdir(MARKER_DIR):
+        try:
+            with open(os.path.join(MARKER_DIR, name)) as f:
+                m = json.load(f)
+            started = m["started_at"]
+            if m["session_id"] == thread_id and now * 1000 - started <= MARKER_MAX_AGE_S * 1000:
+                marks.append(m)
+        except Exception:
+            continue
+    marks.sort(key=lambda m: (m["started_at"], m.get("agent_id") or ""))
+    # a child's rollout file is named rollout-<time>-<thread uuid>.jsonl, so it can name the thread when agent_id doesn't
+    ids = {}
+    for m in marks:
+        ids[m.get("agent_id")] = m
+        ids[Path(m.get("rollout_path") or "").stem[-36:]] = m
+    found = {k["id"]: k for k in kid_rows(f"from threads t where t.id in ({','.join('?' * len(ids))})", tuple(ids))}
+    kids = []
+    for m in marks:
+        row_ = found.get(m.get("agent_id")) or found.get(Path(m.get("rollout_path") or "").stem[-36:])
+        kids.append(row_ or dict(zip(SUBAGENT_COLS, (None, m.get("agent_type"), None, None, m["started_at"], 0, m.get("agent_id"), m.get("model"), None))))
+    return kids
+
+
+def running_subagents(thread_id, now):
+    """Running children of this thread (SUBAGENT_COLS dicts), oldest first; [] on any failure."""
+    if (kids := marker_agents(thread_id, now)) is not None:
+        return kids
+    return kid_rows(
+        "from thread_spawn_edges e join threads t on t.id = e.child_thread_id "
+        "where e.parent_thread_id = ? and e.status = 'open' and t.updated_at_ms >= ?",
+        (thread_id, int((now - SUBAGENT_WINDOW_S) * 1000)),
+    )
 
 
 def subagent_segment(kids):
@@ -287,7 +326,7 @@ def self_test():
         }]},
         "thread": {
             "model": {"display_name": "gpt-6.2-Astra", "reasoning_level": "medium", "service_tier": "fast"},
-            "workspace": {"cwd": "/Users/jtf01644/personal/mini-erp-project"},
+            "workspace": {"cwd": "/tmp/project"},
             "usage": {"context": {"used_tokens": 56000, "context_window_size": 258000, "used_percentage": 22}},
             "approval": {"policy": "on-request", "reviewer": "user"},
         },
@@ -320,8 +359,9 @@ def self_test():
     long = task_label("x" * 80, None)
     assert len(long) == 50 and long.endswith("…") and task_label("y" * 50, None) == "y" * 50
 
-    global DB_PATH
-    real_db, scratch = DB_PATH, tempfile.mkdtemp()
+    global DB_PATH, MARKER_DIR
+    real_db, real_marks, scratch = DB_PATH, MARKER_DIR, tempfile.mkdtemp()
+    MARKER_DIR = os.path.join(scratch, "no-agents")  # heuristic tests below run without a marker dir
     test_db = os.path.join(scratch, "statusline-selftest.sqlite")
     ms = now * 1000
 
@@ -379,8 +419,38 @@ def self_test():
         assert tree7["props"] == {"gap": 1, "wrap": "wrap"}
         DB_PATH = os.path.join(scratch, "missing.sqlite")
         assert "subagent" not in json.dumps(render({"thread": {"id": "P"}}, now))
+        DB_PATH = test_db
+        # marker-dir mode: only this session's fresh markers, DB names joined by agent_id or rollout uuid
+        child_uuid = "0198aaaa-bbbb-cccc-dddd-eeeeffff0001"
+        with closing(sqlite3.connect(test_db)) as db:
+            add(db, child_uuid, agent_nickname="Hopper", agent_role="worker", title="Joined by rollout", created_at_ms=ms - 8_000, tokens_used=5_000)
+            db.commit()
+        MARKER_DIR = os.path.join(scratch, "agents")
+        os.mkdir(MARKER_DIR)
+
+        def mark(agent_id, session="M", age_s=10, **extra):
+            m = {"agent_id": agent_id, "agent_type": "default", "model": "gpt-x", "session_id": session, "started_at": ms - age_s * 1000, **extra}
+            with open(os.path.join(MARKER_DIR, agent_id + ".json"), "w") as f:
+                json.dump(m, f)
+
+        mark("fresh", age_s=21)  # DB row "fresh" (Aristotle) matches by agent_id
+        mark("rolled", age_s=8, rollout_path=f"/x/rollout-2026-12-02T10-00-00-{child_uuid}.jsonl")
+        mark("nodb", age_s=5, agent_type="explorer", model="gpt-6.2-mini")
+        mark("old", age_s=MARKER_MAX_AGE_S + 60)
+        mark("elsewhere", session="Q")
+        with open(os.path.join(MARKER_DIR, "broken.json"), "w") as f:
+            f.write("{not json")
+        mk = flat(render({"thread": {"id": "M"}}, now))
+        assert "🤖 3 subagents" in mk and "old" not in mk.replace("Joined", "").replace("explorer", "") and "elsewhere" not in mk
+        assert "○ Aristotle (explorer, gpt-6.2-sol medium) Find the statusline config 21s · 102.8K" in mk
+        assert "○ Hopper (worker) Joined by rollout 8s · 5.0K" in mk
+        assert "○ nodb (explorer, gpt-6.2-mini) 5s · 0" in mk and "None" not in mk
+        # an empty marker dir means nothing is running, not "fall back to the guess"
+        for name in os.listdir(MARKER_DIR):
+            os.remove(os.path.join(MARKER_DIR, name))
+        assert "subagent" not in json.dumps(render({"thread": {"id": "P"}}, now))
     finally:
-        DB_PATH = real_db
+        DB_PATH, MARKER_DIR = real_db, real_marks
         shutil.rmtree(scratch, ignore_errors=True)
     print(sub)
     print(out)

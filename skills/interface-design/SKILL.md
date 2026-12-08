@@ -3,6 +3,8 @@ name: interface-design
 description: Craft-first interface design for dashboards, admin panels, SaaS apps, tools, settings pages, data interfaces, and interactive products. Use when designing, building, reviewing, auditing, or refining product UI where visual craft, layout hierarchy, tokens, states, visual direction, or design-system consistency matter. Not for marketing pages, landing pages, campaigns, or brand-only work.
 ---
 
+Resolve `<information>` using `~/.claude/rules/knowledge-map.md`. Store saved design decisions in `<information>/design_systems/<repo-name>.md`.
+
 # Interface Design
 
 Build product interfaces with the craft of a top design team — Linear, Vercel, Stripe, Apple. The difference between those and generic output is not talent. It is that every decision was *decided*, the hierarchy is unmistakable, and a hundred small details are correct at once. This skill is how you get there.
@@ -264,7 +266,7 @@ Be invisible. Don't announce modes or narrate process. Never say "I'm in ESTABLI
 ## Execution discipline
 Use this skill as a working discipline, not just advice. When editing UI:
 
-1. Inspect the existing app, design tokens, component patterns, and `.interface-design/system.md` if present.
+1. Inspect the existing app, design tokens, component patterns, and `<information>/design_systems/<repo-name>.md` if present.
 2. Make the domain exploration concrete before choosing layout, color, type, density, and navigation.
 3. For greenfield screens, major redesigns, or vague direction, consider a visual reference pass *if an image-generation tool is available* (skip otherwise — it's a companion, never the deliverable). Four modes: **direction board** (2–3 abstract mood/material/color explorations before code — no real UI), **UI reference** (medium-fidelity composition for a chosen direction), **paintover** (a stronger version of an existing screenshot), **raster asset** (empty-state art, textures — never icons/logos/charts). Always reject generic SaaS, illegible text, off-domain palettes; extract palette/density/proportions/signature, then build it in real code and verify in the browser.
 4. Patch the implementation, then run the relevant build/typecheck/tests when available.
@@ -285,7 +287,7 @@ Direction:  [approach connecting to the above]
 Then ask: "Does that direction feel right?" If an inline render tool is available, render a live specimen of the direction in the same message — show the palette, type, and signature, don't just name them.
 
 ## Build flow
-- **If `.interface-design/system.md` exists:** read it and apply — decisions are made.
+- **If `<information>/design_systems/<repo-name>.md` exists:** read it and apply — decisions are made.
 - **If not:** explore domain (all four outputs) → propose (reference all four) → confirm when the direction is ambiguous or costly to change → build → run the checks below → offer to save.
 
 ## The checks (before showing)
@@ -300,7 +302,7 @@ Run these against your output; if any fails, iterate before presenting.
 
 # After Completing a Task
 
-Always offer to save: "Want me to save these patterns for future sessions?" If yes, write to `.interface-design/system.md`:
+Always offer to save: "Want me to save these patterns for future sessions?" If yes, write to `<information>/design_systems/<repo-name>.md`:
 
 - Direction and feel
 - Depth strategy (borders/shadows/layered) and spacing base unit
@@ -317,4 +319,4 @@ Always offer to save: "Want me to save these patterns for future sessions?" If y
 - `/interface-design:design-review` — strict craft + hierarchy review of a build, with an approval bar; renders before/after when possible
 - `/interface-design:design-deslop` — fast, diff-scoped pass that strips visual slop from a branch
 
-If a user asks for design status, audit, or pattern extraction in natural language: read `.interface-design/system.md` and summarize it, check UI files against it for drift, or scan for repeated spacing/radius/color/component values and propose a system.md — perform the equivalent inline.
+If a user asks for design status, audit, or pattern extraction in natural language: read `<information>/design_systems/<repo-name>.md` and summarize it, check UI files against it for drift, or scan for repeated spacing/radius/color/component values and propose a system.md — perform the equivalent inline.

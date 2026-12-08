@@ -1,3 +1,5 @@
+> Historical design record. For current paths, resolve `<information>` using `~/.claude/rules/knowledge-map.md`.
+
 # /dev — design decisions
 
 Status: built (2026-11-28). Not yet run on a real feature.

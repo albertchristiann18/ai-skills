@@ -13,6 +13,8 @@ All three axes run as **parallel sub-agents** so they don't pollute each other's
 
 ## Process
 
+Resolve `<information>` and the planning scope using `~/.claude/rules/knowledge-map.md` before discovering or writing planning files.
+
 ### 1. Pin the fixed point
 
 Use the fixed point the caller passed — a commit SHA, branch name, tag, `main`, `HEAD~5`, etc. If none was passed, ask for it.
@@ -25,9 +27,9 @@ Before going further, confirm the fixed point resolves (`git rev-parse <fixed-po
 
 Look for the originating spec, in this order:
 
-1. What the caller passed — `dev-build` passes the ticket text and `.scratch/<slug>/spec.md`.
+1. What the caller passed — `dev-build` passes the ticket text and `<information>/development_planning/<slug>/spec.md`.
 2. A path the user passed as an argument.
-3. A spec under `.scratch/` matching the branch name or feature.
+3. A spec under `<information>/development_planning/<scope>/` matching the branch name or feature.
 4. If nothing is found, ask the user where the spec is. If they say there isn't one, the **Spec** sub-agent will skip and report "no spec available".
 
 ### 3. Identify the standards sources

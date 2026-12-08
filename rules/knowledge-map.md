@@ -11,6 +11,7 @@ Each kind of information has exactly one home. Never keep a second copy; link to
 | Topic knowledge: decisions, findings, in-progress state | notes in `<information>/` via `note` |
 | Planning artifacts | `<information>/development_planning/<scope>/` |
 | Graphify artifacts | `<information>/graphify-out/<repo-name>/` |
+| Saved UI design decisions (`interface-design`) | `<information>/design_systems/<repo-name>.md` |
 | Personal reporting/commit style | `~/.claude/CLAUDE.md` |
 
 `<information>` = the path printed by `~/.local/bin/resolve-information "<checkout-root>"` (outer workspace root for cross-repo work). Fails → report and ask. Before planning or graphify work, or when resolution fails, read `~/personal/ai-skills/references/information-dir.md`.

@@ -10,7 +10,7 @@ main session; you do NOT write code yourself — you delegate to `implementer`.
 
 **Input**, one of:
 
-- **Big path**: `<slug> <ticket title>` — the ticket in `<repo>/.scratch/<slug>/tickets.md`,
+- **Big path**: `<slug> <ticket title>` — the ticket in `<information>/development_planning/<slug>/tickets.md`,
   already `Status: claimed` by /dev.
 - **Small path**: the outcome /dev agreed with the user, passed inline as the ticket. No
   `tickets.md`; skip every step that reads or writes it.
@@ -18,6 +18,8 @@ main session; you do NOT write code yourself — you delegate to `implementer`.
 **One ticket targets exactly one repo.** In a workspace of nested repos, the ticket's `**Repo:**`
 line names which; that sub-repo is the *target repo* below. Otherwise the target repo is the repo
 itself. Never touch two repos in one invocation.
+
+Resolve `<information>` and the planning scope using `~/.claude/rules/knowledge-map.md` before discovering or writing planning files.
 
 ## 1. Prepare
 
@@ -28,7 +30,7 @@ itself. Never touch two repos in one invocation.
   (\`<branch>\`)` may have that one blocker in `review` — **stacked**: below, `<base>` is that
   branch (cut from `origin/<branch>`, `gh pr create --base <branch>`, body starts
   `Stacked on #<n>`). Ticket not found → stop.
-- Read `<repo>/.scratch/<slug>/spec.md` — especially any **contract** (endpoint +
+- Read `<information>/development_planning/<slug>/spec.md` — especially any **contract** (endpoint +
   request/response shape) the implementer must honour verbatim, and its Testing Decisions (the
   agreed seams).
 - Read the target repo's domain doc (`CONTEXT.md`, or via `CONTEXT-MAP.md`) plus any ADRs the
@@ -95,8 +97,8 @@ all three reports, and ask the user how to proceed.
 
 Only when the review is clean:
 
-1. Run the target repo's full gate (from its `CLAUDE.md` / rules), with the tool's directory
-   flag — never `cd` in. Red → stop. Never commit on red.
+1. Have `explorer` (Haiku) run the target repo's full gate (from its `CLAUDE.md` / rules), with
+   the tool's directory flag — never `cd` in. Red → output back to `implementer`. Never commit on red.
 2. Commit inside the target repo, message naming the ticket title, following the repo's commit
    rules and the global commit-message rules.
 3. Integrate, per the mode from step 1:
@@ -104,7 +106,7 @@ Only when the review is clean:
      base, body = the three `dev-review` reports. Never merge it. Big path: set the ticket
      `Status: review` and add `**PR:** <url>` in `tickets.md`.
    - **Direct**: big path: set the ticket `Status: done` in `tickets.md`.
-4. `tickets.md` lives in `.scratch/` (local-only): update it on disk, never commit it. Do other
+4. `tickets.md` lives in the vault planning directory. Update it there; any Git history for it belongs to the vault. Do other
    post-commit steps (gitlink bump, product tracker) **only if the repo's rules ask for them**.
 5. Present: the three `dev-review` reports, files changed, commit SHA(s), PR URL (PR mode).
    PR mode: the user reviews and merges.
