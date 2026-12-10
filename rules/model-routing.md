@@ -3,13 +3,14 @@ Each kind of work runs on a fixed model. The main session (Opus) plans and orche
 | Work | Model | How |
 |---|---|---|
 | Planning, design, decisions, review of results | Opus 5.5 | main session itself |
-| Exploration: file search, reading code, grepping, tracing, gathering context — incl. Jira, Slack, Confluence, vault and web sweeps | Haiku | `explorer` subagent |
+| Exploration: file search, reading code, grepping, tracing, gathering context — incl. vault sweeps | Haiku | `explorer` subagent |
+| Lookups in connected services: Jira, Confluence, Slack, Metabase, Datadog, BigQuery, Figma, web, library docs | Haiku | `lookup` subagent |
 | Implementation: any source-code create/edit/delete, incl. one-line fixes and writing tests | Sonnet 5.5 | `implementer` subagent |
 | Running tests, builds, lint and coverage gates; reporting the output | Haiku | `explorer` subagent |
 | Code review (judging a diff) | Sonnet 5.5, medium effort | `reviewer` subagent, read-only; the context it needs is gathered first by `explorer`, and any test run goes to `explorer` |
 | Writing docs: vault notes, mistakes entries, specs, tickets | Sonnet 5.5 | `writer` subagent |
 
-No subagent runs on Opus; code review moved to Sonnet, medium effort (user decision 2026-12-10). Never spawn `general-purpose`: with no `model` it runs on the main session's model (Opus). Use the four agents above, whose model is fixed in their definition (user decision 2026-12-08). Enforced by `~/.claude/hooks/require-agent-model-tag.py`, which denies `general-purpose`, `claude` and untyped Agent calls.
+No subagent runs on Opus; code review moved to Sonnet, medium effort (user decision 2026-12-10). Never spawn `general-purpose`: with no `model` it runs on the main session's model (Opus). Use the five agents above, whose model is fixed in their definition (user decision 2026-12-08). Each agent has a short `tools` list; only `lookup` keeps every tool, because inherited tool definitions add ~39k tokens to every subagent call (measured 2026-12-10). Enforced by `~/.claude/hooks/require-agent-model-tag.py`, which denies `general-purpose`, `claude` and untyped Agent calls.
 
 ## Steps
 
