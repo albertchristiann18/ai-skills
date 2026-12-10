@@ -1,6 +1,6 @@
 ---
 name: dev
-description: Build a feature through planning, an approved spec, tickets, implementation and review. Resume from saved files and work on one decision or build ticket per session. Use when the user types /dev [feature].
+description: Build a feature through planning, an approved spec, tickets, implementation and review. Resume from saved files and work on one decision or build ticket per session. Use when the user invokes $dev [feature] in Codex or /dev [feature] in Claude Code.
 disable-model-invocation: true
 ---
 
@@ -382,7 +382,8 @@ session as ready. If saving is blocked, report what remains unsaved.
 A failed push may still leave a usable local commit; say so accurately.
 
 Hand over in the shape of the global Fresh sessions rule (`~/.claude/CLAUDE.md`).
-Its next-session command is `/dev <Feature>`.
+Give the next-session command as `$dev <Feature>` in Codex and
+`/dev <Feature>` in Claude Code.
 
 Never skip approval or review gates, commit on red, hide state only in
 the transcript, or continue to a second decision/build ticket.
