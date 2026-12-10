@@ -1,7 +1,8 @@
 ---
 name: reviewer
-description: Read-only code review on Opus. Use for judging a diff against standards, a spec, or security (e.g. dev-review axes). The only subagent allowed to run on Opus. Never edits, never runs tests; asks the caller for test output instead.
-model: opus
+description: Read-only code review on Sonnet (medium effort). Use for judging a diff against standards, a spec, or security (e.g. dev-review axes). Never edits, never runs tests; asks the caller for test output instead.
+model: sonnet
+effort: medium
 disallowedTools: Edit, Write, NotebookEdit
 ---
 

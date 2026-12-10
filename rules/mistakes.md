@@ -15,8 +15,8 @@ same turn: read and follow `~/personal/ai-skills/references/mistakes-process.md`
   main-Sonnet exception in rules/model-routing.md. Running tests and
   build verification use Haiku explorer. Ask the assigned agent
   for missing evidence instead of repeating its work. Review sub-agents
-  (e.g. dev-review axes) run as `reviewer` (Opus), the only Opus
-  subagent; their test runs go to explorer. Doc and note writes use
+  (e.g. dev-review axes) run as `reviewer` (Sonnet, medium effort);
+  their test runs go to explorer. Doc and note writes use
   `writer` (Sonnet). Never spawn general-purpose. No `[model]` tag in Agent descriptions
   (`rules/model-routing.md` step 6). Every explorer brief for code names
   the repo's graph directory and asks for graph-first lookup

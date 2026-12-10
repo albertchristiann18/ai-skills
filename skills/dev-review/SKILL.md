@@ -58,7 +58,7 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 
 ### 4. Spawn the three sub-agents in parallel
 
-Send a single message with three `Agent` tool calls. Use the `reviewer` subagent (Opus, read-only) for all three. First send one `explorer` (Haiku) call to gather the context bundle the axes need: callers and definitions of changed symbols, related tests, and the spec text. Paste the bundle into each prompt. Reviewers don't search. If a reviewer returns a `Needs context` list or needs a test or build run, send it to `explorer` and re-run only that axis with the result. Never spawn `general-purpose`.
+Send a single message with three `Agent` tool calls. Use the `reviewer` subagent (Sonnet, medium effort, read-only) for all three. First send one `explorer` (Haiku) call to gather the context bundle the axes need: callers and definitions of changed symbols, related tests, and the spec text. Paste the bundle into each prompt. Reviewers don't search. If a reviewer returns a `Needs context` list or needs a test or build run, send it to `explorer` and re-run only that axis with the result. Never spawn `general-purpose`.
 
 **Standards sub-agent prompt** — include:
 

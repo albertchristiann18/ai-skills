@@ -27,7 +27,7 @@ CATCH_ALL = {"", "general-purpose", "claude"}
 CATCH_ALL_REASON = (
     "General-purpose/catch-all agents are blocked: they inherit the main "
     "session's Opus model. Use `explorer` (Haiku) to read, search, or run "
-    "tests/builds; `implementer` (Sonnet) to change code; `reviewer` (Opus) "
+    "tests/builds; `implementer` (Sonnet) to change code; `reviewer` (Sonnet) "
     "for code review; `writer` (Sonnet) to write docs, notes or files (also "
     "for skills like graphify that ask for general-purpose to write files). "
     "See ~/.claude/rules/model-routing.md."
