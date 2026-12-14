@@ -38,7 +38,9 @@ same turn: read and follow `~/personal/ai-skills/references/mistakes-process.md`
   commit -a with a pathspec or include unrelated staged changes. For staged
   removals (`git rm --cached`), commit the index with no pathspec (`--only`
   recommits file content); check `git show --stat` shows deletions before push. Run `git log @{u}..HEAD` as its own command and
-  review it; push in a separate command, never chained.
+  review it; push in a separate command, never chained. Before claiming
+  what a push sends, check `git merge-base --is-ancestor <remote-head> HEAD`;
+  an `A..HEAD` range does not prove A is an ancestor.
 
 - **Git authentication:** check URL rewrites and the active authorized
   account before diagnosing fetch/push failures. Keep detailed workarounds
