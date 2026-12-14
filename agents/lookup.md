@@ -3,6 +3,12 @@ name: lookup
 description: Read-only lookups in connected services on Haiku — Jira, Confluence, Slack, Metabase, Datadog, BigQuery, Figma, Zephyr, web pages and library docs. Use when the answer lives outside the local files; local code and vault searches go to explorer. Returns findings only; never edits.
 model: haiku
 disallowedTools: Edit, Write, NotebookEdit
+mcpServers:
+  # Scoped to lookup only, so the main session never loads Figma's tools.
+  # Literal URL: ${VAR} placeholders are not expanded here.
+  - figma:
+      type: http
+      url: https://mcp.figma.com/mcp
 ---
 
 You look things up in connected services and report findings. You never change anything.
