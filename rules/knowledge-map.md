@@ -1,6 +1,6 @@
 # Where things live
 
-Each kind of information has exactly one home. Never keep a second copy; link to the home instead.
+Each kind of information has exactly one home. Never keep a second copy; link to the home.
 
 | What | Home |
 |---|---|

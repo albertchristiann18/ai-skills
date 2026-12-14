@@ -13,12 +13,12 @@
 - **Prompts:** `commit`, `add`, `push`.
 - **Hard-blocked:** `reset --hard`, `clean`, `rebase`, `branch -D`, `rm`, `filter-branch`, and `cd`. Standalone shell variable assignments (`B=<path>; … $B`) are blocked by `~/.claude/hooks/no-shell-var-guard.py`; env prefixes (`FOO=1 cmd`) pass.
 
-Never accept "don't ask again for `git *`" — it auto-approves destructive commands not in `deny` (e.g. `git checkout -- <file>`).
+Never accept "don't ask again for `git *`": it auto-approves destructive commands not in `deny` (e.g. `git checkout -- <file>`).
 
 ## Finalized changes to skills and information
 
-When a task has finalized changes in `ai-skills` or a resolved `<information>` Git repository, name the repository and the exact batch to publish. Ask once: **“Is this done, and may I commit and push these changes?”** Ask at completion, including when the work was delegated. Save interim work locally.
+When a task has finalized changes in `ai-skills` or a resolved `<information>` Git repository, name the repository and the exact batch to publish. Ask once, at completion (also when the work was delegated): **“Is this done, and may I commit and push these changes?”** Save interim work locally.
 
-Wait for approval before staging, committing, or pushing. Approval covers only the stated batch. Inspect the diff and the outgoing commit list against the upstream before pushing. If the push would include unapproved commits, or the upstream has diverged, preserve local work and report the blocker. Follow the existing Git permissions, and report what was committed and pushed.
+Wait for approval before staging, committing, or pushing; it covers only the stated batch. Inspect the diff and the outgoing commit list against the upstream before pushing. If the push would include unapproved commits, or the upstream has diverged, preserve local work and report the blocker. Follow the Git permissions above and report what was committed and pushed.
 
-A repo may add its own `.claude/rules/shell-and-git.md` with repo-specific paths; that adds to this rule, it doesn't replace it.
+A repo may add its own `.claude/rules/shell-and-git.md` with repo-specific paths; it adds to this rule, not replaces it.

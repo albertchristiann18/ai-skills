@@ -47,8 +47,8 @@ def main():
         print(json.dumps({"hookSpecificOutput": {
             "hookEventName": "UserPromptSubmit",
             "additionalContext": (
-                f"Context size: ~{size // 1000}k tokens (past the {THRESHOLD // 1000}k hand-over threshold in "
-                "~/.claude/CLAUDE.md). End this reply by offering to save the notes and give the hand-over "
+                f"Context size: ~{size // 1000}k tokens (past the {THRESHOLD // 1000}k hand-over threshold). "
+                "End this reply by offering to save the notes and give the hand-over (skill `session-handover`) "
                 "so the user can /clear."),
         }}))
     except Exception:
