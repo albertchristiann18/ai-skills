@@ -6,6 +6,7 @@ Each kind of information has exactly one home. Never keep a second copy; link to
 |---|---|
 | Behaviour rules for Claude, all repos | `~/personal/ai-skills/rules/*.md` (symlinked into `~/.claude/rules/`) |
 | Own procedures / workflows | `~/personal/ai-skills/skills/`; third-party skills stay untouched |
+| `lookup` agent (holds company MCP servers, so it is private) | `<information>/claude-agents/lookup.md`, symlinked into `~/.claude/agents/`; other agents stay in `~/personal/ai-skills/agents/` |
 | Mistakes + what to do instead | `rules/mistakes.md`; repo-specific → `<information>/Mistakes.md` |
 | Repo-specific conventions | that repo's `CLAUDE.md` / `.claude/rules/` |
 | Topic knowledge: decisions, findings, in-progress state | notes in `<information>/` via `note` |
