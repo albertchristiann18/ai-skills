@@ -11,7 +11,7 @@ Each kind of information has exactly one home. Never keep a second copy; link to
 | Repo-specific conventions | that repo's `CLAUDE.md` / `.claude/rules/` |
 | Topic knowledge: decisions, findings, in-progress state | notes in `<information>/` via `note` |
 | Anything Claude would "remember" | the vault, via `note`; auto-memory is off (`autoMemoryEnabled: false`), never write `~/.claude/projects/*/memory/` |
-| Personal reporting/commit style | `~/.claude/CLAUDE.md` |
+| Personal reporting/commit style, shared by Claude and Codex | `~/personal/ai-skills/rules/user-preferences.md`; tool-only details in `~/.claude/CLAUDE.md` / `~/.codex/AGENTS.md` |
 
 `<information>` = the path printed by `~/.local/bin/resolve-information "<checkout-root>"` (outer workspace root for cross-repo work). Fails → report and ask. Before planning, graphify or UI-design work, or when resolution fails, read `~/personal/ai-skills/references/information-dir.md` (it holds those homes).
 

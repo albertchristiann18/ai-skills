@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """PreToolUse hook: enforce the commit-message format on `git commit`.
 
-Global preference (~/.claude/CLAUDE.md, "Commit messages"): subject line, blank
+Global preference (~/personal/ai-skills/rules/user-preferences.md, "Commit messages"): subject line, blank
 line, then bullets only; never an AI attribution trailer. This hook emits a
 "deny" decision for a Bash `git commit` (also `git -C <path> commit`) when:
   1. the command text contains a `Co-Authored-By:` trailer or a "Generated with
