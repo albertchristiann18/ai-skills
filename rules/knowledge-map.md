@@ -18,18 +18,13 @@ Each kind of information has exactly one home. Never keep a second copy; link to
 
 `<information>` = the path printed by `~/.local/bin/resolve-information "<checkout-root>"` (outer workspace root for cross-repo work). Fails → report and ask. Before planning or graphify work, or when resolution fails, read `~/personal/ai-skills/references/information-dir.md`.
 
-## Vault first
+## Reading
 
-1. **Before any lookup** ("how does X work", "where is X", "what was decided") search the vault before code, web or MCP.
-2. **Where**: `<information>` for the active checkout.
-3. **How**: `grep -ril "<keyword>" <information> --include='*.md' --exclude-dir=graphify-out`, then read up to 2 matching notes. No hit → `Index.md` and the matching hub. Wider → `explorer`.
-4. **Hit** → use it and cite the note. Check it against the code before it drives a change; stale → fix the note.
-5. **Code questions** → query the repo's graph in `<information>/graphify-out/` before reading source, even when the file is known (user decision 2026-12-07). Applies to every explorer too.
-6. **Miss or partial** → read the source, then write it back via `note` in the same turn, incl. the flow as `## Flow`.
+Every lookup ("how does X work", "where is X", "what was decided") starts with `explorer`, before any web or MCP lookup. Explorer reads the vault first, then the repo's graph, then source (`agents/explorer.md`).
 
 ## Rules
 
-- **Save on your own, in any repo**: anything decided, confirmed or found goes to its vault note in the same turn.
+- **Save on your own, in any repo**: anything decided, confirmed or found goes to its vault note in the same turn. A gap explorer reports → write it back via `note`, incl. the flow as `## Flow`.
 - **Code wins on what, the note wins on why.** Disagreement on behaviour → fix the note via `note` and tell the user in one line.
-- **After a code change**: `grep -ril` the vault for the changed component's names; update stale `## Flow` or findings in the same turn.
+- **After a code change**: have `explorer` find the notes naming the changed components; update stale `## Flow` or findings in the same turn.
 - **Company data never enters ai-skills** (public repo): no hosts, repos, services, tables, tickets, people, secrets or PII. Local vault paths are fine.

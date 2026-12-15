@@ -7,4 +7,3 @@ Applies to every review, audit, scan or security sweep, and any sub-agent runnin
 - Same for customer PII (NIK, phone, email, name, account/loan numbers): cite location and kind only.
 - A hunk containing a secret → replace the value with `<REDACTED>` before quoting.
 - Scanner output (gitleaks, trufflehog, audit tools) → summarize; never paste raw matches.
-- Don't print env vars, `.env` contents, or credential files to find out what they hold.

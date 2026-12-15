@@ -5,9 +5,10 @@
 - Write repo paths literally, never via shell variables (`git -C $R …`): auto-approval can't resolve them. Standalone assignments (`B=<path>; …`) are hook-blocked; env prefixes (`FOO=1 cmd`) pass.
 - Hard-blocked git: `reset --hard`, `clean`, `rebase`, `branch -D`, `rm`, `filter-branch`. `commit`, `add`, `push` prompt; read-only git is auto-approved.
 - Never accept "don't ask again for `git *`": it auto-approves destructive commands like `git checkout -- <file>`.
+- Before any push: run `git log @{u}..HEAD` alone and review it, check `git merge-base --is-ancestor @{u} HEAD`, then push in a separate command. Unapproved commits or a diverged upstream → keep local work and report it.
 
 ## Finalized changes to skills and information
 
-For finalized changes in `ai-skills` or an `<information>` repo, name the repo and exact batch and ask once, at completion: **“Is this done, and may I commit and push these changes?”** Approval covers only that batch. Before pushing, inspect the diff and the outgoing commits; if they include unapproved commits or the upstream diverged, keep local work and report it.
+For finalized changes in `ai-skills` or an `<information>` repo, name the repo and exact batch and ask once, at completion: **“Is this done, and may I commit and push these changes?”** Approval covers only that batch.
 
 A repo's own `.claude/rules/shell-and-git.md` adds to this rule.
