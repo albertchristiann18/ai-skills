@@ -12,4 +12,5 @@ A recognised mistake (correction, retracted claim, wrong assumption, broken rule
 - **Runtime consistency:** test a registered script with the exact interpreter its registration runs.
 - **Go installation:** `go -C <repo> install ./cmd/<name>`.
 - **Complete surveys:** never `head`-cap a listing that drives a decision or a count; count first and say when output was truncated.
+- **Config changes:** before changing `~/.claude/settings.json`, hooks or rules, look up the Claude Setup note for an existing decision.
 - **Rule changes:** review touched files against the new rule, incl. the public-repo privacy constraint.
