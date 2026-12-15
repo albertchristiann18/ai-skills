@@ -21,7 +21,7 @@ Never just say "use a fresh session". This applies to any suggestion to restart,
 
 1. Persist anything living only in the transcript: unwritten findings, decisions not in their file, unsaved edits (vault via `note`, files, commits the user approved).
 2. If the session still holds something needed, say so and do not suggest clearing.
-3. Otherwise hand over exactly these three parts, in this order, nothing else (no framing, caveats or menus):
+3. Otherwise hand over exactly these three parts, in this order, nothing else (no framing, caveats or menus). All three are required every time, including when work finishes again after an earlier hand-over in the same session; never close with only one part:
    1. **A summary of what the session discussed**: points, not prose. Each states the exact thing settled plus a short explanation, standalone for a reviewer who was not there. Summarize decisions, agreements and discoveries, not files touched.
    2. **"Safe to clear", plus confirmation it is all written down.** Name the paths holding the work. If something would be lost, say so and do not suggest clearing.
    3. **The exact, pasteable command for the next session**, only when work remains. Nothing left to do → write "No next step." Never invent a filler command such as a status check.
