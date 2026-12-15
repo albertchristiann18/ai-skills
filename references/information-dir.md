@@ -9,6 +9,7 @@ Loaded on demand from `rules/knowledge-map.md`. Not auto-loaded.
 - Planning directory: `<information>/development_planning/<scope>/`. Use the existing scope slug when resuming. For a new scope whose slug is already used by a different repo, prefix the slug with the repo name. Wayfinder maps, decision tickets, research, specs and build tickets for a scope share this directory.
 - Graphify directory: `<information>/graphify-out/<repo-name>/`. Use the checkout basename; for a cross-repo graph use the outer workspace basename. If checkouts have the same name in a vault, qualify the name with their enclosing directory. Use an existing graph's `.graphify_root` to retain its original scan scope.
 - Run Graphify from the checkout with `GRAPHIFY_OUT` set to the absolute vault graph directory (e.g. `env GRAPHIFY_OUT="$GRAPHIFY_OUT" graphify query "terms"`; supply the resolved value for this invocation). Give CLI exports that accept `--graph` the central graph path. Put Obsidian exports in the graph directory's `obsidian/` subfolder.
+- Saved UI design decisions (`interface-design`): `<information>/design_systems/<repo-name>.md`.
 - Read and write these paths directly. Keep them eligible for tracking in the vault; normal approval rules still apply to Git actions. Do not create repository-local `.scratch`, `docs/wayfinder`, or `graphify-out` directories or compatibility links.
 
 ## Other rules

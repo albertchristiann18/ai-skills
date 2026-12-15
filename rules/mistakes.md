@@ -1,8 +1,6 @@
 # Mistakes
 
-Actionable prevention rules; this file loads every session.
-
-When a mistake is recognised (a correction, retracted claim, failure from a wrong assumption, broken rule or verified process error), record it in the same turn: follow `~/personal/ai-skills/references/mistakes-process.md` (who records it, where, entry format). Company-specific mistakes go to `<information>/Mistakes.md`, never into ai-skills (public repo).
+A recognised mistake (correction, retracted claim, wrong assumption, broken rule, process error) is recorded in the same turn per `~/personal/ai-skills/references/mistakes-process.md`. Company-specific ones go to `<information>/Mistakes.md`, never into ai-skills.
 
 ## Current prevention rules
 
