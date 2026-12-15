@@ -53,6 +53,16 @@ Codex:
 - https://learn.chatgpt.com/docs/agent-approvals-security — under `on-request`, "commands allowed by the sandbox can run without approval." Whether `git status` runs unprompted in the `read-only` sandbox: not documented.
 - https://learn.chatgpt.com/docs/agent-configuration/rules — `.rules` "`allow`: Run the command outside the sandbox without prompting."; "Codex applies the most restrictive decision when more than one rule matches."
 
+## Codex hook trust and shell input (docs check 2026-12-16)
+
+Quotes come from a WebFetch summary of https://learn.chatgpt.com/docs/hooks, not a raw copy.
+- Trust: "new or changed hooks are marked for review and skipped until trusted." At startup "Codex prints a warning that tells you to open `/hooks`." Managed hooks are "trusted by policy."
+- Approve: "Use `/hooks` in the CLI to inspect hook sources, review new or changed hooks, trust hooks, or disable individual non-managed hooks." Desktop app: **Review hooks** or **Settings > Hooks**. "`--dangerously-bypass-hook-trust` runs enabled hooks without requiring persisted hook trust for that invocation." Whether approving needs a model turn or network: not documented.
+- Hash: "Codex records trust against the hook's current hash." What it covers: not documented.
+- Shell input: tool_name is the "Canonical hook tool name, such as `Bash`, `apply_patch`, or an MCP name"; "`Bash` and `apply_patch` use `tool_input.command`." So guards reading `tool_input["command"]` match the docs. No full JSON example; the live payload is not yet captured.
+
+From source, not docs (openai/codex `f3fbc8b`, not matched to a release): config.toml stores trust as `[hooks.state."<file>:<event>:<group>:<handler>"] trusted_hash = "sha256:..."`, so the key is tied to the hook's position in the file. The hash covers `{event_name, matcher, hooks: [that handler]}`. A hook with no entry or a changed hash is dropped silently in `codex exec`. Sources: `codex-rs/hooks/src/lib.rs`, `codex-rs/hooks/src/engine/discovery.rs`, `codex-rs/tui/src/hooks_rpc.rs`.
+
 Claude Code:
 - https://code.claude.com/docs/en/memory — "Rules without `paths` frontmatter are loaded at launch with the same priority as `.claude/CLAUDE.md`." "Personal rules in `~/.claude/rules/` apply to every project on your machine." With `paths`: "These conditional rules only apply when Claude is working with files matching the specified patterns."
 - https://code.claude.com/docs/en/permissions — "PreToolUse hook decisions don't bypass permission rules. Claude Code evaluates deny and ask rules regardless of what a PreToolUse hook returns: a matching deny rule blocks the call." Order: "deny, then ask, then allow."
