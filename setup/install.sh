@@ -39,6 +39,31 @@ N_RELINK=0
 N_BACKUP=0
 N_CFG_CHANGED=0
 
+# prereqs: install missing tools with Homebrew before the check below. A failure only warns, so the
+# check keeps its current message. gettext is keg-only, so its bin dir is put on PATH for this run.
+# In a dry run the check still runs as before. The claude/codex CLIs are never installed here.
+prereqs() {
+  local p="" t pkgs=() cmd
+  [ "$DRY" = 1 ] && p="[dry-run] "
+  [ "$DO_CLAUDE" = 1 ] && ! command -v claude >/dev/null && echo "claude CLI not found; install Claude Code first"
+  [ "$DO_CODEX" = 1 ] && ! command -v codex >/dev/null && echo "codex CLI not found; install Codex first"
+  for t in git:git node:node uv:uv envsubst:gettext; do
+    command -v "${t%%:*}" >/dev/null || pkgs+=("${t#*:}")
+  done
+  [ "${#pkgs[@]}" = 0 ] && return 0
+  cmd="brew install ${pkgs[*]}"
+  if ! command -v brew >/dev/null; then
+    echo "brew not found; install Homebrew (https://brew.sh), then run: $cmd"
+    return 0
+  fi
+  echo "${p}install missing prerequisites: $cmd"
+  [ "$DRY" = 1 ] && return 0
+  $cmd || echo "warning: prerequisite install failed; run manually: $cmd" >&2
+  [ -d "$(brew --prefix gettext 2>/dev/null)/bin" ] && PATH="$(brew --prefix gettext)/bin:$PATH"
+  return 0
+}
+prereqs
+
 for tool in envsubst uv; do
   command -v "$tool" >/dev/null || {
     echo "missing prerequisite: $tool" >&2
@@ -271,6 +296,91 @@ ponytail_plugin() {
   $cmd || echo "warning: ponytail plugin install failed; run manually: $cmd" >&2
 }
 
+# cloudflare_skill: clone Cloudflare's security-audit skill once, then copy it into each target tool's
+# skills dir. Never overwrites a target that already has a SKILL.md. Failures only warn.
+cloudflare_skill() {
+  local dir="$CFG/vendor/security-audit-skill" url="https://github.com/cloudflare/security-audit-skill.git" t
+  local targets=()
+  [ "$DO_CLAUDE" = 1 ] && [ ! -e "$HOME/.claude/skills/security-audit/SKILL.md" ] && targets+=("$HOME/.claude/skills/security-audit")
+  [ "$DO_CODEX" = 1 ] && [ ! -e "$HOME/.codex/skills/security-audit/SKILL.md" ] && targets+=("$HOME/.codex/skills/security-audit")
+  if [ "${#targets[@]}" = 0 ]; then
+    say "security-audit skill: already installed, skipped"
+    return 0
+  fi
+  if [ ! -d "$dir/skills/security-audit" ]; then
+    if ! command -v git >/dev/null; then
+      echo "git not found; install the security-audit skill later: git clone --depth 1 $url $dir, then cp -rL <clone>/skills/security-audit into the tools' skills dirs"
+      return 0
+    fi
+    say "install security-audit skill: git clone --depth 1 $url $(short "$dir")"
+    if [ "$DRY" != 1 ]; then
+      mkdir -p "$(dirname "$dir")"
+      git clone --depth 1 "$url" "$dir" || {
+        echo "warning: security-audit clone failed; run manually: git clone --depth 1 $url $dir" >&2
+        return 0
+      }
+    fi
+  fi
+  for t in "${targets[@]}"; do
+    say "install security-audit skill: cp -rL $(short "$dir")/skills/security-audit $(short "$t")"
+    [ "$DRY" = 1 ] && continue
+    { mkdir -p "$t" && cp -rL "$dir/skills/security-audit/." "$t"; } ||
+      echo "warning: security-audit copy to $(short "$t") failed" >&2
+  done
+}
+
+# mattpocock_skills: one global `skills` CLI run per chosen agent. Failures only warn.
+mattpocock_skills() {
+  local agents=() a cmd shown
+  [ "$DO_CLAUDE" = 1 ] && agents+=(claude-code)
+  [ "$DO_CODEX" = 1 ] && agents+=(codex)
+  if ! command -v npx >/dev/null; then
+    echo "npx not found; install the Matt Pocock skills later with: npx -y skills add mattpocock/skills -g -a <claude-code|codex> -s '*' -y"
+    return 0
+  fi
+  # shortcut: skip check reads the skills CLI's undocumented global lock file; switch to an official list command if one appears
+  if grep -q 'mattpocock/skills' "$HOME/.agents/.skill-lock.json" 2>/dev/null; then
+    say "Matt Pocock skills: already installed, skipped"
+    return 0
+  fi
+  for a in "${agents[@]}"; do
+    cmd=(npx -y skills add mattpocock/skills -g -a "$a" -s '*' -y)
+    shown="$(printf '%q ' "${cmd[@]}")"
+    say "install Matt Pocock skills: $shown"
+    [ "$DRY" = 1 ] && continue
+    "${cmd[@]}" || echo "warning: Matt Pocock skills install failed; run manually: $shown" >&2
+  done
+}
+
+# graphify_skills: install the graphify CLI with uv if missing, then register its skill per tool.
+# In a dry run with graphify absent, both commands are only printed. Failures only warn.
+graphify_skills() {
+  local cmds=() c
+  [ "$DO_CLAUDE" = 1 ] && [ ! -e "$HOME/.claude/skills/graphify/SKILL.md" ] && cmds+=("graphify install")
+  [ "$DO_CODEX" = 1 ] && [ ! -e "$HOME/.codex/skills/graphify/SKILL.md" ] && cmds+=("graphify install --platform codex")
+  if [ "${#cmds[@]}" = 0 ]; then
+    say "graphify skill: already installed, skipped"
+    return 0
+  fi
+  if ! command -v graphify >/dev/null; then
+    say "install graphify: uv tool install graphifyy"
+    if [ "$DRY" = 1 ]; then
+      for c in "${cmds[@]}"; do say "install graphify skill: $c"; done
+      return 0
+    fi
+    uv tool install graphifyy || {
+      echo "warning: graphify install failed; run manually: uv tool install graphifyy" >&2
+      return 0
+    }
+    PATH="$(uv tool dir --bin):$PATH"
+  fi
+  for c in "${cmds[@]}"; do
+    say "install graphify skill: $c"
+    [ "$DRY" = 1 ] && continue
+    $c || echo "warning: graphify skill install failed; run manually: $c" >&2
+  done
+}
+
 install_claude() {
   echo "== claude"
   local d
@@ -410,6 +520,10 @@ preflight
 shared
 [ "$DO_CLAUDE" = 1 ] && install_claude
 [ "$DO_CODEX" = 1 ] && install_codex
+echo "== third-party skills"
+cloudflare_skill
+mattpocock_skills
+graphify_skills
 
 echo "== summary: $N_OK links already right, $N_LINK to create, $N_RELINK to repoint, $N_BACKUP backups, $N_CFG_CHANGED configs changed"
 [ "$DRY" = 1 ] && echo "(dry run: nothing was changed)"

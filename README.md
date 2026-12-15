@@ -30,25 +30,11 @@ symlinks into this repo; other repos get nothing added.
 - `note` — curated topic notes in the vault (by repo location); sole copy of the note rules. `/dev` records through it.
 - `interface-design`, `shadcn` — UI work.
 
-`/dev` also uses Matt Pocock's global skills (`wayfinder`, `to-spec`, `research`, `grilling`, `domain-modeling`): `npx skills add mattpocock/skills -g`.
+`/dev` also uses Matt Pocock's global skills (`wayfinder`, `to-spec`, `research`, `grilling`, `domain-modeling`); `setup/install.sh` installs them (see Install).
 
 ## Install
 
-Prerequisites: `git`, `uv`, `envsubst` (from gettext, `brew install gettext`), Python 3.11+ (uv fetches it if missing), Claude Code and/or Codex.
-
-```sh
-git clone <this-repo-url> <ai-skills>
-<ai-skills>/setup/install.sh --dry-run   # prints every action; changes nothing
-<ai-skills>/setup/install.sh             # does it
-```
-
-`<ai-skills>` means the folder you cloned this repo into; any location works.
-
-Flags: `--claude` or `--codex` limits it to one tool (default both). The rules, agents and hooks are always linked into `~/.claude`, even with `--codex`, because both tools read them. Claude links every `skills/*/`; Codex gets only `session-handover`.
-
-Before any change the script runs a preflight (uv, Python, tomli-w, and that the live configs parse) and aborts on failure.
-
-Sync later: `git pull && setup/install.sh`. The script is safe to re-run: a link that is already right is skipped, and a real file in the way is moved to `~/.config/ai-skills/backup/<timestamp>/` first.
+How to install, run and re-run it: `setup/README.md`. Details of what the script does are below.
 
 What it does:
 - Symlinks `rules/*.md`, `hooks/*` (not tests), `skills/*`, the status lines and `scripts/resolve-information` into `~/.claude`, `~/.codex`, `~/.local/bin`.
@@ -77,8 +63,6 @@ Not installed by the script (do these by hand):
 - herdr hook scripts (`~/.claude/hooks/herdr-agent-state.sh`, `~/.codex/herdr-agent-state.sh`) and their hook entries. Herdr manages them in the live files.
 - `~/.codex/rules/*.rules`.
 - Company skills, installed from the private vault.
-- Matt Pocock skills: `npx skills add mattpocock/skills -g`.
-- Graphify: `graphify install`.
 - `~/.config/ai-skills/information-roots.json`, mapping workspace roots to information directories (paths absolute or home-relative):
 
   ```json
