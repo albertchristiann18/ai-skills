@@ -1,6 +1,6 @@
 ---
 name: session-handover
-description: Save unsaved work and give the user the three-part hand-over before they /clear. Use when the asked-for work looks finished, when the context-size hook says context is past 150k, or before any suggestion to restart, compact, or move work to another session.
+description: Save unsaved work and give the user the three-part hand-over (summary, safe-to-clear, next command or "No next step") before they /clear. Use when the asked-for work looks finished, when the context-size hook says context is past 150k, or before any suggestion to restart, compact, or move work to another session.
 ---
 
 # Session hand-over
@@ -24,4 +24,4 @@ Never just say "use a fresh session". This applies to any suggestion to restart,
 3. Otherwise hand over exactly these three parts, in this order, nothing else (no framing, caveats or menus):
    1. **A summary of what the session discussed**: points, not prose. Each states the exact thing settled plus a short explanation, standalone for a reviewer who was not there. Summarize decisions, agreements and discoveries, not files touched.
    2. **"Safe to clear", plus confirmation it is all written down.** Name the paths holding the work. If something would be lost, say so and do not suggest clearing.
-   3. **The exact, pasteable command for the next session.**
+   3. **The exact, pasteable command for the next session**, only when work remains. Nothing left to do → write "No next step." Never invent a filler command such as a status check.
