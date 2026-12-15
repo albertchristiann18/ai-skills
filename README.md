@@ -22,6 +22,7 @@ symlinks into this repo; other repos get nothing added.
 - `require-sonnet-for-code.sh` — blocks source-code Edit/Write/NotebookEdit unless the acting model (main session or subagent) is Sonnet 5.5. Non-code files and the scratchpad pass.
 - `git-read-autoapprove.py` — auto-approves Bash commands made only of read-only git + safe utils.
 - `no-cd-guard.py` — denies a `cd` anywhere in a Bash command.
+- Official hook contracts for Claude Code and Codex, with sources: `references/hooks.md`.
 
 **Skills** (`skills/`)
 - `dev` — `/dev <Feature>`: plan → spec → tickets → build → review, resuming from files. Design: `docs/dev-design.md`.
