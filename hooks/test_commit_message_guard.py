@@ -53,6 +53,11 @@ def test_commit_message_guard():
             assert "- migration 0031: a -> b" in hso["permissionDecisionReason"], name
         else:
             assert out == "", name
+    # Codex may send the command as a list (argv)
+    for argv, expect_deny in ((["git", "commit", "-m", "[T-1] add x\n\nprose"], True),
+                              (["git", "commit", "-m", "[T-1] add x\n\n- add x"], False)):
+        out = run(json.dumps({"tool_name": "Bash", "tool_input": {"command": argv}}))
+        assert ("deny" in out) == expect_deny, argv
     # malformed stdin: silent, exit 0 (check=True asserts exit 0)
     for bad in ("", "not json", "[]", json.dumps({"tool_name": "Bash", "tool_input": "x"})):
         assert run(bad) == "", bad

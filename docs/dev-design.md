@@ -6,14 +6,13 @@ Status: built (2026-11-28). Not yet run on a real feature.
 
 ## Model routing (built)
 
-- Opus 5.5 plans and writes docs/config in the main session; Haiku `explorer` explores; Sonnet 5.5 `implementer` makes every source-code change, even one-line fixes.
-- Docs/config stay on Opus: delegating them would make Opus write the content into the prompt anyway, then Sonnet write it again — paying twice.
-- Enforced by `hooks/require-sonnet-for-code.sh` (subagent-aware: reads the subagent's own transcript at `<transcript>/subagents/agent-<agent_id>.jsonl`). Source code under `~/.claude/` is gated too; only the scratchpad is exempt.
-- Gap: code written via shell (`sed -i`, heredocs) is rule-only.
+- Opus 5.5 plans in the main session (small config edits too); docs, specs and notes go to `writer` (Sonnet 5.5); Haiku `explorer` explores; Sonnet 5.5 `implementer` makes every source-code change, even one-line fixes.
+- Docs, specs and notes go to `writer` on Sonnet 5.5 (see `rules/model-routing.md`); small config edits stay in the main thread.
+- Code routing is instruction-only: no hook enforces it. `hooks/require-agent-model-tag.py` enforces the agent types and the description tag.
 
 ## Laptop-wide setup (built)
 
-- ai-skills repo is the single store; `~/.claude/{agents,rules,hooks,skills}` hold symlinks into it. Other repos get nothing added.
+- ai-skills repo is the single store; `~/.claude/{rules,skills}` hold symlinks into it and hooks run from the repo. Other repos get nothing added.
 - Promoted from mini-erp to global: `git-read-autoapprove.py`, `no-cd-guard.py`, git ask/deny rules, `code-reuse`, `context-files`, `shell-and-git` rules, `interface-design`, `shadcn` skills.
 - `settings.json` stays local (work-specific auto-mode environment). mini-erp keeps its own allow list and plugins.
 

@@ -1,5 +1,6 @@
 """Claude-Code-style Codex statusline provider using newline-delimited MCP over stdio."""
 
+import io
 import json
 import os
 import shutil
@@ -14,7 +15,7 @@ from pathlib import Path
 
 DB_PATH = os.path.expanduser("~/.codex/state_5.sqlite")
 # shortcut: without hook markers, "running" is a guess (child touched in the last N seconds); with the
-# SubagentStart/Stop hook (codex-subagent-hook.py) the marker dir is the truth. A crashed Codex leaves
+# SubagentStart/Stop hook (codex-statusline.py --hook) the marker dir is the truth. A crashed Codex leaves
 # stale markers, so they expire after MARKER_MAX_AGE_S; upgrade if the snapshot gains a subagent field.
 SUBAGENT_WINDOW_S = 30
 MARKER_DIR = os.path.expanduser("~/.codex/statusline-agents")
@@ -316,6 +317,44 @@ def main():
         print(json.dumps(reply), flush=True)
 
 
+def hook():
+    """Codex SubagentStart/SubagentStop hook: one marker file per running subagent.
+
+    Never blocks or breaks Codex: exits 0 with no output on any error. Stores ids and model only, never message text.
+    """
+    try:
+        data = json.load(sys.stdin)
+        agent_id = data.get("agent_id")
+        # agent_id becomes a file name, so reject anything that is not a plain string without separators
+        if not isinstance(agent_id, str) or not agent_id or "/" in agent_id or "\\" in agent_id or agent_id.startswith("."):
+            return
+        path = os.path.join(MARKER_DIR, agent_id + ".json")
+        if data.get("hook_event_name") == "SubagentStop":
+            if os.path.exists(path):
+                os.remove(path)
+            return
+        if data.get("hook_event_name") != "SubagentStart":
+            return
+        marker = {
+            "agent_id": agent_id,
+            "agent_type": data.get("agent_type"),
+            "model": data.get("model"),
+            "session_id": data.get("session_id"),
+            "started_at": int(time.time() * 1000),
+            # start payload's transcript_path is the child's rollout; its file name carries the child thread id
+            "rollout_path": data.get("transcript_path"),
+        }
+        os.makedirs(MARKER_DIR, exist_ok=True)
+        tmp = path + ".tmp"
+        with open(tmp, "w") as f:
+            json.dump(marker, f)
+        os.replace(tmp, path)
+    except BaseException:
+        pass
+    finally:
+        sys.exit(0)
+
+
 def self_test():
     now = 1_000_000_000
     full = {
@@ -449,6 +488,30 @@ def self_test():
         for name in os.listdir(MARKER_DIR):
             os.remove(os.path.join(MARKER_DIR, name))
         assert "subagent" not in json.dumps(render({"thread": {"id": "P"}}, now))
+        # hook mode: start writes the marker, stop removes it, bad JSON and bad ids exit 0 quietly
+        MARKER_DIR = os.path.join(scratch, "hook-agents")
+
+        def run_hook(payload):
+            real_stdin, sys.stdin = sys.stdin, io.StringIO(payload if isinstance(payload, str) else json.dumps(payload))
+            try:
+                hook()
+            except SystemExit as e:
+                assert e.code == 0
+            else:
+                raise AssertionError("hook must exit")
+            finally:
+                sys.stdin = real_stdin
+
+        hook_marker = os.path.join(MARKER_DIR, "a1.json")
+        run_hook({"hook_event_name": "SubagentStart", "agent_id": "a1", "agent_type": "explorer", "model": "m",
+                  "session_id": "S", "transcript_path": "/x/r.jsonl"})
+        with open(hook_marker) as f:
+            assert json.load(f)["rollout_path"] == "/x/r.jsonl"
+        run_hook({"hook_event_name": "SubagentStop", "agent_id": "a1"})
+        assert not os.path.exists(hook_marker)
+        run_hook("{not json")
+        run_hook({"hook_event_name": "SubagentStart", "agent_id": "../evil"})
+        assert os.listdir(MARKER_DIR) == []
     finally:
         DB_PATH, MARKER_DIR = real_db, real_marks
         shutil.rmtree(scratch, ignore_errors=True)
@@ -462,5 +525,7 @@ def self_test():
 if __name__ == "__main__":
     if "--self-test" in sys.argv:
         self_test()
+    elif "--hook" in sys.argv:
+        hook()
     else:
         main()

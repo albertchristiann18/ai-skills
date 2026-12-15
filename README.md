@@ -1,14 +1,17 @@
 # ai-skills
 
-Personal Claude Code setup, shared by every repo on the laptop: model routing per kind of work,
-shell/git guardrails, and the `/dev` workflow. `~/.claude/{agents,rules,hooks,skills}` hold
-symlinks into this repo; other repos get nothing added.
+Personal Claude Code and Codex setup, shared by every repo on the laptop: model routing per kind
+of work, shell/git guardrails, and the `/dev` workflow. `~/.claude/{rules,skills}` hold symlinks
+into this repo, and hooks run straight from the repo; other repos get nothing added.
 
-| Work | Model | Where |
-|---|---|---|
-| Planning, docs, config | Opus 5.5 | main session |
-| Exploration | Haiku | `agents/prompts/explorer.md` |
-| Source-code changes | Sonnet 5.5 | `agents/prompts/implementer.md` |
+| Work | Claude Code | Codex | Where |
+|---|---|---|---|
+| Main session: planning, small config edits | Opus 5.5 | `gpt-6.2-sol`, medium (also edits code) | main session |
+| Exploration | Haiku | `gpt-6-luna`, low | `agents/prompts/explorer.md` |
+| Source-code changes | Sonnet 5.5, medium | `gpt-6.2-sol`, medium | `agents/prompts/implementer.md` |
+| Code review | Sonnet 5.5, medium | `gpt-6.2-sol`, medium | `agents/prompts/reviewer.md` |
+| Specs, tickets, long notes | Sonnet 5.5, medium | `gpt-6.2-sol`, medium | `agents/prompts/writer.md` |
+| Lookups (web, docs, services) | Haiku | none | `agents/prompts/lookup.md` |
 
 **Agents** (`agents/`): `agents/prompts/<name>.md` holds each agent's prompt text, shared by both tools. `agents/claude/<name>.md` is only the YAML frontmatter (Claude Code settings); `agents/codex/<name>.toml` is only Codex settings. The installer generates `~/.claude/agents/<name>.md` (frontmatter + prompt) and `~/.codex/agents/<name>.toml` (settings + prompt as `developer_instructions`) as regular, self-contained files. Edit prompts only in `agents/prompts/`, then re-run `setup/install.sh`.
 
@@ -19,9 +22,15 @@ symlinks into this repo; other repos get nothing added.
 - `context-files.md` — size budgets for `CLAUDE.md`, `SKILL.md`, rules, agents.
 
 **Hooks** (`hooks/`)
-- `require-sonnet-for-code.sh` — blocks source-code Edit/Write/NotebookEdit unless the acting model (main session or subagent) is Sonnet 5.5. Non-code files and the scratchpad pass.
-- `git-read-autoapprove.py` — auto-approves Bash commands made only of read-only git + safe utils.
-- `no-cd-guard.py` — denies a `cd` anywhere in a Bash command.
+Run from the repo as `python3 <ai-skills>/hooks/<name>`; the installer renders `<ai-skills>` into the live configs.
+- `no-cd-guard.py` — Claude and Codex; denies a `cd` anywhere in a Bash command.
+- `no-shell-var-guard.py` — Claude and Codex; denies standalone shell variable assignments.
+- `no-destructive-git-guard.py` — Claude and Codex; denies destructive git commands.
+- `commit-message-guard.py` — Claude and Codex; checks the commit-message format.
+- `context-size-warn.py` — Claude and Codex (UserPromptSubmit); warns when context passes 150k tokens.
+- `git-read-autoapprove.py` — Claude only; auto-approves Bash commands made only of read-only git + safe utils.
+- `require-agent-model-tag.py` — Claude only; blocks `[model]` tags in Agent descriptions and catch-all agent types.
+- `statusline/codex-statusline.py --hook` — Codex only (SubagentStart/SubagentStop); feeds the status line.
 - Official hook contracts for Claude Code and Codex, with sources: `references/hooks.md`.
 
 **Skills** (`skills/`)
@@ -37,7 +46,7 @@ symlinks into this repo; other repos get nothing added.
 How to install, run and re-run it: `setup/README.md`. Details of what the script does are below.
 
 What it does:
-- Symlinks `rules/*.md`, `hooks/*` (not tests), `skills/*`, the status lines and `scripts/resolve-information` into `~/.claude`, `~/.codex`, `~/.local/bin`.
+- Symlinks `rules/*.md`, `skills/*`, the status lines and `scripts/resolve-information` into `~/.claude`, `~/.codex`, `~/.local/bin`.
 - Generates the global instruction files `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md` (regular files, not links) from one shared template, `setup/instructions.template.md`, filled with each tool's own values from `setup/claude/instructions.vars` and `setup/codex/instructions.vars` (`KEY=value` lines, `\n` = newline). Both files cover the same topics in the same order and never mention the other tool, except that both tell the agent to read a repo's `CLAUDE.md` / `.claude/rules/`. Edit the template or the vars, never the generated files. The installer fails on a placeholder without a value or a value never used.
 - Generates `~/.claude/agents/<name>.md` from `agents/claude/*.md` + `agents/prompts/*.md`, and `~/.codex/agents/<name>.toml` from `agents/codex/*.toml` + `agents/prompts/*.md` (regular files, not links); fails if a prompt is missing or empty, a Claude file has no closing frontmatter, or a prompt contains `'''` (Codex).
 - Builds `~/.claude/settings.json`, `~/.codex/config.toml` and `~/.codex/hooks.json` by merging, later wins: **live file < repo template (`setup/{claude,codex}/*.template.*`) < local override**. Templates are rendered with `envsubst '$HOME'` only.
@@ -73,7 +82,7 @@ Not installed by the script (do these by hand):
   ```
 
   `~/.local/bin/resolve-information "<checkout-root>"` prints `<information>`. See `rules/knowledge-map.md` for scope naming.
-- Codex: the status-line MCP server runs with `/opt/homebrew/bin/python3.14`; edit `setup/codex/config.template.toml` and `hooks.template.json` if your Python lives elsewhere. See `statusline/README.md` for turning the status line on in Codex.
+- Codex: the status-line MCP server and its `--hook` entries run through `uv run --no-project --python 3.12 python` (the status line needs 3.8 or newer; a bare `python3` can be older); the guard hooks use plain `python3`. Edit `setup/codex/config.template.toml` and `hooks.template.json` if you want other interpreters. See `statusline/README.md` for turning the status line on in Codex.
 - Plugin choices (`enabledPlugins` beyond the official ones, marketplaces) stay in the live file.
 
 New dependency (flagged): `tomli-w`, to write TOML. The installer pulls it on the fly (`uv run --no-project --with tomli-w`); nothing is installed globally. Tests: `uv run --no-project --with tomli-w --with pytest pytest setup/test_merge_config.py`.
@@ -82,5 +91,4 @@ Optional: the ponytail plugin as the `implementer` persona, `"env": { "PONYTAIL_
 
 ## Known gaps
 
-- Code written through shell commands (`sed -i`, heredocs) isn't seen by the Sonnet hook; only the rule covers it.
-- If a subagent's transcript can't be found, the Sonnet hook allows the edit (fail-open).
+- Code routing to `implementer` is instruction-only; no hook enforces it (`require-sonnet-for-code.sh` was removed).

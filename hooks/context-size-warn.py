@@ -10,10 +10,16 @@ TAIL_BYTES = 2 * 1024 * 1024
 
 def last_usage_size(lines):
     for line in reversed(lines):
-        if b'"usage"' not in line:
+        if b'"usage"' not in line and b'"token_count"' not in line:
             continue
         try:
             entry = json.loads(line)
+            if entry.get("type") == "event_msg":  # Codex rollout record
+                p = entry["payload"]
+                if p.get("type") == "token_count" and p.get("info"):
+                    # shortcut: Codex does not document which field is the context size; last_token_usage.total_tokens assumed
+                    return p["info"]["last_token_usage"]["total_tokens"]
+                continue
             msg = entry["message"]
             if entry.get("type") != "assistant" or msg.get("model") == "<synthetic>":
                 continue

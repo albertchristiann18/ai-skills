@@ -19,6 +19,7 @@ On malformed stdin or any exception the hook prints nothing and exits 0
 """
 import json
 import re
+import shlex
 import sys
 from typing import List, Optional
 
@@ -75,6 +76,8 @@ def main() -> int:
             return 0
         tool_input = data.get("tool_input")
         command = tool_input.get("command", "") if isinstance(tool_input, dict) else ""
+        if isinstance(command, list):  # Codex may send argv
+            command = " ".join(shlex.quote(str(a)) for a in command)
         if not isinstance(command, str) or not GIT_COMMIT.search(command):
             return 0
         bad = bool(ATTRIBUTION.search(command))

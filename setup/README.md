@@ -14,7 +14,7 @@ git clone <this-repo-url> <ai-skills>
 <ai-skills>/setup/install.sh             # does it
 ```
 
-- `--claude` or `--codex` limits it to one tool (default both). Rules, agents and hooks are always linked into `~/.claude`, because both tools read them.
+- `--claude` or `--codex` limits it to one tool (default both). Rules and agents are always linked into `~/.claude`. Hooks are not linked; the settings run them straight from the repo.
 - Safe to re-run: a link that is already right is skipped, and a skill that is already installed is skipped. A real file in the way is moved to `~/.config/ai-skills/backup/<timestamp>/` first.
 - Sync later: `git pull && setup/install.sh`.
 - Before any change the installer checks `uv`, Python 3.11+ (`uv` fetches it) and that the live configs parse, and stops if they don't.

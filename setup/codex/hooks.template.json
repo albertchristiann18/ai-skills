@@ -14,16 +14,31 @@
           {
             "command": "python3 <ai-skills>/hooks/no-destructive-git-guard.py",
             "type": "command"
+          },
+          {
+            "command": "python3 <ai-skills>/hooks/commit-message-guard.py",
+            "type": "command"
           }
         ],
         "matcher": "Bash"
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "command": "python3 <ai-skills>/hooks/context-size-warn.py",
+            "timeout": 10,
+            "type": "command"
+          }
+        ]
       }
     ],
     "SubagentStart": [
       {
         "hooks": [
           {
-            "command": "/opt/homebrew/bin/python3.14 <ai-skills>/statusline/codex-subagent-hook.py",
+            "command": "uv run --no-project --python 3.12 python <ai-skills>/statusline/codex-statusline.py --hook",
             "timeout": 5,
             "type": "command"
           }
@@ -34,7 +49,7 @@
       {
         "hooks": [
           {
-            "command": "/opt/homebrew/bin/python3.14 <ai-skills>/statusline/codex-subagent-hook.py",
+            "command": "uv run --no-project --python 3.12 python <ai-skills>/statusline/codex-statusline.py --hook",
             "timeout": 5,
             "type": "command"
           }

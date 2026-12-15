@@ -19,14 +19,12 @@ The subagent model in Claude Code's own agent list comes from a mod, `../mods/ag
 
 **Codex** (tested on 0.173)
 1. `ln -s <ai-skills>/statusline/codex-statusline.py ~/.codex/statusline.py`
-2. `codex mcp add claude-style-statusline -- /opt/homebrew/bin/python3.14 -u ~/.codex/statusline.py`
-   Use an absolute path to Python 3.8 or newer. A bare `python3` may be pyenv 3.7, which crashes on start, and then the provider never shows up.
+2. `setup/install.sh` adds the MCP server (`claude-style-statusline`) to the Codex config; nothing to add by hand.
+   The status line needs Python 3.8 or newer. A bare `python3` may be 3.7, which crashes on start, so both the MCP server and the `--hook` entries run through `uv run --no-project --python 3.12 python`. The guard hooks use plain `python3`.
 3. In Codex, turn on **Custom status line** in `/experimental`, then restart Codex.
 4. Open `/statusline`, choose **Choose a status line provider**, then pick **Claude-style statusline**. Don't type in the search box, because it only filters the checkbox items.
-5. Self-test: `python3.14 -I ~/.codex/statusline.py --self-test`.
-6. For real subagent state, add the `codex-subagent-hook.py` hook to `~/.codex/hooks.json` (needs `[features] hooks = true` in `~/.codex/config.toml`). Add one entry under `SubagentStart` and one under `SubagentStop`, with no matcher so every agent type is covered:
-   `{ "hooks": [{ "type": "command", "command": "/opt/homebrew/bin/python3.14 <ai-skills>/statusline/codex-subagent-hook.py", "timeout": 5 }] }`
-   Use the full absolute path if `~` is not expanded. Restart Codex afterwards.
+5. Self-test: `uv run --no-project --python 3.12 python -I ~/.codex/statusline.py --self-test`.
+6. For real subagent state, `setup/install.sh` also adds the `codex-statusline.py --hook` entries (`SubagentStart` and `SubagentStop`, no matcher) to `~/.codex/hooks.json` from `setup/codex/hooks.template.json`. Restart Codex afterwards.
 
 ## Known limits
 

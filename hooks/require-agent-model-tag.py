@@ -3,7 +3,7 @@
 and forbid catch-all agents (subagent_type missing/empty, `general-purpose`
 or `claude`, case-insensitive) so nothing silently runs on the main Opus model.
 
-Rule (~/.claude/rules/model-routing.md step 6): the Claude Code agent panel
+Rule (~/.claude/rules/model-routing.md (the 'No [model] tag' bullet)): the Claude Code agent panel
 always shows the subagent's model (e.g. `(haiku-5-5)`), with or without the
 `model` parameter, so a description starting with `[haiku] ...` only
 duplicates it. Such a description is denied; everything else is allowed
@@ -19,7 +19,7 @@ TAG = re.compile(r"^\[[A-Za-z0-9][A-Za-z0-9.\-]*\] \S")
 
 REASON = (
     "The agent panel already shows the model; drop the [tag] from the "
-    "description. See ~/.claude/rules/model-routing.md step 6."
+    "description. See ~/.claude/rules/model-routing.md (the 'No [model] tag' bullet)."
 )
 
 # Missing/empty subagent_type also means a catch-all agent (checked in main).

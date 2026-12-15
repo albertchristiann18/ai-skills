@@ -67,34 +67,28 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Edit|Write|NotebookEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash $HOME/.claude/hooks/require-sonnet-for-code.sh",
-            "timeout": 10
-          }
-        ]
-      },
-      {
         "matcher": "Bash",
         "hooks": [
           {
             "type": "command",
-            "command": "python3 $HOME/.claude/hooks/git-read-autoapprove.py",
+            "command": "python3 <ai-skills>/hooks/git-read-autoapprove.py",
             "if": "Bash(git *)"
           },
           {
             "type": "command",
-            "command": "python3 $HOME/.claude/hooks/no-cd-guard.py"
+            "command": "python3 <ai-skills>/hooks/no-cd-guard.py"
           },
           {
             "type": "command",
-            "command": "python3 $HOME/.claude/hooks/no-shell-var-guard.py"
+            "command": "python3 <ai-skills>/hooks/no-shell-var-guard.py"
           },
           {
             "type": "command",
-            "command": "python3 $HOME/.claude/hooks/commit-message-guard.py",
+            "command": "python3 <ai-skills>/hooks/no-destructive-git-guard.py"
+          },
+          {
+            "type": "command",
+            "command": "python3 <ai-skills>/hooks/commit-message-guard.py",
             "if": "Bash(git *)"
           }
         ]
@@ -104,7 +98,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 $HOME/.claude/hooks/require-agent-model-tag.py",
+            "command": "python3 <ai-skills>/hooks/require-agent-model-tag.py",
             "timeout": 10
           }
         ]
@@ -115,7 +109,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 $HOME/.claude/hooks/context-size-warn.py",
+            "command": "python3 <ai-skills>/hooks/context-size-warn.py",
             "timeout": 10
           }
         ]

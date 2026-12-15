@@ -8,7 +8,7 @@ import sys
 HOOK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "require-agent-model-tag.py")
 REASON = (
     "The agent panel already shows the model; drop the [tag] from the "
-    "description. See ~/.claude/rules/model-routing.md step 6."
+    "description. See ~/.claude/rules/model-routing.md (the 'No [model] tag' bullet)."
 )
 
 

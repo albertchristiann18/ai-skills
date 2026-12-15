@@ -50,6 +50,15 @@ assert run(transcript(json.dumps({"type": "assistant", "message": {"model": "m",
 pad = json.dumps({"type": "user", "message": {"content": "x" * 3_000_000}})
 assert "~200k" in run(transcript(entry(1, 200000), pad))
 
+# Codex rollout format: token_count event, null info skipped
+def codex(total, info=True):
+    payload = {"type": "token_count", "info": {"last_token_usage": {"total_tokens": total}} if info else None}
+    return json.dumps({"timestamp": "t", "ordinal": 1, "type": "event_msg", "payload": payload})
+
+
+assert run(transcript(codex(1000))) == ""
+assert "~200k" in run(transcript(codex(1000), codex(200000), codex(0, info=False)))
+
 # bad input: exit 0, no output (check=True asserts exit 0)
 assert run(json.dumps({"transcript_path": "/nonexistent/x.jsonl"})) == ""
 assert run(json.dumps({})) == ""

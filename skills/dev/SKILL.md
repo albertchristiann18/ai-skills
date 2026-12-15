@@ -38,7 +38,7 @@ and writes follow /note's Haiku/Sonnet routing.
   .claude/rules/.
 - Information directory: resolve `<information>` with `~/.local/bin/resolve-information "<checkout-root>"`. See `~/.claude/rules/knowledge-map.md` if no route resolves.
 - Feature: Title Case name and kebab-case slug, never a Jira key.
-- Planning directory S: `<information>/development_planning/<slug>/`. Follow the scope naming rules in `~/.claude/rules/knowledge-map.md`.
+- Planning directory S: `<information>/development_planning/<slug>/`. Follow the scope naming rules in `<ai-skills>/references/information-dir.md`.
 
 Use explorer for the relevant vault lookup and saved-state discovery.
 Return paths, stage evidence, unresolved items and gaps, not full files.

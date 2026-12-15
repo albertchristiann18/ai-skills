@@ -13,8 +13,8 @@ hooks = true
 tui_extensions_statusline = true
 
 [mcp_servers.claude-style-statusline]
-command = "/opt/homebrew/bin/python3.14"
-args = ["-u", "$HOME/.codex/statusline.py"]
+command = "uv"
+args = ["run", "--no-project", "--python", "3.12", "python", "-u", "$HOME/.codex/statusline.py"]
 
 [mcp_servers.claude-style-statusline.tools.statusline]
 approval_mode = "approve"

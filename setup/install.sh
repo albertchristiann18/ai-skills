@@ -47,7 +47,7 @@ prereqs() {
   [ "$DRY" = 1 ] && p="[dry-run] "
   [ "$DO_CLAUDE" = 1 ] && ! command -v claude >/dev/null && echo "claude CLI not found; install Claude Code first"
   [ "$DO_CODEX" = 1 ] && ! command -v codex >/dev/null && echo "codex CLI not found; install Codex first"
-  for t in git:git node:node uv:uv envsubst:gettext; do
+  for t in git:git node:node uv:uv envsubst:gettext python3:python; do
     command -v "${t%%:*}" >/dev/null || pkgs+=("${t#*:}")
   done
   [ "${#pkgs[@]}" = 0 ] && return 0
@@ -253,11 +253,6 @@ shared() {
   for f in "$REPO"/agents/claude/*.md; do
     [ -e "$f" ] || continue
     claude_agent "$f"
-  done
-  for f in "$REPO"/hooks/*; do
-    [ -f "$f" ] || continue
-    case "$(basename "$f")" in test_*) continue ;; esac
-    link "$f" "$HOME/.claude/hooks/$(basename "$f")"
   done
   link "$REPO/scripts/resolve-information" "$HOME/.local/bin/resolve-information"
 }

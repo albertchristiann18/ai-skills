@@ -16,4 +16,4 @@ No subagent runs on Opus. Never spawn `general-purpose`, `claude` or built-in `E
 - No `[model]` tag in an Agent `description`.
 - A main session on Sonnet 5.5 may edit code directly; still use `explorer` for exploration and test runs.
 
-Hooks enforce the code-change routing, the description tag and the agent types: `require-agent-model-tag.py`, `require-sonnet-for-code.sh`.
+Hooks enforce the description tag and the agent types: `require-agent-model-tag.py`. Code routing is instruction-only.
