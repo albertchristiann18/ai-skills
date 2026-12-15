@@ -70,5 +70,12 @@ def test_malformed_live_file_fails_to_parse(tmp_path):
         main(["m", "diff", str(badt), str(badt)])
 
 
+def test_args_replaced_other_arrays_unioned():
+    live = {"mcp": {"args": ["-u", "/x/s.py"], "deny": ["a"]}}
+    tpl = {"mcp": {"args": ["run", "python", "-u", "/x/s.py"], "deny": ["b"]}}
+    assert merge(live, tpl) == {"mcp": {"args": ["run", "python", "-u", "/x/s.py"], "deny": ["a", "b"]}}
+    assert diff_paths(live, merge(live, tpl)) == ["mcp.args", "mcp.deny"]
+
+
 def test_array_changed_entry_keeps_old(tmp_path):
     assert merge(["old-hook"], ["new-hook"]) == ["old-hook", "new-hook"]

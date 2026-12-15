@@ -19,6 +19,7 @@ Each kind of information has exactly one home. Never keep a second copy; link to
 
 ## Rules
 
+- **Read first**: before work on a topic, check for its vault note and read it.
 - **Save on your own, in any repo**: anything decided, confirmed or found goes to its vault note in the same turn. A gap explorer reports → write it back via `note`, incl. the flow as `## Flow`.
 - **Code wins on what, the note wins on why.** Disagreement on behaviour → fix the note via `note` and tell the user in one line.
 - **After a code change**: have `explorer` find the notes naming the changed components; update stale `## Flow` or findings in the same turn.

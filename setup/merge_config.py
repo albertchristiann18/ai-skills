@@ -4,8 +4,8 @@ Usage:
   merge_config.py merge OUT IN [IN ...]   merge IN files in order, write OUT
   merge_config.py diff A B                print IDENTICAL, or only the differing key paths
 
-Objects merge recursively, arrays are unioned (order kept, duplicates removed),
-scalars: later wins. Missing or empty input files are skipped. The format comes
+Objects merge recursively, arrays are unioned (order kept, duplicates removed)
+except `args` (a command line), which the later file replaces; scalars: later wins. Missing or empty input files are skipped. The format comes
 from the file extension. The diff never prints values.
 """
 import json
@@ -37,7 +37,11 @@ def merge(base, over):
     if isinstance(base, dict) and isinstance(over, dict):
         out = dict(base)
         for key, value in over.items():
-            out[key] = merge(base[key], value) if key in base else value
+            # an `args` array is one command line: the later file replaces it, never unions
+            if key in base and not (key == "args" and isinstance(value, list)):
+                out[key] = merge(base[key], value)
+            else:
+                out[key] = value
         return out
     if isinstance(base, list) and isinstance(over, list):
         out = list(base)

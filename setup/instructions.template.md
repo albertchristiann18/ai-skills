@@ -60,7 +60,7 @@ Use these assignments across all dev stages. If a required model is unavailable,
 ## Shell and git
 
 Use the shell tool's working directory or an explicit command flag such as `git -C /path/to/repo`. Avoid `cd` and standalone shell variable assignments. Follow @@SHELL_RULE@@, including its completion and publishing approval rule for finalized changes in `ai-skills` or `<information>`.
-Obtain approval before `git add`, `git commit` or `git push`. Block `git reset --hard`, `git clean`, `git rebase`, `git branch -D`, `git rm` and `git filter-branch` unless the user explicitly changes the rule. @@GIT_ENFORCEMENT@@
+Block `git reset --hard`, `git clean`, `git rebase`, `git branch -D`, `git rm` and `git filter-branch` unless the user explicitly changes the rule. @@GIT_ENFORCEMENT@@
 
 Guard hooks:
 @@HOOKS@@
@@ -68,7 +68,6 @@ Guard hooks:
 ## Context size
 
 Every model call re-sends the whole thread, so a long thread costs more on each step.
-- One thread per ticket: when a ticket's PR is opened, or the user moves to an unrelated task, give the hand-over and tell the user to start fresh. Don't resume an old thread for new work.
 - Hand over before 150k: @@HANDOVER@@ Run the `session-handover` skill, then tell the user to start fresh with its next command. Don't rely on auto-compaction to keep a thread going.
 - @@READ_NARROW@@
 - Check Git and PR state once per step: one `git status --short` before committing, and one `gh pr view` after pushing. Don't re-run `git status`, `git diff`, `git log` or `gh` when nothing has changed since the last run.
