@@ -1,5 +1,4 @@
 name = "reviewer"
 description = "Read-only code review: judges a diff against standards, a spec, or security. Never edits, never runs tests."
 model = "gpt-6.2-sol"
-model_reasoning_effort = "high"
-developer_instructions = "Read and follow the Markdown instructions after the YAML frontmatter in ~/.claude/agents/reviewer.md. The model and tool metadata in that frontmatter is for Claude Code."
+model_reasoning_effort = "medium"

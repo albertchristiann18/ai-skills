@@ -222,6 +222,54 @@ install_claude() {
     "$HOME/.claude/settings.json" "$CFG/claude-settings.local.json"
 }
 
+# codex_agent TOML: build ~/.codex/agents/<name>.toml as a regular file = the Codex settings in
+# agents/codex/<name>.toml + developer_instructions = the body of agents/claude/<name>.md (YAML
+# frontmatter stripped) as a TOML multi-line literal string. Fails loudly; never writes broken TOML.
+codex_agent() {
+  local src="$1" name md dest out
+  name="$(basename "$src" .toml)"
+  md="$REPO/agents/claude/$name.md"
+  dest="$HOME/.codex/agents/$name.toml"
+  out="$TMP/agent-$name.toml"
+  [ -f "$md" ] || {
+    echo "codex agent $name: no matching $(short "$md")" >&2
+    exit 1
+  }
+  [ "$(head -n 1 "$md")" = "---" ] || {
+    echo "codex agent $name: $(short "$md") has no YAML frontmatter" >&2
+    exit 1
+  }
+  if grep -q '^developer_instructions' "$src"; then
+    echo "codex agent $name: remove developer_instructions from $(short "$src"); install.sh fills it from the .md" >&2
+    exit 1
+  fi
+  if awk 'NR == 1 { next } !done { if ($0 == "---") done = 1; next } index($0, "'"'''"'") { bad = 1 } END { exit !bad }' "$md"; then
+    echo "codex agent $name: body of $(short "$md") contains ''' which would break the TOML literal string" >&2
+    exit 1
+  fi
+  {
+    cat "$src"
+    printf "developer_instructions = '''\n"
+    awk 'NR == 1 { next } !done { if ($0 == "---") done = 1; next } { print }' "$md"
+    printf "'''\n"
+  } >"$out"
+  if [ -f "$dest" ] && [ ! -L "$dest" ] && cmp -s "$out" "$dest"; then
+    N_OK=$((N_OK + 1))
+    return 0
+  fi
+  if [ -L "$dest" ]; then
+    say "replace symlink $(short "$dest") with generated file"
+    [ "$DRY" = 1 ] || rm -- "$dest"
+  elif [ -e "$dest" ]; then
+    backup mv "$dest"
+  fi
+  say "generate $(short "$dest") from $(short "$src") + $(short "$md")"
+  N_LINK=$((N_LINK + 1))
+  [ "$DRY" = 1 ] && return 0
+  mkdir -p "$(dirname "$dest")"
+  cp -- "$out" "$dest"
+}
+
 install_codex() {
   echo "== codex"
   local f
@@ -230,7 +278,7 @@ install_codex() {
   link "$REPO/setup/codex/AGENTS.md" "$HOME/.codex/AGENTS.md"
   for f in "$REPO"/agents/codex/*.toml; do
     [ -e "$f" ] || continue
-    link "$f" "$HOME/.codex/agents/$(basename "$f")"
+    codex_agent "$f"
   done
   override "$CFG/codex-config.local.toml" ""
   override "$CFG/codex-hooks.local.json" $'{}\n'

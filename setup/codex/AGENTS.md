@@ -34,7 +34,7 @@ path-scoped rules only for their matching files.
 - Keep standalone documentation, configuration, and planning edits in the main thread.
 - Use the shared `dev` workflow when the user invokes it. In shared skill
   instructions, map Claude's Agent tool to Codex subagents, Haiku to the
-  `explorer` role, Sonnet to the `implementer` role, and the Opus `reviewer`
+  `explorer` role, Sonnet to the `implementer` role, and the Sonnet `reviewer`
   to the `reviewer` role. Where a shared skill says to delegate every change,
   test run or review check, the assignments below win in Codex.
 

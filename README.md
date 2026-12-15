@@ -10,7 +10,7 @@ symlinks into this repo; other repos get nothing added.
 | Exploration | Haiku | `agents/claude/explorer.md` |
 | Source-code changes | Sonnet 5.5 | `agents/claude/implementer.md` |
 
-**Agents** (`agents/`): `agents/claude/*.md` are Markdown with YAML frontmatter (Claude Code's format); `agents/codex/*.toml` are TOML (Codex's format). Each Codex TOML points at the matching `~/.claude/agents/<name>.md`, so the instructions live once.
+**Agents** (`agents/`): `agents/claude/*.md` are Markdown with YAML frontmatter (Claude Code's format); `agents/codex/*.toml` are TOML (Codex's format). `agents/codex/<name>.toml` holds only Codex settings (model, effort). The installer generates `~/.codex/agents/<name>.toml` as a regular, self-contained file: those settings plus the body of the matching `agents/claude/<name>.md` (frontmatter stripped) as `developer_instructions`. Edit instructions only in the `.md`, then re-run `setup/install.sh`.
 
 **Rules** (`rules/`)
 - `model-routing.md` — tells the main session when to delegate.
@@ -48,7 +48,8 @@ Before any change the script runs a preflight (uv, Python, tomli-w, and that the
 Sync later: `git pull && setup/install.sh`. The script is safe to re-run: a link that is already right is skipped, and a real file in the way is moved to `~/.config/ai-skills/backup/<timestamp>/` first.
 
 What it does:
-- Symlinks `rules/*.md`, `agents/claude/*.md`, `agents/codex/*.toml`, `hooks/*` (not tests), `skills/*`, the status lines, `scripts/resolve-information`, and the files in `setup/` (`CLAUDE.md`, `AGENTS.md`) into `~/.claude`, `~/.codex`, `~/.local/bin`.
+- Symlinks `rules/*.md`, `agents/claude/*.md`, `hooks/*` (not tests), `skills/*`, the status lines, `scripts/resolve-information`, and the files in `setup/` (`CLAUDE.md`, `AGENTS.md`) into `~/.claude`, `~/.codex`, `~/.local/bin`.
+- Generates `~/.codex/agents/<name>.toml` (regular files, not links) from `agents/codex/*.toml` + `agents/claude/*.md`; fails if a TOML has no matching `.md`, or the `.md` body contains `'''`.
 - Builds `~/.claude/settings.json`, `~/.codex/config.toml` and `~/.codex/hooks.json` by merging, later wins: **live file < repo template (`setup/{claude,codex}/*.template.*`) < local override**. Templates are rendered with `envsubst '$HOME'` only.
 - Creates empty local overrides in `~/.config/ai-skills/` if missing: `claude-settings.local.json`, `codex-config.local.toml`, `codex-hooks.local.json`.
 - The templates enable the ponytail plugin for both Claude and Codex. Claude only: its status band is hidden on first install (`/ponytail band on` shows it; stays your local choice).
