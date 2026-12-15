@@ -24,7 +24,7 @@ Resolve `<information>` for the affected checkout using the shared knowledge map
 
 - Generic and personal-repo prevention rules: `rules/mistakes.md`.
 - Generic incident history:
-  ~/personal/ai-skills/references/mistakes-history.md
+  <ai-skills>/references/mistakes-history.md
 - Company-specific prevention rules:
   <information>/Mistakes.md
 - Company-specific incident history:

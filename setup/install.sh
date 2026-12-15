@@ -3,6 +3,8 @@
 #   setup/install.sh [--dry-run] [--claude] [--codex]
 # No flag for a tool means both. --dry-run changes nothing: it prints every action and
 # diffs the merged configs against the live ones (key paths only, never values).
+# A file ~/.config/ai-skills/agents/<name>.md replaces the generated Claude agent <name>: the
+# installer symlinks ~/.claude/agents/<name>.md to it (private versions, e.g. `lookup`).
 set -euo pipefail
 
 DRY=0
@@ -49,6 +51,13 @@ trap 'rm -rf "$TMP"' EXIT
 short() { printf '%s' "${1/#$HOME/\~}"; }
 say() {
   if [ "$DRY" = 1 ]; then echo "[dry-run] $*"; else echo "$*"; fi
+}
+# subst: filter that replaces the <ai-skills> token with the real repo path. The definition line in
+# the instructions template is written as <ai-skills:token> and comes out as the literal <ai-skills>.
+subst() {
+  local r
+  r="$(printf '%s' "$REPO" | sed 's/[|&\\]/\\&/g')"
+  sed -e "s|<ai-skills>|$r|g" -e 's|<ai-skills:token>|<ai-skills>|g'
 }
 mc() { uv run --no-project --quiet --python '>=3.11' --with tomli-w python "$REPO/setup/merge_config.py" "$@"; }
 
@@ -126,7 +135,7 @@ config() {
   ext="${name##*.}"
   d="$TMP/$name"
   mkdir -p "$d"
-  envsubst '$HOME' <"$tpl" >"$d/rendered.$ext"
+  envsubst '$HOME' <"$tpl" | subst >"$d/rendered.$ext"
   mc merge "$d/out.$ext" "$live" "$d/rendered.$ext" "$over"
   result="$(mc diff "$live" "$d/out.$ext")"
   if [ "$result" = IDENTICAL ]; then
@@ -153,6 +162,62 @@ config() {
   mv -f -- "$tmpf" "$target"
 }
 
+# agent_prompt NAME KIND: print the path of agents/prompts/<name>.md; fails loudly if missing or empty.
+agent_prompt() {
+  local p="$REPO/agents/prompts/$1.md"
+  [ -s "$p" ] || {
+    echo "$2 agent $1: $(short "$p") is missing or empty" >&2
+    exit 1
+  }
+  printf '%s' "$p"
+}
+
+# generate OUT DEST FROM...: install the built file OUT as a regular file at DEST (replaces a symlink,
+# backs up a different file). FROM is only for the message.
+generate() {
+  local out="$1" dest="$2"
+  shift 2
+  if [ -f "$dest" ] && [ ! -L "$dest" ] && cmp -s "$out" "$dest"; then
+    N_OK=$((N_OK + 1))
+    return 0
+  fi
+  if [ -L "$dest" ]; then
+    say "replace symlink $(short "$dest") with generated file"
+    [ "$DRY" = 1 ] || rm -- "$dest"
+  elif [ -e "$dest" ]; then
+    backup mv "$dest"
+  fi
+  say "generate $(short "$dest") from $*"
+  N_LINK=$((N_LINK + 1))
+  [ "$DRY" = 1 ] && return 0
+  mkdir -p "$(dirname "$dest")"
+  cp -- "$out" "$dest"
+}
+
+# claude_agent MD: build ~/.claude/agents/<name>.md as a regular file = the frontmatter-only
+# agents/claude/<name>.md + a blank line + the prompt agents/prompts/<name>.md.
+claude_agent() {
+  local src="$1" name prompt out
+  name="$(basename "$src" .md)"
+  # A private override wins: link to it instead of generating.
+  if [ -e "$CFG/agents/$name.md" ]; then
+    link "$CFG/agents/$name.md" "$HOME/.claude/agents/$name.md"
+    return 0
+  fi
+  prompt="$(agent_prompt "$name" claude)"
+  out="$TMP/claude-agent-$name.md"
+  { [ "$(head -n 1 "$src")" = "---" ] && [ "$(grep -c '^---$' "$src")" -ge 2 ]; } || {
+    echo "claude agent $name: $(short "$src") has no closing YAML frontmatter" >&2
+    exit 1
+  }
+  {
+    cat "$src"
+    printf '\n'
+    cat "$prompt"
+  } | subst >"$out"
+  generate "$out" "$HOME/.claude/agents/$name.md" "$(short "$src") + $(short "$prompt")"
+}
+
 shared() {
   echo "== shared: rules, agents, hooks, resolve-information"
   local f
@@ -162,7 +227,7 @@ shared() {
   done
   for f in "$REPO"/agents/claude/*.md; do
     [ -e "$f" ] || continue
-    link "$f" "$HOME/.claude/agents/$(basename "$f")"
+    claude_agent "$f"
   done
   for f in "$REPO"/hooks/*; do
     [ -f "$f" ] || continue
@@ -214,7 +279,7 @@ install_claude() {
     link "${d%/}" "$HOME/.claude/skills/$(basename "$d")"
   done
   link "$REPO/statusline/claude-statusline.sh" "$HOME/.claude/statusline.sh"
-  link "$REPO/setup/claude/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
+  instructions "$REPO/setup/claude/instructions.vars" "$HOME/.claude/CLAUDE.md"
   override "$CFG/claude-settings.local.json" $'{}\n'
   ponytail_plugin
   ponytail_band
@@ -223,36 +288,87 @@ install_claude() {
 }
 
 # codex_agent TOML: build ~/.codex/agents/<name>.toml as a regular file = the Codex settings in
-# agents/codex/<name>.toml + developer_instructions = the body of agents/claude/<name>.md (YAML
-# frontmatter stripped) as a TOML multi-line literal string. Fails loudly; never writes broken TOML.
+# agents/codex/<name>.toml + developer_instructions = the prompt agents/prompts/<name>.md as a TOML
+# multi-line literal string. Fails loudly; never writes broken TOML.
 codex_agent() {
-  local src="$1" name md dest out
+  local src="$1" name md out
   name="$(basename "$src" .toml)"
-  md="$REPO/agents/claude/$name.md"
-  dest="$HOME/.codex/agents/$name.toml"
+  md="$(agent_prompt "$name" codex)"
   out="$TMP/agent-$name.toml"
-  [ -f "$md" ] || {
-    echo "codex agent $name: no matching $(short "$md")" >&2
-    exit 1
-  }
-  [ "$(head -n 1 "$md")" = "---" ] || {
-    echo "codex agent $name: $(short "$md") has no YAML frontmatter" >&2
-    exit 1
-  }
   if grep -q '^developer_instructions' "$src"; then
-    echo "codex agent $name: remove developer_instructions from $(short "$src"); install.sh fills it from the .md" >&2
+    echo "codex agent $name: remove developer_instructions from $(short "$src"); install.sh fills it from the prompt" >&2
     exit 1
   fi
-  if awk 'NR == 1 { next } !done { if ($0 == "---") done = 1; next } index($0, "'"'''"'") { bad = 1 } END { exit !bad }' "$md"; then
-    echo "codex agent $name: body of $(short "$md") contains ''' which would break the TOML literal string" >&2
+  if grep -q "'''" "$md"; then
+    echo "codex agent $name: $(short "$md") contains ''' which would break the TOML literal string" >&2
     exit 1
   fi
   {
     cat "$src"
-    printf "developer_instructions = '''\n"
-    awk 'NR == 1 { next } !done { if ($0 == "---") done = 1; next } { print }' "$md"
+    printf "developer_instructions = '''\n\n"
+    cat "$md"
     printf "'''\n"
-  } >"$out"
+  } | subst >"$out"
+  generate "$out" "$HOME/.codex/agents/$name.toml" "$(short "$src") + $(short "$md")"
+}
+
+# instructions VARS DEST: render setup/instructions.template.md with the KEY=value lines of VARS
+# (\n in a value = newline) into DEST as a regular file, then appends any further args (files) under
+# "# Included rules". Fails loudly on a placeholder without a
+# value, or a value never used; never writes a half-rendered file.
+instructions() {
+  local vars="$1" dest="$2" tpl="$REPO/setup/instructions.template.md" out
+  out="$TMP/instructions-$(basename "$(dirname "$vars")").md"
+  awk '
+    FNR == NR {
+      if ($0 ~ /^#/ || $0 !~ /=/) next
+      i = index($0, "=")
+      v = substr($0, i + 1)
+      gsub(/\\n/, "\n", v)
+      val[substr($0, 1, i - 1)] = v
+      next
+    }
+    {
+      line = $0
+      res = ""
+      while ((s = index(line, "@@")) > 0) {
+        rest = substr(line, s + 2)
+        e = index(rest, "@@")
+        key = substr(rest, 1, e - 1)
+        if (e == 0 || !(key in val)) {
+          printf "unfilled placeholder on template line %d: %s\n", FNR, substr(line, s) > "/dev/stderr"
+          bad = 1
+          exit 1
+        }
+        used[key] = 1
+        res = res substr(line, 1, s - 1) val[key]
+        line = substr(rest, e + 2)
+      }
+      print res line
+    }
+    END {
+      if (bad) exit 1
+      for (k in val) if (!(k in used)) { printf "unused variable: %s\n", k > "/dev/stderr"; unused = 1 }
+      if (unused) exit 1
+    }
+  ' "$vars" "$tpl" >"$out" || {
+    echo "instructions $(short "$dest"): rendering $(short "$tpl") with $(short "$vars") failed" >&2
+    exit 1
+  }
+  if [ "$#" -gt 2 ]; then
+    local inc
+    printf '\n# Included rules\n' >>"$out"
+    for inc in "${@:3}"; do
+      if [ ! -s "$inc" ]; then
+        echo "instructions $(short "$dest"): included file $(short "$inc") is missing or empty" >&2
+        exit 1
+      fi
+      printf '\n## %s\n\n' "${inc#"$REPO"/}" >>"$out"
+      # drop a YAML frontmatter block on line 1
+      awk 'NR == 1 && $0 == "---" { fm = 1; next } fm && $0 == "---" { fm = 0; next } !fm' "$inc" >>"$out"
+    done
+  fi
+  subst <"$out" >"$out.sub" && mv -- "$out.sub" "$out"
   if [ -f "$dest" ] && [ ! -L "$dest" ] && cmp -s "$out" "$dest"; then
     N_OK=$((N_OK + 1))
     return 0
@@ -263,7 +379,7 @@ codex_agent() {
   elif [ -e "$dest" ]; then
     backup mv "$dest"
   fi
-  say "generate $(short "$dest") from $(short "$src") + $(short "$md")"
+  say "generate $(short "$dest") from $(short "$tpl") + $(short "$vars")"
   N_LINK=$((N_LINK + 1))
   [ "$DRY" = 1 ] && return 0
   mkdir -p "$(dirname "$dest")"
@@ -275,7 +391,9 @@ install_codex() {
   local f
   link "$REPO/skills/session-handover" "$HOME/.codex/skills/session-handover"
   link "$REPO/statusline/codex-statusline.py" "$HOME/.codex/statusline.py"
-  link "$REPO/setup/codex/AGENTS.md" "$HOME/.codex/AGENTS.md"
+  # Codex loads only AGENTS.md, so the always-needed files are pasted in.
+  instructions "$REPO/setup/codex/instructions.vars" "$HOME/.codex/AGENTS.md" \
+    "$REPO/rules/user-preferences.md" "$REPO/rules/shell-and-git.md" "$REPO/references/review-redaction.md"
   for f in "$REPO"/agents/codex/*.toml; do
     [ -e "$f" ] || continue
     codex_agent "$f"

@@ -12,7 +12,7 @@ Short, full simple sentences, for a reader who knows nothing of the topic or thi
 - Answer only what was asked. A deferral ("later", "X first") is binding until I reopen it; anything adjacent gets one line at the end.
 - "Show me X" / "how do I see X" → give the command; don't run it.
 - An API key I paste in chat: use it as asked, keep it out of commits, logs and output; don't raise rotation or exposure.
-- Reviews, audits, scans and security sweeps (incl. their sub-agents) follow `~/personal/ai-skills/references/review-redaction.md`: never reproduce secret or PII values.
+- Reviews, audits, scans and security sweeps (incl. their sub-agents) follow `<ai-skills>/references/review-redaction.md`: never reproduce secret or PII values.
 
 ### Tell the truth
 

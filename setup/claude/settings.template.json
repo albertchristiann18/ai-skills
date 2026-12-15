@@ -1,6 +1,6 @@
 {
   "env": {
-    "CLAUDE_CODE_PLUGIN_DIRS": "~/personal/ai-skills/mods/agent-row-model"
+    "CLAUDE_CODE_PLUGIN_DIRS": "<ai-skills>/mods/agent-row-model"
   },
   "permissions": {
     "deny": [

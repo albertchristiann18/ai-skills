@@ -30,7 +30,7 @@ Superseded 2026-11-29 — see "Scratch + note taker" below. Same for work and pe
 
 - **Detail** (wayfinder map, decision tickets, research, spec, build tickets) → repo `.scratch/<slug>/`, local-only, never committed.
 - **Curated record** → `<vault>/<Feature>.md`: dated decision bullets (choice + one-line why) linking to `.scratch/<slug>/`. The vault note is the final record (no ADRs).
-- Vault chosen by repo location: `~/julo/*` → `~/knowledge-base/julo/`; `~/personal/*` → `~/knowledge-base/personal/`.
+- Vault chosen by repo location: `<work-repos>/*` → `<work-vault>/`; `~/personal/*` → `~/knowledge-base/personal/`.
 - **Code** → repo (git).
 
 ## Stage skills after planning
@@ -82,13 +82,13 @@ Storage (work and personal alike):
 - §11 invokes `/note` with what to record (decision + why, `## Open` stage line, links); `/note` does the write and the vault commit.
 
 `/note` changes:
-- Generalised: vault by repo location (as `/dev` §1). Note rules move from `~/julo/CLAUDE.md` (lines 57–85) into `/note` SKILL.md — one copy.
-- `~/julo/CLAUDE.md` keeps only the trigger ("check the topic note before work, update on your own") + pointer to `/note`. New `~/personal/CLAUDE.md` gets the same trigger + pointer.
-- Global `settings.json`: `additionalDirectories` + Edit/Write allow for `~/knowledge-base/julo/**` and `~/knowledge-base/personal/**`.
+- Generalised: vault by repo location (as `/dev` §1). Note rules move from `<work-repos>/CLAUDE.md` (lines 57–85) into `/note` SKILL.md — one copy.
+- `<work-repos>/CLAUDE.md` keeps only the trigger ("check the topic note before work, update on your own") + pointer to `/note`. New `~/personal/CLAUDE.md` gets the same trigger + pointer.
+- Global `settings.json`: `additionalDirectories` + Edit/Write allow for `<work-vault>/**` and `~/knowledge-base/personal/**`.
 
 Migration:
 - mini-erp: `scratch/` → `.scratch/`; update refs (`.claude/CLAUDE.md`, `rules/*`, `CONTEXT.md`, `GUIDELINE.md`, `docs/agents/issue-tracker.md` keeps repo-only rules, `tickets.md`, `PRODUCT.md`); `settings.json` `scratch/**` → `.scratch/**`; drop the `.git/info/exclude` line.
-- `global-skills-layer` → `~/personal/ai-skills/.scratch/global-skills-layer/` (it plans the laptop-wide skill layer, not mini-erp).
+- `global-skills-layer` → `<ai-skills>/.scratch/global-skills-layer/` (it plans the laptop-wide skill layer, not mini-erp).
 - mini-erp-backend `docs/adr/0001-accrual-basis-for-v1.md:23-24` paths → `.scratch/` in the next backend PR.
 - Backfill 5 notes in `~/knowledge-base/personal/` (subagents draft, user reviews before commit): Frontend Refactor, Money Decimal, Backend Refactor, PnL Report under hub `Mini ERP`; Global Skills Layer under hub `Claude Setup`. `pnl-report` is live (map 32/34 resolved) — `/dev` resumes it at the plan stage.
 - work: 26 `.scratch/` efforts all already have vault notes — no backfill.

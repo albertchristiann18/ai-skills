@@ -4,15 +4,15 @@
       {
         "hooks": [
           {
-            "command": "python3 $HOME/.claude/hooks/no-cd-guard.py",
+            "command": "python3 <ai-skills>/hooks/no-cd-guard.py",
             "type": "command"
           },
           {
-            "command": "python3 $HOME/.claude/hooks/no-shell-var-guard.py",
+            "command": "python3 <ai-skills>/hooks/no-shell-var-guard.py",
             "type": "command"
           },
           {
-            "command": "python3 $HOME/personal/ai-skills/hooks/no-destructive-git-guard.py",
+            "command": "python3 <ai-skills>/hooks/no-destructive-git-guard.py",
             "type": "command"
           }
         ],
@@ -23,7 +23,7 @@
       {
         "hooks": [
           {
-            "command": "/opt/homebrew/bin/python3.14 $HOME/personal/ai-skills/statusline/codex-subagent-hook.py",
+            "command": "/opt/homebrew/bin/python3.14 <ai-skills>/statusline/codex-subagent-hook.py",
             "timeout": 5,
             "type": "command"
           }
@@ -34,7 +34,7 @@
       {
         "hooks": [
           {
-            "command": "/opt/homebrew/bin/python3.14 $HOME/personal/ai-skills/statusline/codex-subagent-hook.py",
+            "command": "/opt/homebrew/bin/python3.14 <ai-skills>/statusline/codex-subagent-hook.py",
             "timeout": 5,
             "type": "command"
           }

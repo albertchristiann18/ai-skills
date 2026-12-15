@@ -1,0 +1,4 @@
+name = "writer"
+description = "Writes and edits docs: notes, mistakes entries, specs, tickets, markdown and text files. Never touches source code. Give it exact target paths and the decided content."
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"

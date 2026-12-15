@@ -7,10 +7,10 @@ symlinks into this repo; other repos get nothing added.
 | Work | Model | Where |
 |---|---|---|
 | Planning, docs, config | Opus 5.5 | main session |
-| Exploration | Haiku | `agents/claude/explorer.md` |
-| Source-code changes | Sonnet 5.5 | `agents/claude/implementer.md` |
+| Exploration | Haiku | `agents/prompts/explorer.md` |
+| Source-code changes | Sonnet 5.5 | `agents/prompts/implementer.md` |
 
-**Agents** (`agents/`): `agents/claude/*.md` are Markdown with YAML frontmatter (Claude Code's format); `agents/codex/*.toml` are TOML (Codex's format). `agents/codex/<name>.toml` holds only Codex settings (model, effort). The installer generates `~/.codex/agents/<name>.toml` as a regular, self-contained file: those settings plus the body of the matching `agents/claude/<name>.md` (frontmatter stripped) as `developer_instructions`. Edit instructions only in the `.md`, then re-run `setup/install.sh`.
+**Agents** (`agents/`): `agents/prompts/<name>.md` holds each agent's prompt text, shared by both tools. `agents/claude/<name>.md` is only the YAML frontmatter (Claude Code settings); `agents/codex/<name>.toml` is only Codex settings. The installer generates `~/.claude/agents/<name>.md` (frontmatter + prompt) and `~/.codex/agents/<name>.toml` (settings + prompt as `developer_instructions`) as regular, self-contained files. Edit prompts only in `agents/prompts/`, then re-run `setup/install.sh`.
 
 **Rules** (`rules/`)
 - `model-routing.md` — tells the main session when to delegate.
@@ -36,10 +36,12 @@ symlinks into this repo; other repos get nothing added.
 Prerequisites: `git`, `uv`, `envsubst` (from gettext, `brew install gettext`), Python 3.11+ (uv fetches it if missing), Claude Code and/or Codex.
 
 ```sh
-git clone <this-repo-url> ~/personal/ai-skills
-~/personal/ai-skills/setup/install.sh --dry-run   # prints every action; changes nothing
-~/personal/ai-skills/setup/install.sh             # does it
+git clone <this-repo-url> <ai-skills>
+<ai-skills>/setup/install.sh --dry-run   # prints every action; changes nothing
+<ai-skills>/setup/install.sh             # does it
 ```
+
+`<ai-skills>` means the folder you cloned this repo into; any location works.
 
 Flags: `--claude` or `--codex` limits it to one tool (default both). The rules, agents and hooks are always linked into `~/.claude`, even with `--codex`, because both tools read them. Claude links every `skills/*/`; Codex gets only `session-handover`.
 
@@ -48,8 +50,9 @@ Before any change the script runs a preflight (uv, Python, tomli-w, and that the
 Sync later: `git pull && setup/install.sh`. The script is safe to re-run: a link that is already right is skipped, and a real file in the way is moved to `~/.config/ai-skills/backup/<timestamp>/` first.
 
 What it does:
-- Symlinks `rules/*.md`, `agents/claude/*.md`, `hooks/*` (not tests), `skills/*`, the status lines, `scripts/resolve-information`, and the files in `setup/` (`CLAUDE.md`, `AGENTS.md`) into `~/.claude`, `~/.codex`, `~/.local/bin`.
-- Generates `~/.codex/agents/<name>.toml` (regular files, not links) from `agents/codex/*.toml` + `agents/claude/*.md`; fails if a TOML has no matching `.md`, or the `.md` body contains `'''`.
+- Symlinks `rules/*.md`, `hooks/*` (not tests), `skills/*`, the status lines and `scripts/resolve-information` into `~/.claude`, `~/.codex`, `~/.local/bin`.
+- Generates the global instruction files `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md` (regular files, not links) from one shared template, `setup/instructions.template.md`, filled with each tool's own values from `setup/claude/instructions.vars` and `setup/codex/instructions.vars` (`KEY=value` lines, `\n` = newline). Both files cover the same topics in the same order and never mention the other tool, except that both tell the agent to read a repo's `CLAUDE.md` / `.claude/rules/`. Edit the template or the vars, never the generated files. The installer fails on a placeholder without a value or a value never used.
+- Generates `~/.claude/agents/<name>.md` from `agents/claude/*.md` + `agents/prompts/*.md`, and `~/.codex/agents/<name>.toml` from `agents/codex/*.toml` + `agents/prompts/*.md` (regular files, not links); fails if a prompt is missing or empty, a Claude file has no closing frontmatter, or a prompt contains `'''` (Codex).
 - Builds `~/.claude/settings.json`, `~/.codex/config.toml` and `~/.codex/hooks.json` by merging, later wins: **live file < repo template (`setup/{claude,codex}/*.template.*`) < local override**. Templates are rendered with `envsubst '$HOME'` only.
 - Creates empty local overrides in `~/.config/ai-skills/` if missing: `claude-settings.local.json`, `codex-config.local.toml`, `codex-hooks.local.json`.
 - The templates enable the ponytail plugin for both Claude and Codex. Claude only: its status band is hidden on first install (`/ponytail band on` shows it; stays your local choice).
@@ -67,10 +70,12 @@ The template holds only shareable keys; machine-specific and company-specific se
 
 Local-only changes (extra permissions, trusted projects, private MCP servers) go in the override files. Do not put them in the templates, because this repo is public.
 
+A Claude agent can be overridden whole: if `~/.config/ai-skills/agents/<name>.md` exists, the installer symlinks `~/.claude/agents/<name>.md` to it instead of generating the agent. The repo's `lookup` agent lists no MCP servers; a private version with them goes in that override path (a symlink into a private notes repo works).
+
 Not installed by the script (do these by hand):
 - herdr hook scripts (`~/.claude/hooks/herdr-agent-state.sh`, `~/.codex/herdr-agent-state.sh`) and their hook entries. Herdr manages them in the live files.
 - `~/.codex/rules/*.rules`.
-- The private `lookup` agent and company skills, installed from the private vault.
+- Company skills, installed from the private vault.
 - Matt Pocock skills: `npx skills add mattpocock/skills -g`.
 - Graphify: `graphify install`.
 - `~/.config/ai-skills/information-roots.json`, mapping workspace roots to information directories (paths absolute or home-relative):

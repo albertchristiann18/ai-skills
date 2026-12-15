@@ -381,7 +381,7 @@ Ensure the work needed for recovery is saved before presenting a fresh
 session as ready. If saving is blocked, report what remains unsaved.
 A failed push may still leave a usable local commit; say so accurately.
 
-Hand over with the `session-handover` skill (hand-over rule in `~/personal/ai-skills/rules/user-preferences.md`).
+Hand over with the `session-handover` skill (hand-over rule in `<ai-skills>/rules/user-preferences.md`).
 Give the next-session command as `$dev <Feature>` in Codex and
 `/dev <Feature>` in Claude Code.
 

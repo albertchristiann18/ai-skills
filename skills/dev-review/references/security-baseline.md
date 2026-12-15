@@ -8,7 +8,7 @@ Rules:
 - **Flag** items are judgement calls.
 - Check only what the diff adds or touches, plus code it calls or is called by. Skip anything tooling in the repo already enforces (a linter rule, CI scanner).
 - Placeholders (`changeme`, `xxx`, `<your-key>`, test fixtures clearly fake) are not secrets.
-- **Never echo a secret or PII value in the report** — see `~/personal/ai-skills/references/review-redaction.md`.
+- **Never echo a secret or PII value in the report** — see `<ai-skills>/references/review-redaction.md`.
 
 ## Secrets and config
 
