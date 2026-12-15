@@ -43,6 +43,22 @@ Source: https://developers.openai.com/codex/hooks (redirects to https://learn.ch
 Source: https://learn.chatgpt.com/docs/config-file/config-advanced
 - `notify` is separate: `notify = [...]` in ~/.codex/config.toml runs a program on `agent-turn-complete` only; it can't inspect or block anything.
 
+## Docs check 2026-12-16 (quoted from the pages)
+
+Codex:
+- https://learn.chatgpt.com/docs/hooks — PreToolUse "allow" only with an input rewrite: "Return `updatedInput` only with `permissionDecision: "allow"`; other `updatedInput` shapes are reported as errors." `permissionDecision: "ask"` is "parsed but not supported yet."
+- Same page — PermissionRequest can approve: "`hookSpecificOutput.decision.behavior` set to `"allow"` or `"deny"`"; "any `deny` wins."
+- Same page — UserPromptSubmit adds context: "Plain text on `stdout` is added as extra developer context." and "`hookSpecificOutput.additionalContext` is added as extra developer context."
+- Same page — `transcript_path`: "Path to the session transcript file, if any." Its format "isn't a stable interface for hooks and may change over time." No documented context-size record; `PostModelRequest` includes `token_usage`.
+- https://learn.chatgpt.com/docs/agent-approvals-security — under `on-request`, "commands allowed by the sandbox can run without approval." Whether `git status` runs unprompted in the `read-only` sandbox: not documented.
+- https://learn.chatgpt.com/docs/agent-configuration/rules — `.rules` "`allow`: Run the command outside the sandbox without prompting."; "Codex applies the most restrictive decision when more than one rule matches."
+
+Claude Code:
+- https://code.claude.com/docs/en/memory — "Rules without `paths` frontmatter are loaded at launch with the same priority as `.claude/CLAUDE.md`." "Personal rules in `~/.claude/rules/` apply to every project on your machine." With `paths`: "These conditional rules only apply when Claude is working with files matching the specified patterns."
+- https://code.claude.com/docs/en/permissions — "PreToolUse hook decisions don't bypass permission rules. Claude Code evaluates deny and ask rules regardless of what a PreToolUse hook returns: a matching deny rule blocks the call." Order: "deny, then ask, then allow."
+- Same page — compound commands: "Deny and ask rules apply when any subcommand matches them." So `Bash(cd:*)` also catches `foo && cd x`.
+- Same page — "A Bash rule matches the command text Claude writes ... It doesn't match the same program invoked in a different form." Example: `Bash(git push *)` does not stop `git -C . push origin main`. So `Bash(git clean:*)` misses `git -C <path> clean` (inference from the example), which is why Claude also runs `no-destructive-git-guard.py`.
+
 ## Porting a Claude PreToolUse guard to Codex
 
 - Keep `Bash` as the matcher; exit 2 + stderr reason works in both.
