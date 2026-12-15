@@ -10,6 +10,7 @@ Each kind of information has exactly one home. Never keep a second copy; link to
 | Mistakes + what to do instead | `rules/mistakes.md`; repo-specific → `<information>/Mistakes.md` |
 | Repo-specific conventions | that repo's `CLAUDE.md` / `.claude/rules/` |
 | Topic knowledge: decisions, findings, in-progress state | notes in `<information>/` via `note` |
+| Anything Claude would "remember" | the vault, via `note`; auto-memory is off (`autoMemoryEnabled: false`), never write `~/.claude/projects/*/memory/` |
 | Planning artifacts | `<information>/development_planning/<scope>/` |
 | Graphify artifacts | `<information>/graphify-out/<repo-name>/` |
 | Saved UI design decisions (`interface-design`) | `<information>/design_systems/<repo-name>.md` |
