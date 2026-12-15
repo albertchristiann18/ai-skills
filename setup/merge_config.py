@@ -5,7 +5,8 @@ Usage:
   merge_config.py diff A B                print IDENTICAL, or only the differing key paths
 
 Objects merge recursively, arrays are unioned (order kept, duplicates removed)
-except `args` (a command line), which the later file replaces; scalars: later wins. Missing or empty input files are skipped. The format comes
+except `args` (a command line), which the later file replaces and hook-group lists under a top-level
+`hooks` key, where a later group replaces every earlier group with the same `matcher`; scalars: later wins. Missing or empty input files are skipped. The format comes
 from the file extension. The diff never prints values.
 """
 import json
@@ -33,13 +34,29 @@ def dump(data, path):
         p.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
 
 
-def merge(base, over):
+def merge_hook_groups(base, over):
+    # hook groups are keyed by matcher: a changed template group must replace the old live one, not sit next to it
+    out = list(base)
+    for group in over:
+        out = [g for g in out if g.get("matcher") != group.get("matcher")]
+        out.append(group)
+    return out
+
+
+def merge(base, over, root=True):
     if isinstance(base, dict) and isinstance(over, dict):
         out = dict(base)
         for key, value in over.items():
+            if root and key == "hooks" and isinstance(base.get(key), dict) and isinstance(value, dict):
+                out[key] = dict(base[key])
+                for event, groups in value.items():
+                    old = base[key].get(event)
+                    ok = isinstance(old, list) and isinstance(groups, list) and all(isinstance(g, dict) for g in old + groups)
+                    out[key][event] = merge_hook_groups(old, groups) if ok else merge(old, groups, False) if event in base[key] else groups
+                continue
             # an `args` array is one command line: the later file replaces it, never unions
             if key in base and not (key == "args" and isinstance(value, list)):
-                out[key] = merge(base[key], value)
+                out[key] = merge(base[key], value, False)
             else:
                 out[key] = value
         return out

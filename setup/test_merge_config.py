@@ -79,3 +79,15 @@ def test_args_replaced_other_arrays_unioned():
 
 def test_array_changed_entry_keeps_old(tmp_path):
     assert merge(["old-hook"], ["new-hook"]) == ["old-hook", "new-hook"]
+
+
+def test_hook_groups_keyed_by_matcher():
+    live = {"hooks": {
+        "PreToolUse": [{"matcher": "Bash", "hooks": [{"command": "a"}]}, {"matcher": "Bash", "hooks": [{"command": "b"}]}],
+        "SessionStart": [{"hooks": [{"command": "herdr"}]}],
+    }}
+    tpl = {"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [{"command": "a"}, {"command": "c"}]}]}}
+    assert merge(live, tpl) == {"hooks": {
+        "PreToolUse": tpl["hooks"]["PreToolUse"],
+        "SessionStart": live["hooks"]["SessionStart"],
+    }}

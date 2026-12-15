@@ -17,7 +17,7 @@ def last_usage_size(lines):
             if entry.get("type") == "event_msg":  # Codex rollout record
                 p = entry["payload"]
                 if p.get("type") == "token_count" and p.get("info"):
-                    # shortcut: Codex does not document which field is the context size; last_token_usage.total_tokens assumed
+                    # last_token_usage = the latest model call (≈ current context; drops after compaction); total_token_usage is cumulative. Checked in local Codex logs 2026-12-16, undocumented by OpenAI.
                     return p["info"]["last_token_usage"]["total_tokens"]
                 continue
             msg = entry["message"]

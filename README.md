@@ -55,9 +55,9 @@ What it does:
 - Claude: installs the ponytail plugin automatically (`claude plugin install ponytail@ponytail --marketplace DietrichGebert/ponytail`, needs Claude Code 2.1.292+) when the `claude` CLI exists and `claude plugin list` does not show it. `enabledPlugins` alone does not install it. A failure only warns.
 - Codex (manual, no documented CLI install): open `/plugins` in Codex and install `ponytail` from the `ponytail` marketplace, then start a new session.
 
-Merge rules (`setup/merge_config.py`): objects merge recursively, arrays are unioned (order kept, duplicates removed), scalars: later wins. Trade-offs:
+Merge rules (`setup/merge_config.py`): objects merge recursively, arrays are unioned (order kept, duplicates removed; hook groups under `hooks` are keyed by `matcher`, the later group replaces the earlier), scalars: later wins. Trade-offs:
 - A key removed from the template stays in the live file, and arrays only grow.
-- A changed hook entry in the template leaves the old entry in the live file, so both run. Remove the old one by hand or via the override.
+- A hook group in the override replaces the template group with the same `matcher`, so repeat the template's commands there if you want both.
 - The TOML rewrite drops comments and formatting in `config.toml` (a backup is kept).
 - An existing symlink at a link target is replaced without a backup (only the pointer is replaced).
 - A live config that is a symlink is written through to its target (backup of the content first, atomic replace).
