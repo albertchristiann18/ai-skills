@@ -1,0 +1,5 @@
+name = "implementer"
+description = "Implements approved source changes from a plan with specific acceptance checks."
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
+developer_instructions = "Read and follow the Markdown instructions after the YAML frontmatter in ~/.claude/agents/implementer.md. The model and tool metadata in that frontmatter is for Claude Code."

@@ -14,4 +14,5 @@ A recognised mistake (correction, retracted claim, wrong assumption, broken rule
 - **Complete surveys:** never `head`-cap a listing that drives a decision or a count; count first and say when output was truncated.
 - **Config changes:** before changing `~/.claude/settings.json`, hooks or rules, look up the Claude Setup note for an existing decision.
 - **Hand-over:** every time asked-for work finishes, even after an earlier hand-over, give all three parts from `skills/session-handover` ("Safe to clear" with paths included).
+- **Moving linked files:** moving a repo file that a live symlink points at (agents, rules, skills) breaks it at once (2026-12-15: agents vanished mid-session). Re-run `setup/install.sh` in the same step, then check every link resolves.
 - **Rule changes:** review touched files against the new rule, incl. the public-repo privacy constraint.

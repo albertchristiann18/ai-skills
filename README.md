@@ -7,8 +7,10 @@ symlinks into this repo; other repos get nothing added.
 | Work | Model | Where |
 |---|---|---|
 | Planning, docs, config | Opus 5.5 | main session |
-| Exploration | Haiku | `agents/explorer.md` |
-| Source-code changes | Sonnet 5.5 | `agents/implementer.md` |
+| Exploration | Haiku | `agents/claude/explorer.md` |
+| Source-code changes | Sonnet 5.5 | `agents/claude/implementer.md` |
+
+**Agents** (`agents/`): `agents/claude/*.md` are Markdown with YAML frontmatter (Claude Code's format); `agents/codex/*.toml` are TOML (Codex's format). Each Codex TOML points at the matching `~/.claude/agents/<name>.md`, so the instructions live once.
 
 **Rules** (`rules/`)
 - `model-routing.md` — tells the main session when to delegate.
@@ -31,59 +33,61 @@ symlinks into this repo; other repos get nothing added.
 
 ## Install
 
+Prerequisites: `git`, `uv`, `envsubst` (from gettext, `brew install gettext`), Python 3.11+ (uv fetches it if missing), Claude Code and/or Codex.
+
 ```sh
-REPO=~/personal/ai-skills
-mkdir -p ~/.claude/agents ~/.claude/rules ~/.claude/hooks ~/.claude/skills ~/.local/bin ~/.config/ai-skills
-ln -s "$REPO/scripts/resolve-information" ~/.local/bin/resolve-information
-for f in explorer implementer; do ln -s $REPO/agents/$f.md ~/.claude/agents/$f.md; done
-for f in model-routing shell-and-git code-reuse context-files knowledge-map; do ln -s $REPO/rules/$f.md ~/.claude/rules/$f.md; done
-for f in require-sonnet-for-code.sh git-read-autoapprove.py no-cd-guard.py; do ln -s $REPO/hooks/$f ~/.claude/hooks/$f; done
-for s in dev dev-tickets dev-tdd dev-review dev-build note interface-design shadcn; do ln -s $REPO/skills/$s ~/.claude/skills/$s; done
+git clone <this-repo-url> ~/personal/ai-skills
+~/personal/ai-skills/setup/install.sh --dry-run   # prints every action; changes nothing
+~/personal/ai-skills/setup/install.sh             # does it
 ```
 
-Create `~/.config/ai-skills/information-roots.json` locally with workspace roots mapped to existing information directories. Paths may be absolute or home-relative. Example:
+Flags: `--claude` or `--codex` limits it to one tool (default both). The rules, agents and hooks are always linked into `~/.claude`, even with `--codex`, because both tools read them. Claude links every `skills/*/`; Codex gets only `session-handover`.
 
-```json
-{
-  "~/workspaces/group-a": "~/knowledge-base/group-a",
-  "~/workspaces/group-b": "~/knowledge-base/group-b"
-}
-```
+Before any change the script runs a preflight (uv, Python, tomli-w, and that the live configs parse) and aborts on failure.
 
-`~/.local/bin/resolve-information "<checkout-root>"` prints `<information>`. Plans live at `<information>/development_planning/<scope>/` and graphs at `<information>/graphify-out/<repo-name>/`. See `~/.claude/rules/knowledge-map.md` for scope naming.
+Sync later: `git pull && setup/install.sh`. The script is safe to re-run: a link that is already right is skipped, and a real file in the way is moved to `~/.config/ai-skills/backup/<timestamp>/` first.
 
-Then add to `~/.claude/settings.json` (merge into existing `hooks` / `permissions`; substitute the resolved directory):
+What it does:
+- Symlinks `rules/*.md`, `agents/claude/*.md`, `agents/codex/*.toml`, `hooks/*` (not tests), `skills/*`, the status lines, `scripts/resolve-information`, and the files in `setup/` (`CLAUDE.md`, `AGENTS.md`) into `~/.claude`, `~/.codex`, `~/.local/bin`.
+- Builds `~/.claude/settings.json`, `~/.codex/config.toml` and `~/.codex/hooks.json` by merging, later wins: **live file < repo template (`setup/{claude,codex}/*.template.*`) < local override**. Templates are rendered with `envsubst '$HOME'` only.
+- Creates empty local overrides in `~/.config/ai-skills/` if missing: `claude-settings.local.json`, `codex-config.local.toml`, `codex-hooks.local.json`.
+- The templates enable the ponytail plugin for both Claude and Codex. Claude only: its status band is hidden on first install (`/ponytail band on` shows it; stays your local choice).
+- Claude: installs the ponytail plugin automatically (`claude plugin install ponytail@ponytail --marketplace DietrichGebert/ponytail`, needs Claude Code 2.1.292+) when the `claude` CLI exists and `claude plugin list` does not show it. `enabledPlugins` alone does not install it. A failure only warns.
+- Codex (manual, no documented CLI install): open `/plugins` in Codex and install `ponytail` from the `ponytail` marketplace, then start a new session.
 
-```json
-"permissions": {
-  "additionalDirectories": ["<information>"],
-  "allow": ["Edit(<information>/**)", "Write(<information>/**)"],
-  "ask":  ["Bash(git commit:*)", "Bash(git add:*)", "Bash(git push:*)"],
-  "deny": ["Bash(cd:*)", "Bash(git reset --hard:*)", "Bash(git clean:*)", "Bash(git rebase:*)",
-           "Bash(git branch -D:*)", "Bash(git rm:*)", "Bash(git filter-branch:*)"]
-},
-"hooks": {
-  "PreToolUse": [
-    {
-      "matcher": "Edit|Write|NotebookEdit",
-      "hooks": [
-        { "type": "command", "command": "bash ~/.claude/hooks/require-sonnet-for-code.sh", "timeout": 10 }
-      ]
-    },
-    {
-      "matcher": "Bash",
-      "hooks": [
-        { "type": "command", "if": "Bash(git *)", "command": "python3 ~/.claude/hooks/git-read-autoapprove.py" },
-        { "type": "command", "command": "python3 ~/.claude/hooks/no-cd-guard.py" }
-      ]
-    }
-  ]
-}
-```
+Merge rules (`setup/merge_config.py`): objects merge recursively, arrays are unioned (order kept, duplicates removed), scalars: later wins. Trade-offs:
+- A key removed from the template stays in the live file, and arrays only grow.
+- A changed hook entry in the template leaves the old entry in the live file, so both run. Remove the old one by hand or via the override.
+- The TOML rewrite drops comments and formatting in `config.toml` (a backup is kept).
+- An existing symlink at a link target is replaced without a backup (only the pointer is replaced).
+- A live config that is a symlink is written through to its target (backup of the content first, atomic replace).
 
-Optional: the ponytail plugin as the `implementer` persona — `/plugin install ponytail@ponytail`, then `"env": { "PONYTAIL_SUBAGENT_MATCHER": "^implementer$" }`.
+The template holds only shareable keys; machine-specific and company-specific settings stay in the live file or in a local override.
 
-Needs `jq` and `python3`. Restart Claude Code after installing.
+Local-only changes (extra permissions, trusted projects, private MCP servers) go in the override files. Do not put them in the templates, because this repo is public.
+
+Not installed by the script (do these by hand):
+- herdr hook scripts (`~/.claude/hooks/herdr-agent-state.sh`, `~/.codex/herdr-agent-state.sh`) and their hook entries. Herdr manages them in the live files.
+- `~/.codex/rules/*.rules`.
+- The private `lookup` agent and company skills, installed from the private vault.
+- Matt Pocock skills: `npx skills add mattpocock/skills -g`.
+- Graphify: `graphify install`.
+- `~/.config/ai-skills/information-roots.json`, mapping workspace roots to information directories (paths absolute or home-relative):
+
+  ```json
+  {
+    "~/workspaces/group-a": "~/knowledge-base/group-a",
+    "~/workspaces/group-b": "~/knowledge-base/group-b"
+  }
+  ```
+
+  `~/.local/bin/resolve-information "<checkout-root>"` prints `<information>`. See `rules/knowledge-map.md` for scope naming.
+- Codex: the status-line MCP server runs with `/opt/homebrew/bin/python3.14`; edit `setup/codex/config.template.toml` and `hooks.template.json` if your Python lives elsewhere. See `statusline/README.md` for turning the status line on in Codex.
+- Plugin choices (`enabledPlugins` beyond the official ones, marketplaces) stay in the live file.
+
+New dependency (flagged): `tomli-w`, to write TOML. The installer pulls it on the fly (`uv run --no-project --with tomli-w`); nothing is installed globally. Tests: `uv run --no-project --with tomli-w --with pytest pytest setup/test_merge_config.py`.
+
+Optional: the ponytail plugin as the `implementer` persona, `"env": { "PONYTAIL_SUBAGENT_MATCHER": "^implementer$" }`. Restart Claude Code and Codex after installing.
 
 ## Known gaps
 

@@ -13,4 +13,4 @@ When creating or editing a Claude context file (any `CLAUDE.md`, or anything und
 - `CLAUDE.md` — **under 200 lines.** Longer files cost context every session and reduce adherence. If it grows: facts → path-scoped `rules/`, procedures → `skills/`.
 - Any `SKILL.md` — **under 500 lines.**
 - `rules/*.md` — one topic per file; path-scope with `paths:` frontmatter whenever the rule only applies to one repo.
-- Agent files (`agents/*.md`) — every line must change the agent's behavior; if removing a line wouldn't cause mistakes, remove it. Exception: lines encoding real past incidents stay.
+- Agent files (`agents/claude/*.md`) — every line must change the agent's behavior; if removing a line wouldn't cause mistakes, remove it. Exception: lines encoding real past incidents stay.

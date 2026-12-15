@@ -1,0 +1,27 @@
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
+service_tier = "default"
+tool_output_token_limit = 4000
+
+[tui]
+status_line = ["model-with-reasoning", "git-branch", "context-used", "context-window-size", "five-hour-limit", "weekly-limit", "approval-mode"]
+status_line_use_colors = true
+status_line_provider = { server = "claude-style-statusline", tool = "statusline" }
+
+[features]
+hooks = true
+tui_extensions_statusline = true
+
+[mcp_servers.claude-style-statusline]
+command = "/opt/homebrew/bin/python3.14"
+args = ["-u", "$HOME/.codex/statusline.py"]
+
+[mcp_servers.claude-style-statusline.tools.statusline]
+approval_mode = "approve"
+
+[marketplaces.ponytail]
+source_type = "git"
+source = "https://github.com/DietrichGebert/ponytail.git"
+
+[plugins."ponytail@ponytail"]
+enabled = true

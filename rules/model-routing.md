@@ -10,7 +10,7 @@ Each kind of work runs on a fixed model. The main session (Opus) plans, decides 
 
 No subagent runs on Opus. Never spawn `general-purpose`, `claude` or built-in `Explore`. Past incidents: `references/mistakes-history.md`.
 
-- Shell reads over several files (`cat`/`grep`/`find`/`diff`/`git show`) count as exploration. Every lookup ("how does X work", "where is X", "what was decided") starts with `explorer`, before web or MCP; its read order is in `agents/explorer.md`. Several unknowns → one `explorer` call. Ask the assigned agent for missing evidence; don't repeat its commands.
+- Shell reads over several files (`cat`/`grep`/`find`/`diff`/`git show`) count as exploration. Every lookup ("how does X work", "where is X", "what was decided") starts with `explorer`, before web or MCP; its read order is in `agents/claude/explorer.md`. Several unknowns → one `explorer` call. Ask the assigned agent for missing evidence; don't repeat its commands.
 - The main session reads only a non-code file it will edit (note, rule, config) and a command's own output, and writes small edits to notes, mistakes entries, config, rules and scratchpad files itself.
 - Test loop: `implementer` writes tests, `explorer` runs them and returns pass/fail plus failing output, red goes back to `implementer`.
 - No `[model]` tag in an Agent `description`.

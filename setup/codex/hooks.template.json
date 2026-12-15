@@ -1,0 +1,45 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "command": "python3 $HOME/.claude/hooks/no-cd-guard.py",
+            "type": "command"
+          },
+          {
+            "command": "python3 $HOME/.claude/hooks/no-shell-var-guard.py",
+            "type": "command"
+          },
+          {
+            "command": "python3 $HOME/personal/ai-skills/hooks/no-destructive-git-guard.py",
+            "type": "command"
+          }
+        ],
+        "matcher": "Bash"
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "command": "/opt/homebrew/bin/python3.14 $HOME/personal/ai-skills/statusline/codex-subagent-hook.py",
+            "timeout": 5,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "command": "/opt/homebrew/bin/python3.14 $HOME/personal/ai-skills/statusline/codex-subagent-hook.py",
+            "timeout": 5,
+            "type": "command"
+          }
+        ]
+      }
+    ]
+  }
+}
