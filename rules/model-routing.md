@@ -14,7 +14,7 @@ No subagent runs on Opus. Never spawn `general-purpose` or `claude`; use the fiv
 
 ## Steps
 
-1. Exploration beyond one known file → `explorer`, not built-in `Explore`. Shell reads over several files (`cat`/`grep`/`find`/`diff`/`git show`, comparing folders) count as exploration. Every vault search and code read goes to `explorer` too. The main session reads only a non-code file it will edit (note, rule, config) and a command's own output. Several unknowns → one `explorer` call. Ask the assigned agent for missing evidence; don't repeat its commands.
+1. Exploration beyond one known file → `explorer`, not built-in `Explore`. Shell reads over several files (`cat`/`grep`/`find`/`diff`/`git show`, comparing folders) count as exploration. Every vault search and code read goes to `explorer` too, and every lookup ("how does X work", "where is X", "what was decided") starts there, before any web or MCP lookup; its read order lives in `agents/explorer.md`. The main session reads only a non-code file it will edit (note, rule, config) and a command's own output. Several unknowns → one `explorer` call. Ask the assigned agent for missing evidence; don't repeat its commands.
 2. Plan in the main session; never delegate planning.
 3. Every source-code change (Edit, Write, NotebookEdit or shell) → `implementer` with the plan, exact files and how to verify.
 4. Small edits to notes, mistakes entries, config, rules and scratchpad files: the main session writes them itself. Specs, tickets and long or new notes → `writer`.

@@ -18,10 +18,6 @@ Each kind of information has exactly one home. Never keep a second copy; link to
 
 `<information>` = the path printed by `~/.local/bin/resolve-information "<checkout-root>"` (outer workspace root for cross-repo work). Fails → report and ask. Before planning or graphify work, or when resolution fails, read `~/personal/ai-skills/references/information-dir.md`.
 
-## Reading
-
-Every lookup ("how does X work", "where is X", "what was decided") starts with `explorer`, before any web or MCP lookup. Explorer reads the vault first, then the repo's graph, then source (`agents/explorer.md`).
-
 ## Rules
 
 - **Save on your own, in any repo**: anything decided, confirmed or found goes to its vault note in the same turn. A gap explorer reports → write it back via `note`, incl. the flow as `## Flow`.
