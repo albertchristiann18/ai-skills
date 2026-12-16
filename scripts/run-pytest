@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Run pytest (or coverage) in a uv project; the Codex rule setup/codex/run-pytest.rules auto-allows this command.
+set -euo pipefail
+
+usage() {
+  echo "usage: run-pytest <dir> [KEY=VALUE ...] [--coverage] [pytest args ...]" >&2
+  exit 2
+}
+
+[ $# -ge 1 ] && [ -d "$1" ] || usage
+dir="$1"
+shift
+
+envs=()
+while [ $# -gt 0 ] && [[ "$1" =~ ^[A-Za-z_][A-Za-z0-9_]*= ]]; do
+  name="${1%%=*}"
+  case "$name" in
+    PATH | BASH_ENV | ENV | LD_* | DYLD_*)
+      echo "run-pytest: refusing to set $name" >&2
+      exit 2
+      ;;
+  esac
+  envs+=("$1")
+  shift
+done
+
+if [ "${1:-}" = "--coverage" ]; then
+  shift
+  cmd=(coverage run -m pytest)
+else
+  cmd=(pytest)
+fi
+
+# ${envs[@]+...} keeps an empty array safe under set -u on bash 3.2 (macOS).
+exec env ${envs[@]+"${envs[@]}"} uv run --directory "$dir" "${cmd[@]}" "$@"

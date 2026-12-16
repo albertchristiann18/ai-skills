@@ -1,0 +1,2 @@
+# Local test runs: the run-pytest wrapper only ever runs `uv run --directory <dir> pytest`, so allow it unprompted (outside the sandbox, so tests reach a local database).
+prefix_rule(pattern = ["run-pytest"], decision = "allow")

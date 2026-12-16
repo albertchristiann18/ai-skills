@@ -307,7 +307,7 @@ claude_agent() {
 }
 
 shared() {
-  echo "== shared: rules, agents, hooks, resolve-information"
+  echo "== shared: rules, agents, hooks, resolve-information, run-pytest"
   local f
   for f in "$REPO"/rules/*.md; do
     [ -e "$f" ] || continue
@@ -318,6 +318,7 @@ shared() {
     claude_agent "$f"
   done
   link "$REPO/scripts/resolve-information" "$HOME/.local/bin/resolve-information"
+  link "$REPO/scripts/run-pytest" "$HOME/.local/bin/run-pytest"
 }
 
 # ponytail_band: hide the ponytail status band on first install only; a later `/ponytail band on` stays.
@@ -570,6 +571,7 @@ install_codex() {
   local f
   link "$REPO/skills/session-handover" "$HOME/.codex/skills/session-handover"
   link "$REPO/statusline/codex-statusline.py" "$HOME/.codex/statusline.py"
+  link "$REPO/setup/codex/run-pytest.rules" "$HOME/.codex/rules/run-pytest.rules"
   # Codex loads only AGENTS.md, so the always-needed files are pasted in.
   instructions "$REPO/setup/codex/instructions.vars" "$HOME/.codex/AGENTS.md" \
     "$REPO/rules/user-preferences.md" "$REPO/rules/shell-and-git.md" "$REPO/references/review-redaction.md"
