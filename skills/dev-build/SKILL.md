@@ -90,7 +90,9 @@ The ticket is single-repo, so the diff is single-repo by construction. Wait for 
 If any axis reports a **hard** finding (a documented-standard breach, Speculative Generality, a
 missing/incorrect spec requirement, scope creep, or a confirmed critical/high/medium security
 finding): call `implementer` again with those findings as the brief, then re-run
-`dev-review`. **Maximum 2 fix loops.** If hard findings remain after 2 loops, stop, present
+`dev-review`. Wait for all three axes, then send every finding of the round, plus answers to
+the implementer's open questions, in **one** brief; never one message per finding, and don't
+message the implementer while it runs. **Maximum 2 fix loops.** If hard findings remain after 2 loops, stop, present
 all three reports, and ask the user how to proceed.
 
 ## 5. Finish
