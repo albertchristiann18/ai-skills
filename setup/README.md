@@ -29,6 +29,7 @@ git clone <this-repo-url> <ai-skills>
   - the ponytail plugin (Claude only; Codex needs a manual `/plugins` install),
   - Matt Pocock's skills (`npx -y skills add mattpocock/skills -g -a <claude-code|codex> -s '*' -y`, once per chosen tool). Skipped for both tools once `~/.agents/.skill-lock.json` lists the source; to add a second tool later, run the command by hand,
   - Cloudflare's security-audit skill (cloned to `~/.config/ai-skills/vendor/`, copied into each tool's `skills/`),
+  - the humanizer and doc-coauthoring skills (downloaded to `~/.config/ai-skills/vendor/writer-skills/`, text appended to the generated `writer` agent only, for both tools; never committed),
   - graphify (`uv tool install graphifyy`, then `graphify install` per tool).
 
 A failed third-party install only prints a warning with the command to run by hand. The full list of what the script does, and what it leaves to you, is in the main `README.md`.

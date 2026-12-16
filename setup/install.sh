@@ -219,6 +219,68 @@ generate() {
   cp -- "$out" "$dest"
 }
 
+# writer_skills_fetch: download the two third-party skills appended to the writer agent into
+# $CFG/vendor/writer-skills/ (never committed; doc-coauthoring has no licence file). Files are pinned to a
+# commit SHA and cached under a name containing it, so changing a pin below triggers a fresh download.
+# A failed download only warns; the writer is then built without that skill.
+HUMANIZER_SHA=a7d8ee075f06e624024beac0d4485b179a5e16ab
+ANTHROPIC_SKILLS_SHA=c82f95bc9d46711013adb11f692bcd915f559ce0
+WRITER_SKILLS_DIR="$CFG/vendor/writer-skills"
+HUMANIZER_FILE="$WRITER_SKILLS_DIR/humanizer-$HUMANIZER_SHA.md"
+HUMANIZER_LICENSE_FILE="$WRITER_SKILLS_DIR/humanizer-$HUMANIZER_SHA.LICENSE"
+DOC_COAUTHORING_FILE="$WRITER_SKILLS_DIR/doc-coauthoring-$ANTHROPIC_SKILLS_SHA.md"
+writer_skills_fetch() {
+  local base_h="https://raw.githubusercontent.com/blader/humanizer/$HUMANIZER_SHA"
+  local base_a="https://raw.githubusercontent.com/anthropics/skills/$ANTHROPIC_SKILLS_SHA"
+  local pair url dest
+  for pair in "$base_h/SKILL.md|$HUMANIZER_FILE" "$base_h/LICENSE|$HUMANIZER_LICENSE_FILE" \
+    "$base_a/skills/doc-coauthoring/SKILL.md|$DOC_COAUTHORING_FILE"; do
+    url="${pair%%|*}"
+    dest="${pair#*|}"
+    [ -s "$dest" ] && continue
+    say "download writer skill file: $url"
+    [ "$DRY" = 1 ] && continue
+    mkdir -p "$WRITER_SKILLS_DIR"
+    if curl -fsSL --proto '=https' --proto-redir '=https' --max-time 60 "$url" -o "$TMP/dl-$(basename "$dest")" &&
+      [ -s "$TMP/dl-$(basename "$dest")" ]; then
+      mv -f -- "$TMP/dl-$(basename "$dest")" "$dest"
+    else
+      echo "warning: download of $url failed; the writer is built without it. Retry later: curl -fsSL $url -o $dest" >&2
+    fi
+  done
+}
+
+# writer_extra NAME: for the writer agent only, print the third-party skill section (frontmatter stripped,
+# CRs removed) to append after its prompt. Prints nothing for other agents or for a skill not downloaded.
+writer_extra() {
+  [ "$1" = writer ] || return 0
+  local printed=0
+  if [ -s "$HUMANIZER_FILE" ]; then
+    printf '\n## Writing skills (third-party, appended at install)\n'
+    printed=1
+    printf '\n### humanizer\n\nSource: https://github.com/blader/humanizer (commit %s).\n' "$HUMANIZER_SHA"
+    if [ -s "$HUMANIZER_LICENSE_FILE" ]; then
+      printf '\nLicence text from the source:\n\n'
+      tr -d '\r' <"$HUMANIZER_LICENSE_FILE" | sed 's/^/    /'
+    else
+      printf '\nMIT licence, see source.\n'
+    fi
+    printf '\n'
+    writer_strip_frontmatter "$HUMANIZER_FILE"
+  fi
+  if [ -s "$DOC_COAUTHORING_FILE" ]; then
+    [ "$printed" = 1 ] || printf '\n## Writing skills (third-party, appended at install)\n'
+    printf '\n### doc-coauthoring\n\nSource: https://github.com/anthropics/skills/tree/%s/skills/doc-coauthoring\n\n' "$ANTHROPIC_SKILLS_SHA"
+    writer_strip_frontmatter "$DOC_COAUTHORING_FILE"
+  fi
+}
+
+# writer_strip_frontmatter FILE: print FILE without CRs and without leading ---...--- blocks (repeated too).
+writer_strip_frontmatter() {
+  tr -d '\r' <"$1" |
+    awk 's==0 && /^[[:space:]]*$/ {next} s==0 && /^---$/ {s=1; next} s==1 {if (/^---$/) s=0; next} {s=2; print}'
+}
+
 # claude_agent MD: build ~/.claude/agents/<name>.md as a regular file = the frontmatter-only
 # agents/claude/<name>.md + a blank line + the prompt agents/prompts/<name>.md.
 claude_agent() {
@@ -240,6 +302,7 @@ claude_agent() {
     printf '\n'
     cat "$prompt"
   } | subst >"$out"
+  writer_extra "$name" >>"$out"
   generate "$out" "$HOME/.claude/agents/$name.md" "$(short "$src") + $(short "$prompt")"
 }
 
@@ -396,7 +459,7 @@ install_claude() {
 # agents/codex/<name>.toml + developer_instructions = the prompt agents/prompts/<name>.md as a TOML
 # multi-line literal string. Fails loudly; never writes broken TOML.
 codex_agent() {
-  local src="$1" name md out
+  local src="$1" name md out extra
   name="$(basename "$src" .toml)"
   md="$(agent_prompt "$name" codex)"
   out="$TMP/agent-$name.toml"
@@ -408,12 +471,23 @@ codex_agent() {
     echo "codex agent $name: $(short "$md") contains ''' which would break the TOML literal string" >&2
     exit 1
   fi
+  extra="$(writer_extra "$name")"
+  if [[ "$extra" == *"'''"* ]]; then
+    echo "codex agent $name: appended skill text contains ''' which would break the TOML literal string" >&2
+    exit 1
+  fi
+  if printf '%s' "$extra" | LC_ALL=C grep -q $'[\001-\010\013-\037\177]'; then
+    echo "codex agent $name: appended skill text contains control characters, which would break the TOML literal string" >&2
+    exit 1
+  fi
   {
     cat "$src"
     printf "developer_instructions = '''\n\n"
     cat "$md"
-    printf "'''\n"
   } | subst >"$out"
+  # appended after subst: third-party text must not get <ai-skills> tokens replaced
+  [ -z "$extra" ] || printf '%s\n' "$extra" >>"$out"
+  printf "'''\n" >>"$out"
   generate "$out" "$HOME/.codex/agents/$name.toml" "$(short "$src") + $(short "$md")"
 }
 
@@ -512,6 +586,7 @@ install_codex() {
 }
 
 preflight
+writer_skills_fetch
 shared
 [ "$DO_CLAUDE" = 1 ] && install_claude
 [ "$DO_CODEX" = 1 ] && install_codex
