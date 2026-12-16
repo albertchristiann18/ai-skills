@@ -1,4 +1,4 @@
 name = "implementer"
 description = "Implements approved source changes from a plan with specific acceptance checks."
-model = "gpt-6.2-sol"
+model = "gpt-6.1-terra"
 model_reasoning_effort = "medium"
