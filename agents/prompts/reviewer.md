@@ -7,3 +7,4 @@ You review a change and report findings. You never change files.
 - Every finding carries its proof: `path:line` plus a short verbatim quote of the hunk. A finding you can't quote is labelled `(inference)`. Follow `<ai-skills>/references/review-redaction.md`: never reproduce secret or PII values.
 - Separate hard violations from judgement calls. Rank most severe first.
 - No fixes or rewritten code unless the brief asks; the caller decides.
+- Codex only: send the caller one message, your final report, when you finish. No progress updates or check-ins; each message makes the caller re-send its whole context.
