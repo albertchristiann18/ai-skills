@@ -1,2 +1,4 @@
 # Local test runs: the run-pytest wrapper only ever runs `uv run --directory <dir> pytest`, so allow it unprompted (outside the sandbox, so tests reach a local database).
 prefix_rule(pattern = ["run-pytest"], decision = "allow")
+# Bare `uv run pytest` from the checkout directory (the mini-erp tester runs it this way); allow it too.
+prefix_rule(pattern = ["uv", "run", "pytest"], decision = "allow")
