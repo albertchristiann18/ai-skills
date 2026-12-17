@@ -1,6 +1,6 @@
 ---
 name: dev
-description: Build a feature through planning, an approved spec, tickets, implementation and review. Resume from saved files and work on one decision or build ticket per session. Use when the user invokes $dev [feature] in Codex or /dev [feature] in Claude Code.
+description: Build a feature through planning, an approved spec, tickets, implementation and review. Resume from saved files and work on one decision or build ticket at a time; the session budget in rules/user-preferences.md decides whether the next one runs in the same session. Use when the user invokes $dev [feature] in Codex or /dev [feature] in Claude Code.
 disable-model-invocation: true
 ---
 
@@ -155,8 +155,10 @@ Report the result and note path, then stop.
 
 Read wayfinder and follow Work through the map with §10.
 
-Resolve at most one decision ticket per session. Research exceptions
-apply only as wayfinder permits.
+Resolve one decision ticket at a time. After each, apply the session
+budget in `<ai-skills>/rules/user-preferences.md`: under ~100k context,
+continue with the next one here; otherwise hand over. This overrides
+wayfinder's one-ticket-per-session cap.
 
 Update the decision ticket, map and graduated fog as work proceeds.
 Collect the decision, one-line reason and source for §11.
@@ -168,7 +170,8 @@ explanation changes alone do not invalidate approval.
 
 When no decision ticket remains open and Not yet specified is empty,
 re-evaluate the stage. Continue to Spec if it is next and budget permits;
-otherwise checkpoint and stop. Do not start a build ticket in this session.
+otherwise checkpoint and stop. A build ticket starts in this session only
+under the session budget.
 
 ## 6. Spec stage
 
@@ -218,8 +221,8 @@ When reconciling existing tickets, preserve their IDs, statuses,
 branch/worktree checkpoints and PR links. Update affected work or add
 remediation tickets; do not recreate all tickets as open.
 
-Capture `tickets ready, N open`, then stop. Building starts in a fresh
-session.
+Capture `tickets ready, N open`. Building starts in this session only
+under the session budget; otherwise hand over.
 
 ## 8. Build stage
 
@@ -319,7 +322,8 @@ next session while preserving its claimed status and checkpoint.
 Capture material decisions and `N of M tickets done` through §11.
 Then §12.
 
-Never implement or maintain a second build ticket in this session.
+Start another build ticket in this session only under the session
+budget, after this one's checkpoint is saved.
 
 ## 9. Done
 
@@ -386,4 +390,5 @@ Give the next-session command as `$dev <Feature>` in Codex and
 `/dev <Feature>` in Claude Code.
 
 Never skip approval or review gates, commit on red, hide state only in
-the transcript, or continue to a second decision/build ticket.
+the transcript, or start another decision/build ticket when the session
+budget says hand over.

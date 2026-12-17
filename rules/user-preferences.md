@@ -44,6 +44,7 @@ Never restate a fact, finding or recommendation already given; name it and move 
 ## Commits and hand-over
 
 - Commit messages: subject, blank line, bullets only; never `Co-Authored-By` or AI attribution.
-- When the asked-for work looks finished, a ticket's PR is opened, the user moves to an unrelated task, context passes ~150k, or before suggesting a restart, compact or new session: use the `session-handover` skill (it asks first; hand over only on yes), never just "use a fresh session". One thread per ticket: don't resume an old thread for new work.
+- When the asked-for work looks finished, a ticket's PR is opened, the user moves to an unrelated task, context passes ~150k, or before suggesting a restart, compact or new session: use the `session-handover` skill (it asks first; hand over only on yes), never just "use a fresh session". Don't resume an old thread for new work.
+- Session budget at a boundary (a decision or build ticket, or a `/dev` stage, finishes): context under ~100k → continue the next one in this session; ~100k or more → hand over. This overrides skills' one-per-session caps (`/dev`, `wayfinder`). The ~150k mid-task hand-over still applies.
 
 Tool-specific commands and enforcement stay in each tool's own file: Claude in `~/.claude/CLAUDE.md`, Codex in `~/.codex/AGENTS.md`.

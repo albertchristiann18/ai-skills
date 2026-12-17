@@ -5,10 +5,11 @@ description: Save unsaved work and give the user the three-part hand-over (summa
 
 # Session hand-over
 
-A session is one conversation's context window; `/clear` discards it and gives skills that cap work per session (e.g. `/wayfinder`, one ticket per session) a clean budget.
+A session is one conversation's context window; `/clear` discards it and gives the next ticket a clean budget once the session budget (`<ai-skills>/rules/user-preferences.md`) says to hand over.
 
 ## When to offer
 
+- **A ticket or `/dev` stage finishes and more work remains** → apply the session budget in `<ai-skills>/rules/user-preferences.md`: context under ~100k → save its checkpoint and continue with the next one in this session, no hand-over; ~100k or more → offer the hand-over.
 - **Work looks finished** → end the reply by asking once: "Is everything done? I can write the notes and give the hand-over."
 - **Context past ~150k** (the `context-size-warn.py` hook says so), even mid-task, in a main session → end the reply by asking once: "Context is past 150k. May I save the notes and give the hand-over so you can `/clear`?" Every turn re-sends the whole context, so long sessions burn the weekly limit (2026-12-09 check: Opus turns averaged ~142k). Prefer this over `/compact`: the vault and graphify output rebuild context; a compact summary can drop unsaved findings.
 - Finalized changes in `ai-skills` or `<information>` → ask the publish question from `~/.claude/rules/shell-and-git.md` instead of the generic question above.
